@@ -6,6 +6,18 @@ styles were compared in the « Pubs Animart » artifact (https://claude.ai/artif
 reaches the follower count that unlocks Instagram's trial reels, many variants of these ads get tested that way
 (trial reels are shown to non-followers only).
 
+## Why this is our main format (2026-12-11)
+
+Our followers must be **people who could use and pay for the app** (people who go to museums and exhibitions), not
+the widest audience: no watering the content down for views. So every video shows a feature as the answer to a
+problem the viewer lived. The path in their head: « ah oui, ça m'arrive » → « grave, c'est relou » → « attends, ça
+existe ? » → « je le veux » → « je m'inscris ». Only museum-goers recognise those problems: they are the ones who stay.
+
+- **Let the viewer play** when the feature is a game: one cell of a grid, three candidates, a second to choose.
+- **Ask for a keyword in the comments** (« Commente ORSAY… ») rather than only « waitlist en bio »: it makes people
+  comment, and the link goes in a DM to people who asked for it.
+- What to watch on each post: saves, comments with the keyword, waitlist signups; not the views.
+
 ## The skeleton (every ad)
 
 | time | role | on screen |
@@ -14,7 +26,7 @@ reaches the follower count that unlocks Instagram's trial reels, many variants o
 | 2–5 s | the problem / what it is | one line |
 | 5–15 s | the feature in action | the phone, the app's real screen rebuilt from `../Animart/src/theme`, one gesture at a time |
 | 15–18 s | the result | what you get from it |
-| 18–20 s | waitlist | « Animart » + « Bientôt · waitlist en bio » |
+| 18–20 s | waitlist | « Animart » + one line + « Commente <MOT> pour … » (or « waitlist en bio ») |
 
 ## Rules
 
@@ -30,7 +42,7 @@ reaches the follower count that unlocks Instagram's trial reels, many variants o
 | 1 | La grille du jour | « Je parie que tu fais pas 9/9. » | `PubGrille.tsx` |
 | 2 | Le scan | « POV : tu lis plus jamais un cartel. » | prototype in the artifact |
 | 3 | L'audio dans la poche | « L'audioguide à 6 €, c'est fini. » | to do |
-| 4 | La chasse au musée | « J'ai transformé le Louvre en chasse au trésor. » | to do |
+| 4 | Les grilles au musée | « Au musée, tu passes devant les tableaux… comme ça. » The wall becomes the grid, the viewer plays « Regarde ailleurs × que des petits points », Seurat close up | `PubSalle.tsx` (pilot, 2026-12-11) |
 | 5 | La course entre potes | « On s'est fait une course à Orsay. » | to do |
 | 6 | Explorer et les rappels | « T'as encore raté une expo ? » | to do |
 | 7 | Le photo dump de visite | « Ton photo dump de musée, avec tes potes. » | to do |
