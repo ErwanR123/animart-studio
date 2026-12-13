@@ -39,6 +39,14 @@ app's own sounds (`public/sfx/app/`); a relaxed voice-note delivery (Gemini « S
 bed (`public/music/lofi-upbeat.mp3`, CC BY: credit in the post; the user may swap it if the video works); the call to
 action names the grids to collect in Paris's museums (counts from the app's test packs) and the waitlist in bio.
 
+**V3 rejected, V4 now** (« je voulais pas Lorenzo, un autre personnage qui n'a rien à voir; le bruit de foule c'est
+de la merde; toute l'animation est à changer; de la musique classique, piano, violon; dis Animarte »): the cast is
+Manet's *Fifer* (an Orsay painting) cut out like a paper puppet (`public/art/fifre/`: the cut-out, the same cut-out
+kept on the canvas box, and the canvas emptied of him); he steps out of his painting in the nave, hops down, then
+scans a painting into the grid, and hops in beside the app's name at the end. No room tone, no steps. Bed: Chopin's
+« Minute » waltz (`public/music/chopin-minute-waltz.mp3`; Vivaldi's *Spring* kept as a spare). The app's name is
+spelled « Animarte » in the voice's `say`.
+
 ## The skeleton (every ad)
 
 | time | role | on screen |

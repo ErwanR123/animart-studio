@@ -1,9 +1,10 @@
-// « Pubs » format, quiz version (README.md, same folder). V3 of 2026-12-13, after V2's « le début est vide, la voix fait
-// IA, la musique est nulle, reprends les trucs de l'app, le call to action est pas bon »:
-// - an opening in the Vox paper style: the app's Guide walks into Orsay's nave, then scans a painting into the grid;
-// - the app's fonts (Inter, EB Garamond for titles) and the app's own sounds (public/sfx/app);
-// - a relaxed voice (src/episodes/PubQuiz.script.json, Gemini « Sadachbia », a voice note, not a quiz host);
-// - a lo-fi bed (public/music/lofi-upbeat.mp3), up during each timer;
+// « Pubs » format, quiz version (README.md, same folder). V4 of 2026-12-13, after V3's « je voulais pas Lorenzo, le
+// bruit de foule c'est de la merde, toute l'animation est à changer, de la musique classique, dis Animarte »:
+// - the cast is Manet's *Fifer* (Orsay), cut out of his canvas like a paper puppet: he steps out of the painting in
+//   Orsay's nave, hops down, then looks for a painting and scans it into the grid;
+// - the app's fonts (Inter, EB Garamond for titles) and the app's own sounds (public/sfx/app), no room tone;
+// - a relaxed voice (src/episodes/PubQuiz.script.json, Gemini « Sadachbia »; « Animarte » spelled out in `say`);
+// - Chopin's « Minute » waltz as the bed (public/music/chopin-minute-waltz.mp3), up during each timer;
 // - the call to action: grids to collect in Paris's museums, the waitlist in bio.
 // Grid « La main du peintre » of the app's Orsay test pack (../Animart/content/test-pack/orsay.json).
 import React from "react";
@@ -12,7 +13,6 @@ import { AbsoluteFill, Easing, Img, interpolate, Sequence, spring, staticFile, u
 import { loadFont } from "@remotion/google-fonts/Inter";
 import { loadFont as loadSerif } from "@remotion/google-fonts/EBGaramond";
 import voice from "../../../public/voice/PubQuiz.json";
-import { Beat, Guide } from "../../guide/puppet";
 
 const inter = loadFont("normal", { weights: ["500", "600", "700", "800", "900"], subsets: ["latin"] }).fontFamily;
 const serif = loadSerif("normal", { weights: ["600"], subsets: ["latin"] }).fontFamily;
@@ -102,39 +102,92 @@ const Photo: React.FC<{ k: string; t: number; from: number; to: number; dim?: nu
   </AbsoluteFill>
 );
 
-// The Guide walking (his drawing faces left: mirrored to walk right), a step bob on each stride.
-const STRIDE = 0.42;
-const Walker: React.FC<{ t: number; x0: number; x1: number; t1: number; base: number }> = ({ t, x0, x1, t1, base }) => {
-  const p = interpolate(t, [0, t1], [0, 1], { ...clamp, easing: Easing.out(Easing.quad) });
-  const walking = t < t1;
-  const phase = (t / STRIDE) * Math.PI;
-  const bob = walking ? Math.abs(Math.sin(phase)) * 16 : 0;
-  const w = 631 * 0.62, h = 887 * 0.62, x = x0 + (x1 - x0) * p;
+// --- The Fifer as a paper puppet: keyframes of where his feet are; between two keys he hops (an arc, a squash on
+// landing), a slow sway while he stands, a flip to look the other way.
+const FIFER = { w: 661, h: 1380 }; // public/art/fifre/fifre-cut.png
+type Key = { at: number; x: number; y: number; flip?: boolean; hop?: number };
+const HOP_LEN = 0.38;
+const Fifer: React.FC<{ t: number; keys: Key[]; height: number; phone?: number }> = ({ t, keys, height, phone = 0 }) => {
+  let i = 0;
+  while (i + 1 < keys.length && keys[i + 1].at <= t) i++;
+  const k = keys[i], next = keys[i + 1];
+  // A hop starts HOP_LEN before the next key and lands on it.
+  const hopP = next ? interpolate(t, [next.at - HOP_LEN, next.at], [0, 1], clamp) : 0;
+  const from = hopP > 0 ? k : keys[Math.max(0, i - 1)], to = hopP > 0 ? next : k;
+  const p = hopP > 0 ? Easing.inOut(Easing.quad)(hopP) : 1;
+  const x = interpolate(p, [0, 1], [from.x, to.x]), y = interpolate(p, [0, 1], [from.y, to.y]);
+  const lift = hopP > 0 && hopP < 1 ? Math.sin(hopP * Math.PI) * (to.hop ?? 90) : 0;
+  const landed = hopP > 0 ? next.at : k.at, dt = t - landed;
+  const squash = dt >= 0 && dt < 0.5 ? Math.exp(-dt * 10) * Math.cos(dt * 28) * 0.1 : 0;
+  const crouch = hopP > 0 && hopP < 0.15 ? Math.sin((hopP / 0.15) * Math.PI) * 0.07 : 0;
+  const flip = (hopP > 0.5 ? to : from).flip ?? false;
+  const w = (height * FIFER.w) / FIFER.h;
+  const sway = Math.sin(t * 2.1) * 1.6;
   return (
     <>
-      <div style={{ position: "absolute", left: x - 120, top: base - 8, width: 240, height: 28, borderRadius: "50%",
-        background: "radial-gradient(closest-side, rgba(0,0,0,0.55), transparent)" }} />
-      <Img src={staticFile("guide/walking.png")} style={{ position: "absolute", left: x - w / 2, top: base - h + 14 - bob, width: w, height: h,
-        transformOrigin: "50% 100%", transform: `scaleX(-1) rotate(${walking ? Math.sin(phase) * 2.5 : 0}deg)` }} />
+      <div style={{ position: "absolute", left: x - w * 0.45, top: y - 14, width: w * 0.9, height: 30, borderRadius: "50%",
+        background: "radial-gradient(closest-side, rgba(0,0,0,0.5), transparent)", opacity: 1 - Math.min(1, lift / 160) }} />
+      <div style={{ position: "absolute", left: x - w / 2, top: y - height - lift, width: w, height, transformOrigin: "50% 100%",
+        transform: `rotate(${sway + (hopP > 0 && hopP < 1 ? (to.x > from.x ? 6 : -6) * Math.sin(hopP * Math.PI) : 0)}deg) scale(${(flip ? -1 : 1) * (1 + squash * 0.8 + crouch * 0.6)}, ${1 - squash - crouch})` }}>
+        <Img src={staticFile("art/fifre/fifre-cut.png")} style={{ width: "100%", height: "100%" }} />
+        {/* The phone he scans with, a paper cut-out held in front of his fife. */}
+        {phone > 0 && (
+          <div style={{ position: "absolute", left: "8%", top: "13%", width: "26%", height: "19%", transform: `scale(${phone}) rotate(-8deg)`,
+            borderRadius: 18, background: "#111", border: "5px solid #fff", boxShadow: "0 8px 20px rgba(0,0,0,0.45)", padding: 7, boxSizing: "border-box" }}>
+            <div style={{ width: "100%", height: "100%", borderRadius: 10, background: "linear-gradient(160deg, #3A2F45, #100C14)",
+              display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <div style={{ width: "62%", height: "56%", border: `4px solid ${C.hint}`, borderRadius: 8 }} />
+            </div>
+          </div>
+        )}
+      </div>
     </>
   );
 };
 
-/** Shot 1, the hook: Orsay's nave, the Guide walks in, « un jeu caché ». */
+/** Shot 1, the hook: Orsay's nave, the Fifer's painting as a print; he steps out of it and hops down. */
+const OUT = 0.55, DOWN = 1.35; // seconds into the hook: out of the canvas, down on the floor
 const ShotNave: React.FC<{ t: number }> = ({ t }) => {
   const h = t - hookAt;
+  const pw = 470, ph = (pw - 28) * (2400 / 1406) + 28, px = (W - pw) / 2 - 40, py = 600; // the print, 14 px cream border
+  const cw = pw - 28, chh = ph - 28, k = cw / 900; // fifre-box.png = the canvas at 900 px wide + a 20 px pad
+  const outP = ease(h, OUT, OUT + 0.3);
+  const empty = interpolate(h, [OUT, OUT + 0.1], [0, 1], clamp);
+  const feet = { x: px + 14 + cw * 0.47, y: py + 14 + chh * 0.955 };
+  const fh = chh * 0.9 * 1.18;
   return (
     <AbsoluteFill>
-      <Photo k="orsay-nef" t={t} from={0} to={ruleAt} pos="50% 40%" />
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0.35) 100%)" }} />
-      <Strip text="Un jeu caché" top={300} left={90} rot={-3} s={1} size={92} />
-      <Strip text="dans le musée d'Orsay" top={430} left={150} rot={2} s={pop(h, word("hook", "caché"))} size={62} bg={C.hint} />
-      <Walker t={t} x0={170} x1={600} t1={ruleAt - 0.3} base={1530} />
+      <Photo k="orsay-nef" t={t} from={0} to={ruleAt} pos="50% 40%" dim={0.15} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 65%, rgba(0,0,0,0.4) 100%)" }} />
+      {/* The painting as a print: cream border; the canvas empties when he steps out of it. */}
+      <div style={{ position: "absolute", left: px, top: py, width: pw, height: ph, boxSizing: "border-box", background: C.paper, padding: 14,
+        boxShadow: "0 24px 50px rgba(0,0,0,0.55)" }}>
+        <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}>
+          <Img src={art("fifre")} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+          <Img src={staticFile("art/fifre/fifre-empty.jpg")} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: empty }} />
+        </div>
+        {/* Stepping out: his cut-out, exactly over his painted self, grows and lifts off the canvas. */}
+        {h >= OUT && h < OUT + 0.3 && (
+          <Img src={staticFile("art/fifre/fifre-box.png")} style={{ position: "absolute", left: 14 - 20 * k, top: 14 - 20 * k, width: 940 * k, height: 1576 * k,
+            transformOrigin: "47% 95%", transform: `scale(${1 + 0.18 * outP}) translateY(${-outP * 20}px)`,
+            filter: `drop-shadow(0 ${20 * outP}px ${30 * outP}px rgba(0,0,0,0.5))` }} />
+        )}
+      </div>
+      {h >= OUT + 0.3 && (
+        <Fifer t={h} height={fh} keys={[
+          { at: 0, x: feet.x, y: feet.y - 20 },
+          { at: DOWN, x: 780, y: 1580, hop: 170 },
+          { at: DOWN + 0.6, x: 780, y: 1580, flip: true },
+          { at: DOWN + 1.2, x: 780, y: 1580 },
+        ]} />
+      )}
+      <Strip text="Un jeu caché" top={290} left={90} rot={-3} s={1} size={92} />
+      <Strip text="dans le musée d'Orsay" top={420} left={160} rot={2} s={pop(h, word("hook", "caché"))} size={62} bg={C.hint} />
     </AbsoluteFill>
   );
 };
 
-/** Shot 2, the rule: in a gallery, the grid; its row and column light up, the Guide looks, scans, the cell is his. */
+/** Shot 2, the rule: in a gallery, the grid; its row and column light up, the Fifer looks, scans, the cell is his. */
 const ShotRule: React.FC<{ t: number }> = ({ t }) => {
   const r = t - ruleAt;
   const rowOn = ease(r, R.clues, R.clues + 0.25), colOn = ease(r, R.clues + 0.3, R.clues + 0.55);
@@ -143,14 +196,16 @@ const ShotRule: React.FC<{ t: number }> = ({ t }) => {
   const panel = pop(r, 0);
   const hw = 196, cw = 222, g = 12, hh = 118, px = (W - (hw + 3 * cw + 3 * g)) / 2, py = 330;
   const cx = px + hw + g, cy = py + hh + g; // the demo cell (row 0, column 0)
-  // The painting flies from the phone to the cell.
+  const fh = 500, base = 1680, fx = 240;
+  const phoneAt = { x: fx - 70, y: base - fh * 0.78 }; // his hands
   const fly = ease(r, R.scan + 0.35, R.fill);
-  const phone = { x: 395, y: 1080 }, size = interpolate(fly, [0, 1], [60, cw]);
-  const fx = interpolate(fly, [0, 1], [phone.x, cx + cw / 2]), fy = interpolate(fly, [0, 1], [phone.y, cy + cw / 2]) - Math.sin(fly * Math.PI) * 120;
+  const size = interpolate(fly, [0, 1], [60, cw]);
+  const flyX = interpolate(fly, [0, 1], [phoneAt.x, cx + cw / 2]), flyY = interpolate(fly, [0, 1], [phoneAt.y, cy + cw / 2]) - Math.sin(fly * Math.PI) * 140;
   const landed = pop(r, R.fill);
-  const beats: Beat[] = [
-    { at: 0, pose: "thinking", x: 300 }, { at: R.look, pose: "loupe", x: 300 },
-    { at: R.scan - 0.1, pose: "phone", x: 300 }, { at: GO, pose: "celebrating", x: 300 },
+  const keys: Key[] = [
+    { at: -1, x: -200, y: base }, { at: 0.2, x: fx - 60, y: base, hop: 120 },
+    { at: R.look + 0.1, x: fx, y: base, hop: 50 }, { at: R.look + 0.6, x: fx, y: base, flip: true }, { at: R.look + 1.1, x: fx, y: base },
+    { at: GO + 0.05, x: fx, y: base, hop: 170 }, { at: GO + 0.5, x: fx + 20, y: base, hop: 110 },
   ];
   const caption = r < R.clues ? null : r < R.scan ? "2 indices = 1 tableau" : r < GO ? "Scanne-le : la case est à toi" : "3 cases · 3 secondes";
   const capAt = r < R.scan ? R.clues : r < GO ? R.scan : GO;
@@ -175,17 +230,16 @@ const ShotRule: React.FC<{ t: number }> = ({ t }) => {
           );
         })}
       </div>
+      <Fifer t={r} keys={keys} height={fh} phone={r > R.scan - 0.25 && r < GO ? pop(r, R.scan - 0.25) : 0} />
       {fly > 0 && fly < 1 && (
-        <div style={{ position: "absolute", left: fx - size / 2, top: fy - size / 2, width: size, height: size, borderRadius: 14, overflow: "hidden",
+        <div style={{ position: "absolute", left: flyX - size / 2, top: flyY - size / 2, width: size, height: size, borderRadius: 14, overflow: "hidden",
           boxShadow: "0 12px 30px rgba(0,0,0,0.5)", transform: `rotate(${(1 - fly) * -12}deg)` }}>
           <Img src={art("damegant")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         </div>
       )}
-      <Guide t={r} beats={beats} onsets={[]} baseline={1540} />
-      {/* The phone's flash. */}
-      <div style={{ position: "absolute", left: phone.x - 160, top: phone.y - 160, width: 320, height: 320, borderRadius: "50%",
+      <div style={{ position: "absolute", left: phoneAt.x - 170, top: phoneAt.y - 170, width: 340, height: 340, borderRadius: "50%",
         background: "radial-gradient(closest-side, rgba(255,255,255,0.95), rgba(255,255,255,0))", opacity: flash }} />
-      {caption && <Strip key={caption} text={caption} top={1200} left={480} rot={-2} s={pop(r, capAt)} size={46} wrap={560} />}
+      {caption && <Strip key={caption} text={caption} top={1200} left={470} rot={-2} s={pop(r, capAt)} size={46} wrap={560} />}
     </AbsoluteFill>
   );
 };
@@ -284,14 +338,16 @@ const End: React.FC<{ t: number }> = ({ t }) => {
           </div>
         );
       })}
-      <div style={{ position: "absolute", left: 60, right: 60, top: 1250, textAlign: "center", opacity: app, transform: `translateY(${(1 - app) * 30}px)` }}>
+      <div style={{ position: "absolute", left: 40, right: 340, top: 1250, textAlign: "center", opacity: app, transform: `translateY(${(1 - app) * 30}px)` }}>
         <div style={{ color: "#fff", fontSize: 96, fontWeight: 900, letterSpacing: "-0.045em", lineHeight: 1 }}>Animart</div>
         <div style={{ marginTop: 10, color: C.mute, fontSize: 38, fontWeight: 600, opacity: ease(r, CTA.soon - 0.1, CTA.soon + 0.2) }}>bientôt sur iPhone</div>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1450, display: "flex", justifyContent: "center" }}>
+      <div style={{ position: "absolute", left: 40, right: 340, top: 1450, display: "flex", justifyContent: "center" }}>
         <div style={{ background: C.hint, color: C.ink, fontSize: 42, fontWeight: 800, padding: "18px 40px", borderRadius: 40,
-          transform: `scale(${join})`, opacity: Math.min(1, join * 1.5) }}>Inscris-toi à la waitlist · lien en bio</div>
+          transform: `scale(${join})`, opacity: Math.min(1, join * 1.5) }}>Waitlist : lien en bio</div>
       </div>
+      {/* The Fifer hops in beside the app's name. */}
+      <Fifer t={r} height={510} keys={[{ at: -1, x: 1300, y: 1730 }, { at: CTA.app + 0.1, x: 880, y: 1730, hop: 150, flip: true }]} />
     </AbsoluteFill>
   );
 };
@@ -309,7 +365,6 @@ const music = (t: number) => {
   for (const S of SLOTS) v = Math.max(v, 0.3 * ease(t, S.timer - 0.3, S.timer) * (1 - ease(t, S.reveal, S.reveal + 0.5)));
   return v * ease(t, 0, 0.6) * (1 - ease(t, END - 1.5, END));
 };
-const STEPS = Array.from({ length: Math.floor((ruleAt - 0.3) / STRIDE) }, (_, k) => k * STRIDE + 0.1);
 
 export const PubQuiz: React.FC = () => {
   const t = useCurrentFrame() / FPS;
@@ -326,11 +381,11 @@ export const PubQuiz: React.FC = () => {
           <Audio src={staticFile("voice/PubQuiz.mp3")} trimBefore={s2f(seg(l.id).start)} />
         </Sequence>
       ))}
-      <Audio src={staticFile("music/lofi-upbeat.mp3")} volume={(f) => music(f / FPS)} />
-      <Sequence durationInFrames={s2f(INTRO_END)} layout="none">
-        <Audio src={staticFile("sfx/story/room-tone.wav")} volume={(f) => 0.5 * (1 - ease(f / FPS, ruleAt, INTRO_END))} />
-      </Sequence>
-      {STEPS.map((at, k) => <Sfx key={`s${k}`} at={at} file={`sfx/story/step-${(k % 3) + 1}.wav`} volume={0.25} len={0.4} />)}
+      <Audio src={staticFile("music/chopin-minute-waltz.mp3")} volume={(f) => music(f / FPS)} />
+      <Sfx at={hookAt + OUT} file="sfx/sticker/tape-rip.wav" volume={0.4} len={0.6} />
+      <Sfx at={hookAt + DOWN} file="sfx/story/hop.wav" volume={0.6} len={0.4} />
+      <Sfx at={ruleAt + 0.2} file="sfx/story/hop.wav" volume={0.5} len={0.4} />
+      <Sfx at={ruleAt + GO + 0.05} file="sfx/story/hop.wav" volume={0.5} len={0.4} />
       <Sfx at={hookAt + word("hook", "caché")} file="sfx/app/paper-slide.mp3" volume={0.35} len={1} />
       <Sfx at={ruleAt + R.scan + 0.1} file="sfx/app/shutter.mp3" volume={0.5} len={0.7} />
       <Sfx at={ruleAt + R.fill} file="sfx/app/correct.wav" volume={0.5} len={0.7} />
@@ -343,6 +398,7 @@ export const PubQuiz: React.FC = () => {
         </React.Fragment>
       ))}
       {MUSEUMS.map((_, k) => <Sfx key={`m${k}`} at={CTA_AT + CTA.list + k * 0.12} file="sfx/app/pop.mp3" volume={0.35} len={0.1} />)}
+      <Sfx at={CTA_AT + CTA.app + 0.1} file="sfx/story/hop.wav" volume={0.5} len={0.4} />
       <Sfx at={CTA_AT + CTA.join} file="sfx/app/stamp.wav" volume={0.45} len={0.4} />
     </AbsoluteFill>
   );

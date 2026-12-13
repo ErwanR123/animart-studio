@@ -400,3 +400,4 @@ The Guide's rainy-day poses (`public/guide/cozy … shiver.png`) come from `docs
 | `jour05/putti.jpg` | Raphael, the two putti of the Sistine Madonna | Commons "Raffaels Angels.jpg", public domain | Jour 5, point 3 |
 | orsay-nef/orsay-nef.jpg | the nave of the Musée d'Orsay, the clock at the end | Commons « Interior of the Musée d'Orsay Aout 2023 - 03.jpg », Chatsam, CC BY-SA 3.0 | PubQuiz V3 opening |
 | orsay-salle/orsay-salle.jpg | a painting gallery of the Musée d'Orsay with visitors | Commons « 01 Orsay.jpg », maveric2003 (Flickr), CC BY 2.0 | PubQuiz V3 opening |
+| fifre/fifre.jpg, fifre-cut.png, fifre-box.png, fifre-empty.jpg | Édouard Manet, *Le Fifre*, 1866, Musée d'Orsay | Commons « Manet, Edouard - Young Flautist, or The Fifer, 1866 (2).jpg », public domain; cut out with scripts/image-collage.py (--cut, and --keep-box), the empty canvas filled from its own background | PubQuiz V4's cast |

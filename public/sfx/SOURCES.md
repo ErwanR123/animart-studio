@@ -75,4 +75,4 @@ Cut, faded and peak-normalised by hand; the engine cycles through the numbered t
 | tick.mp3, place.mp3, pop.mp3 | SND kit 01 (snd.dev) | Free to use, commercial included |
 | correct.wav, wrong.wav, medal.wav, stamp.wav, pouch-open.wav | the app's own set (see the app's assets/sfx/CREDITS.md) | as in the app |
 
-PubQuiz V3 also copied `step-1…3.wav` and `room-tone.wav` from `library/soundbank/sfx/` into `story/` (sources there).
+PubQuiz V4 copied `hop.wav` from `library/soundbank/sfx/` into `story/` (source there).
