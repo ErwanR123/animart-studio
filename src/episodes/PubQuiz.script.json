@@ -5,44 +5,54 @@
     {
       "id": "hook",
       "text": "Au Louvre, t'as un jeu caché dans les salles.",
-      "tempo": 1.1
+      "tempo": 1.1,
+      "take": 5
     },
     {
       "id": "rule",
-      "text": "Chaque case a deux indices. Trouve le tableau qui coche les deux, prends-le en photo, et il se colle dans ta grille. On teste : trois cases, trois tableaux, trois secondes."
+      "text": "Chaque case a deux indices. Trouve le tableau qui coche les deux, prends-le en photo, et il se colle dans ta grille. On teste : trois cases, trois tableaux, trois secondes.",
+      "take": 5
     },
     {
       "id": "q1",
-      "text": "Case une. La mer à l'horizon… et un homme qui lève le bras."
+      "text": "Case une. La mer à l'horizon… et un homme qui lève le bras.",
+      "take": 5
     },
     {
       "id": "a1",
-      "text": "Le Radeau de la Méduse. Tout au fond, le petit bateau : c'est lui qui finira par les sauver."
+      "text": "Le Radeau de la Méduse. Tout au fond, le petit bateau : c'est lui qui finira par les sauver.",
+      "take": 5
     },
     {
       "id": "q2",
-      "text": "Case deux. Bien à l'abri… et une femme au premier rang."
+      "text": "Case deux. Bien à l'abri… et une femme au premier rang.",
+      "take": 5
     },
     {
       "id": "a2",
-      "text": "Femmes d'Alger, de Delacroix. Il a peint ce qu'il avait vu en vrai, pendant un voyage à Alger."
+      "text": "Femmes d'Alger, de Delacroix. Il a peint ce qu'il avait vu en vrai, pendant un voyage à Alger.",
+      "take": 5
     },
     {
       "id": "cta",
       "text": "Complète toutes les autres cases, et toutes les grilles des musées de Paris, dans l'appli Animart. Inscris-toi à la waitlist, lien en bio.",
-      "say": "Complète toutes les autres cases, et toutes les grilles des musées de Paris, dans l'appli Animarte. Inscris-toi à la waitlist, lien en bio."
+      "say": "Complète toutes les autres cases, et toutes les grilles des musées de Paris, dans l'appli Animarte. Inscris-toi à la waitlist, lien en bio.",
+      "take": 5
     },
     {
       "id": "q3",
-      "text": "Dernière case, la plus dure. De la fumée au loin… et un cheval qui s'est incrusté."
+      "text": "Dernière case, la plus dure. De la fumée au loin… et un cheval qui s'est incrusté.",
+      "take": 5
     },
     {
       "id": "a3",
-      "text": "Napoléon à Eylau. Un tableau de propagande : Napoléon y joue le sauveur, au lendemain d'un massacre."
+      "text": "Napoléon à Eylau. Un tableau de propagande : Napoléon y joue le sauveur, au lendemain d'un massacre.",
+      "take": 5
     },
     {
       "id": "end",
-      "text": "T'as eu combien ? Dis-moi en commentaire."
+      "text": "T'as eu combien ? Dis-moi en commentaire. Et abonne-toi : demain, nouvelle grille.",
+      "take": 5
     }
   ]
 }

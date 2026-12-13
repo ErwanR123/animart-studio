@@ -61,13 +61,13 @@ const SLOTS: Slot[] = [1, 2, 3].map((n) => {
   t0 = aAt + dur(a) + 0.5;
   return { start, qAt, clue2: qAt + word(q, "et"), timer, reveal, push, aAt, aDur: dur(a), end: t0 };
 });
-const FIN_AT = t0, ASK_AT = FIN_AT + 0.3; // « T'as eu combien ? Dis-moi en commentaire. »
+const FIN_AT = t0, ASK_AT = FIN_AT + 0.15; // « T'as eu combien ? Dis-moi en commentaire. »
 lines.push({ id: "end", at: ASK_AT });
-const FIN_END = ASK_AT + dur("end") + 1.4;
+const FIN_END = ASK_AT + dur("end") + 0.3; // no hold: straight back into the loop
 const LOOP = 0.7; // the phone goes back to the hand and the room comes back: the last frame is the first
 const END = FIN_END + LOOP;
 export const SECONDS = Math.ceil(END * FPS) / FPS;
-const R = { clues: word("rule", "indices"), look: word("rule", "trouve"), scan: word("rule", "photo"), fill: word("rule", "colle"), go: word("rule", "teste") };
+const R = { clues: word("rule", "indices"), cam: word("rule", "prends", true), scan: word("rule", "photo"), fill: word("rule", "colle"), go: word("rule", "teste") };
 
 // --- The grid « Mollien » (Louvre) and the three cases played.
 type Pt = [number, number, number]; // x, y (fraction of the painting), circle radius in px at the zoom (checked on a gridded copy)
@@ -302,18 +302,18 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
   const held = { cx: 540, cy: 1560, s: 0.8 };
   const big = { cx: 540, cy: 1010, s: 1.25 };
   const clue = aim(200, 290, 2.3, 540, 980); // the table's headers, read large
-  const up = ease(t, ruleAt - 0.1, ruleAt + 0.5), zin = ease(r, R.clues - 0.2, R.clues + 0.35), zout = ease(r, R.look - 0.1, R.look + 0.4);
+  const up = ease(t, ruleAt - 0.1, ruleAt + 0.5), zin = ease(r, R.clues - 0.2, R.clues + 0.35), zout = ease(r, R.cam - 0.5, R.cam - 0.1);
   const gone = ease(r, R.go, R.go + 0.5);
   let P = mix(held, big, up);
   P = mix(P, clue, zin * (1 - zout));
   P = { ...P, cy: P.cy + gone * 1500 };
   const sway = Math.sin(t * 1.4) * 1.2 * (1 - zin * (1 - zout)), bob = Math.sin(t * 2.1) * 6;
   // In front of the painting while it scans: the Crusaders fill the screen behind the phone.
-  const before = fade(r, R.look, 0.45) * (1 - fade(r, R.fill + 0.3, 0.4));
-  const camOn = r > R.look + 0.35 && r < R.fill;
-  const f = s2f(r - R.look - 0.35), recog = s2f(R.scan - R.look - 0.35 + 0.25);
+  const before = fade(r, R.cam - 0.4, 0.4) * (1 - fade(r, R.fill + 0.5, 0.4));
+  const camOn = r > R.cam && r < R.fill + 0.2;
+  const f = s2f(r - R.cam), recog = s2f(R.scan + 0.25 - R.cam); // the viewfinder only while « prends-le en photo » is said
   const lit = r > R.clues;
-  const filled = fade(r, R.fill, 0.35);
+  const filled = fade(r, R.fill + 0.2, 0.35);
   if (gone >= 1) return null;
   return (
     <AbsoluteFill>
@@ -466,7 +466,7 @@ const Cta: React.FC<{ t: number }> = ({ t }) => {
 const Fin: React.FC<{ t: number }> = ({ t }) => {
   const r = t - FIN_AT, k = ease(t, FIN_END, END);
   const held = { cx: 540, cy: 1560, s: 0.8 }; // the Intro's phone at t = 0
-  const P = mix(base, held, k);
+  const P = mix({ ...base, cy: 1090 }, held, k);
   const fills = PLAYED.map((_, n) => fade(r, 0.3 + n * 0.25, 0.3));
   const found = MOL.cells.map((_, x) => (x === DEMO ? 1 : PLAYED.includes(x) ? fills[PLAYED.indexOf(x)] : 0)).map((f) => f * (1 - k));
   const text = 1 - k;
@@ -474,8 +474,9 @@ const Fin: React.FC<{ t: number }> = ({ t }) => {
     <AbsoluteFill>
       {k > 0 && <Room i={0} cam={camera(0, 0)} dims={[0, 0, 0]} />}
       <AbsoluteFill style={{ opacity: ease(r, 0, 0.35) * (1 - k) }}><Blur /></AbsoluteFill>
-      <Gilt o={fade(t, ASK_AT, 0.3) * text} top={210} size={76}>T'as eu combien ?</Gilt>
-      <Gilt o={fade(t, ASK_AT + word("end", "dis"), 0.3) * text} top={300} size={52} italic>Dis-moi en commentaire</Gilt>
+      <Gilt o={fade(t, ASK_AT, 0.3) * text} top={196} size={76}>T'as eu combien ?</Gilt>
+      <Gilt o={fade(t, ASK_AT + word("end", "dis"), 0.3) * text} top={286} size={52} italic>Dis-moi en commentaire</Gilt>
+      <Gilt o={fade(t, ASK_AT + word("end", "abonne", true), 0.3) * text} top={356} size={46} italic>Abonne-toi : demain, nouvelle grille</Gilt>
       <div style={{ opacity: ease(r, 0, 0.35) }}>
         <Phone cx={P.cx} cy={P.cy} s={P.s} rot={-3 * k}>
           <GridScreen found={found} />
@@ -523,7 +524,7 @@ export const PubQuiz: React.FC = () => {
       ))}
       <Audio src={staticFile("music/chopin-minute-waltz.mp3")} volume={(f) => music(f / FPS)} />
       <Sfx at={ruleAt + R.scan + 0.25} file="sfx/story/scan-ping.wav" volume={0.5} len={0.8} />
-      <Sfx at={ruleAt + R.fill} file="sfx/app/place.mp3" volume={0.45} len={0.5} />
+      <Sfx at={ruleAt + R.fill + 0.2} file="sfx/app/place.mp3" volume={0.45} len={0.5} />
       {SLOTS.map((S, n) => (
         <React.Fragment key={n}>
           {[0, 1, 2].map((k) => <Sfx key={k} at={S.timer + k} file="sfx/app/tick.mp3" volume={0.5} len={0.1} />)}

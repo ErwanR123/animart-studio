@@ -120,3 +120,9 @@ The grid's cases still to find are ringed, then the collection, then the brand. 
 dans ta grille »), and a last line « T'as eu combien ? Dis-moi en commentaire. » over the grid with the three cases;
 the phone then goes back to the hand in room 1: the last frame is the first. 56 s.
 The cta segment's `say` (written « Animarte ») must follow its text: an old `say` made Gemini read the old CTA.
+
+### PubQuiz V12 (2026-12-13)
+One voice take for the whole script (take 5): spliced lines sounded like another person (rule and CTA ~135 Hz vs
+~105 Hz for the questions). Takes were compared on median pitch per line (librosa pyin) and checked with Whisper
+medium. End line adds « Et abonne-toi : demain, nouvelle grille. » and loops 0.3 s after it. The viewfinder starts
+on « prends-le », so the grid and its clues stay ~1 s longer.
