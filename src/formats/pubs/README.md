@@ -87,3 +87,12 @@ bash scripts/pub-export.sh PubGrille                             # → ~/Desktop
 ```
 
 The post's text is written by hand in `out/<slug>.post.md` (see `pub-grille.post.md` in the exports folder).
+
+**V4 rejected, V5 now** (« j'aime pas l'animation, le texte cache le tableau révélé, les exemples sont pas bons »).
+Of three proposals the user picked the gallery walk: a Louvre room in CSS 3D (red silk walls, gilt cornice and dado,
+glass roof, parquet), one room per case, the three candidates hung one above the other on the end wall; the camera
+walks in while the clues are read, stops for the timer, the wrong ones dim with their reason, the camera pushes
+into the answer, which lands in the reveal's box. The reveal keeps the painting in its own box at the top: the camera
+goes to each clue in it, circles it, ticks it; title and fact below. Grid « Mollien » (Louvre pack): Radeau de la
+Méduse, Femmes d'Alger, Eylau; nude-heavy works of the grid (Liberté, Sardanapale, Scio) stay off screen.
+

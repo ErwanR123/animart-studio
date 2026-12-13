@@ -4,7 +4,7 @@
   "segments": [
     {
       "id": "hook",
-      "text": "Au musée d'Orsay, t'as un jeu caché dans les salles.",
+      "text": "Au Louvre, t'as un jeu caché dans les salles.",
       "tempo": 1.1
     },
     {
@@ -13,27 +13,27 @@
     },
     {
       "id": "q1",
-      "text": "Case une. Personne te regarde… et c'est fait que de petits points."
+      "text": "Case une. La mer à l'horizon… et un homme qui lève le bras."
     },
     {
       "id": "a1",
-      "text": "Le Cirque, de Seurat. Il mélange jamais ses couleurs : c'est ton œil qui fait le boulot."
+      "text": "Le Radeau de la Méduse. Tout au fond, le petit bateau : c'est lui qui finira par les sauver."
     },
     {
       "id": "q2",
-      "text": "Case deux. Il te fixe droit dans les yeux… et la peinture est tellement épaisse qu'elle fait du relief."
+      "text": "Case deux. Bien à l'abri… et une femme au premier rang."
     },
     {
       "id": "a2",
-      "text": "Van Gogh. Il écrase la peinture sur la toile : tu vois chaque coup de pinceau."
+      "text": "Femmes d'Alger, de Delacroix. Il a peint ce qu'il avait vu en vrai, pendant un voyage à Alger."
     },
     {
       "id": "q3",
-      "text": "Dernière case, la plus dure. Aucun visage… et c'est tellement lisse qu'on dirait une photo."
+      "text": "Dernière case, la plus dure. De la fumée au loin… et un cheval qui s'est incrusté."
     },
     {
       "id": "a3",
-      "text": "Labourage nivernais, de Rosa Bonheur. La première artiste femme à recevoir la Légion d'honneur."
+      "text": "Napoléon à Eylau. Un tableau de propagande : Napoléon y joue le sauveur, au lendemain d'un massacre."
     },
     {
       "id": "cta",

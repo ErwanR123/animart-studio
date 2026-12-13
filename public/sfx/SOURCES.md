@@ -70,6 +70,7 @@ Cut, faded and peak-normalised by hand; the engine cycles through the numbered t
 | File | Source | Licence |
 |---|---|---|
 | shutter.mp3 | Wikimedia Commons, *Holga shuttersound.ogg* | Public domain |
+| pencil.mp3 | Wikimedia Commons, *Pencil scratchings.ogg* | Public domain |
 | paper-slide.mp3 | Wikimedia Commons, *Turning a page.ogg* | Public domain |
 | chime.mp3 | Wikimedia Commons, *SingingBowl1.ogg* | Public domain |
 | tick.mp3, place.mp3, pop.mp3 | SND kit 01 (snd.dev) | Free to use, commercial included |
