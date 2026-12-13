@@ -39,35 +39,35 @@ const word = (id: string, w: string, loose = false) => {
   const x = voice.words.find((v) => v.segment === id && (loose ? norm(v.text).startsWith(norm(w)) : norm(v.text) === norm(w)));
   return (x ? x.start : seg(id).start) - seg(id).start;
 };
-const TIMER = 2.0, WALK_IN = 0.3; // a room's walk starts WALK_IN before its question
-const lines: { id: string; at: number; from?: number; to?: number }[] = []; // from/to: a part of the segment, seconds into it
-const DOOR = 0.45; // every room opens by walking through its doorway (the video's first frame too: it loops)
-const hookAt = DOOR, ruleAt = hookAt + dur("hook") + 0.15;
-// The rule breathes after « tu le scannes… » so the phone has time to recognise the painting.
-const SCAN_PAUSE = 0.6, ruleCut = word("rule", "et");
-lines.push({ id: "hook", at: hookAt }, { id: "rule", at: ruleAt, to: ruleCut }, { id: "rule", at: ruleAt + ruleCut + SCAN_PAUSE, from: ruleCut });
-let t0 = ruleAt + dur("rule") + SCAN_PAUSE + 0.1;
+const TIMER = 3, WALK_IN = 0.7; // a room's walk starts WALK_IN before its question
+const lines: { id: string; at: number }[] = [];
+const hookAt = 0.2, ruleAt = hookAt + dur("hook") + 0.3;
+lines.push({ id: "hook", at: hookAt }, { id: "rule", at: ruleAt });
+let t0 = ruleAt + dur("rule") + 0.3;
 const INTRO_END = t0;
-type Slot = { start: number; qAt: number; clue2: number; timer: number; reveal: number; push: number; aAt: number; aDur: number; end: number };
-const slot = (n: number, start: number, qAt: number, open: boolean): Slot => {
-  const q = `q${n}`, a = `a${n}`;
-  const timer = qAt + dur(q) + 0.1, reveal = timer + TIMER;
-  // Cases 1-3: the camera pushes into the answer, told over the reveal. Case 4 stays open: the answer goes to the comments.
-  const push = open ? 1e6 : reveal + 0.3, aAt = open ? reveal + 0.1 : reveal + 0.3;
+const SLOTS: { start: number; qAt: number; clue2: number; timer: number; reveal: number; push: number; aAt: number; aDur: number; end: number }[] = [1, 2, 3].map((n) => {
+  const start = n === 1 ? 0 : t0, qAt = n === 1 ? t0 : t0 + WALK_IN, q = `q${n}`, a = `a${n}`;
+  const timer = qAt + dur(q) + 0.15, reveal = timer + TIMER, push = reveal + 0.55, aAt = reveal + 0.9;
   lines.push({ id: q, at: qAt }, { id: a, at: aAt });
-  return { start, qAt, clue2: qAt + word(q, "et"), timer, reveal, push, aAt, aDur: dur(a), end: aAt + dur(a) + (open ? 0.5 : 0.3) };
-};
-const SLOTS: Slot[] = [];
-for (const n of [1, 2, 3]) { const S = slot(n, n === 1 ? 0 : t0, n === 1 ? t0 : t0 + WALK_IN, false); SLOTS.push(S); t0 = S.end; }
+  t0 = aAt + dur(a) + 0.7;
+  return { start, qAt, clue2: qAt + word(q, "et"), timer, reveal, push, aAt, aDur: dur(a), end: t0 };
+});
 const CTA_AT = t0;
 lines.push({ id: "cta", at: CTA_AT });
-const CTA_END = CTA_AT + dur("cta") + 0.3;
-SLOTS.push(slot(4, CTA_END, CTA_END + DOOR, true));
-const END = SLOTS[3].end + DOOR;
-export const SECONDS = Math.ceil(END * 10) / 10;
+const CTA_END = CTA_AT + dur("cta") + 1.2;
+// The bonus case (V8): after the app, left open, its answer goes to the comments. Same pacing as the others.
+{
+  const start = CTA_END, qAt = start + WALK_IN, timer = qAt + dur("q4") + 0.15, reveal = timer + TIMER, aAt = reveal + 0.3;
+  lines.push({ id: "q4", at: qAt }, { id: "a4", at: aAt });
+  const et = voice.words.filter((v) => v.segment === "q4" && norm(v.text) === "et")[1]; // the second « et », after « bien à l'abri »
+  SLOTS.push({ start, qAt, clue2: qAt + (et ? et.start - seg("q4").start : 3), timer, reveal, push: 1e6, aAt, aDur: dur("a4"), end: aAt + dur("a4") + 1.0 });
+}
+const LOOP = 0.6; // the last frames fade back to the first one: the video loops
+const END = SLOTS[3].end + LOOP;
+export const SECONDS = Math.ceil(END * FPS) / FPS;
 const lastCase = voice.words.filter((v) => v.segment === "rule" && norm(v.text) === "case").pop();
-const R = { clues: word("rule", "indices"), look: word("rule", "tableau", true), scan: word("rule", "scannes", true),
-  fill: (lastCase?.start ?? seg("rule").start + 3) - seg("rule").start + SCAN_PAUSE, go: word("rule", "teste") + SCAN_PAUSE };
+const R = { clues: word("rule", "indices"), look: word("rule", "cherches"), scan: word("rule", "scannes"),
+  fill: (lastCase?.start ?? seg("rule").start + 5) - seg("rule").start, go: word("rule", "allez") };
 
 // --- The grid « Mollien » (Louvre) and the three cases played.
 type Pt = [number, number, number]; // x, y (fraction of the painting), circle radius in px at the zoom (checked on a gridded copy)
@@ -88,7 +88,7 @@ const ROUNDS: Round[] = [
     cards: [{ k: "jaffa", r: P.jaffa, why: "pas de cheval" }, { k: "barque", r: P.barque, why: "pas de cheval" }, { k: "eylau", r: P.eylau }],
     title: "Napoléon sur le champ de bataille d'Eylau", artist: "Antoine-Jean Gros", fact: "Un tableau de propagande : Napoléon y joue le sauveur, au lendemain d'un massacre.",
     left: [{ k: "preteur", r: 1.053 }, { k: "sacre", r: 0.622 }], right: [{ k: "tricheur", r: 0.726 }, { k: "arcadie", r: 0.713 }] },
-  // Case 4, left open (Bonaparte visitant les pestiférés de Jaffa: under the arcades, his arm raised to the sick man).
+  // The bonus, left open: Bonaparte visitant les pestiférés de Jaffa (under the arcades, his arm raised to the sick man), C.
   { clues: ["Bien à l'abri", "Un homme lève le bras"], answer: 2, at: [],
     cards: [{ k: "radeau", r: P.radeau }, { k: "croises", r: P.croises }, { k: "jaffa", r: P.jaffa }],
     title: "", artist: "", fact: "",
@@ -304,7 +304,7 @@ const mix = (a: { cx: number; cy: number; s: number }, b: { cx: number; cy: numb
 // --- Hook and rule: the walk into the first room, the phone in hand.
 const Intro: React.FC<{ t: number }> = ({ t }) => {
   const r = t - ruleAt;
-  const held = { cx: 540, cy: 1560 + 900 * (1 - ease(t, 0.1, DOOR + 0.35)), s: 0.8 };
+  const held = { cx: 540, cy: 1560, s: 0.8 };
   const big = { cx: 540, cy: 1010, s: 1.25 };
   const clue = aim(200, 290, 2.3, 540, 980); // the table's headers, read large
   const up = ease(t, ruleAt - 0.1, ruleAt + 0.5), zin = ease(r, R.clues - 0.2, R.clues + 0.35), zout = ease(r, R.look - 0.1, R.look + 0.4);
@@ -337,20 +337,6 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
 };
 const P_CROISES = 0.811;
 
-/** A doorway between two rooms, walked through: its arch grows past the edges of the frame as p goes 0 → 1. */
-const Doorway: React.FC<{ p: number }> = ({ p }) => {
-  if (p >= 1) return null;
-  const w = 560 + 3800 * p * p, h = w * 1.75, x0 = 540 - w / 2, x1 = 540 + w / 2, top = 960 - h * 0.58, bottom = top + h, r = w / 2;
-  const hole = `M${x0} ${bottom} L${x0} ${top + r} A${r} ${r} 0 0 1 ${x1} ${top + r} L${x1} ${bottom} Z`;
-  return (
-    <svg style={{ position: "absolute", left: 0, top: 0 }} width={W} height={H}>
-      <path d={`M-10 -10 H${W + 10} V${H + 10} H-10 Z ${hole}`} fill="#3A1512" fillRule="evenodd" />
-      <path d={hole} fill="none" stroke="#B8903F" strokeWidth={10 + 30 * p} />
-      <path d={`M-10 -10 H${W + 10} V${H + 10} H-10 Z ${hole}`} fill="rgba(0,0,0,0.35)" fillRule="evenodd" />
-    </svg>
-  );
-};
-
 const Hook: React.FC<{ t: number }> = ({ t }) => {
   const o = 1 - ease(t, ruleAt - 0.2, ruleAt + 0.1), second = hookAt + word("hook", "caché");
   if (o <= 0) return null;
@@ -371,14 +357,14 @@ const RoomView: React.FC<{ i: number; t: number }> = ({ i, t }) => {
   const ask = 1 - ease(t, S.push, S.push + 0.3);
   const labels = ease(t, S.timer - 0.4, S.timer);
   const left = 1 - interpolate(t, [S.timer, S.reveal], [0, 1], clamp);
-  const count = Math.max(1, Math.min(3, Math.ceil(((S.reveal - t) / TIMER) * 3)));
+  const count = Math.max(1, Math.min(3, Math.ceil(S.reveal - t)));
   return (
     <AbsoluteFill>
       <Room i={i} cam={camera(i, t)} dims={dims} />
       <AbsoluteFill style={{ opacity: ask }}>
         <div style={{ opacity: open ? 1 - reveal : 1 }}>
-          <Gilt o={fade(t, S.qAt - 0.1)} top={214} size={34} italic>{open ? "Dernière case, à toi" : `Case ${i + 1} sur 4`}</Gilt>
-          <Gilt o={fade(t, S.qAt + 0.25)} top={256} size={66}>{r.clues[0]}</Gilt>
+          <Gilt o={fade(t, S.qAt - 0.1)} top={214} size={34} italic>{open ? "Case bonus" : `Case ${i + 1} sur 3`}</Gilt>
+          <Gilt o={fade(t, S.qAt + word("q4", "bien") * (open ? 1 : 0) + 0.25)} top={256} size={66}>{r.clues[0]}</Gilt>
           <Gilt o={fade(t, S.clue2)} top={330} size={66}>et {r.clues[1].charAt(0).toLowerCase() + r.clues[1].slice(1)}</Gilt>
         </div>
         {open && <Gilt o={reveal} top={232} size={84}>A, B ou C ?</Gilt>}
@@ -404,15 +390,12 @@ const RoomView: React.FC<{ i: number; t: number }> = ({ i, t }) => {
   );
 };
 
-/** When the reveal's camera reaches each clue (the pencil starts 0.35 s later). */
-const marks = (S: Slot) => { const k1 = S.push + 0.6; return { k1, k2: Math.max(k1 + 1.0, S.aAt + S.aDur * 0.45) }; };
-
 // --- The answer, full screen: the camera goes to each clue, circles it in pencil and writes it beside.
 const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
   const S = SLOTS[i], r = ROUNDS[i], c = r.cards[r.answer], ar = c.r;
-  const { k1, k2 } = marks(S), k3 = 1e6; // no zoom back out: the next doorway takes over
+  const k1 = S.aAt + 0.15, k2 = S.aAt + S.aDur * 0.5, k3 = S.end - 0.85;
   const cover = Math.max(1, H / (W * ar)) * 1.05;
-  const z1 = ease(t, k1 - 0.2, k1 + 0.4), z2 = ease(t, k2 - 0.2, k2 + 0.4), z3 = ease(t, k3, k3 + 0.6), on = z1 * (1 - z3);
+  const z1 = ease(t, k1, k1 + 0.7), z2 = ease(t, k2, k2 + 0.7), z3 = ease(t, k3, k3 + 0.6), on = z1 * (1 - z3);
   const z = 1 + (cover - 1) * on;
   const tx = r.at[0][0] + (r.at[1][0] - r.at[0][0]) * z2, ty = r.at[0][1] + (r.at[1][1] - r.at[0][1]) * z2;
   let cx = 0.5 + (tx - 0.5) * on, cy = 0.5 + (ty - 0.5) * on;
@@ -421,7 +404,7 @@ const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
   cy = ph >= H ? Math.min(1 - 960 / ph, Math.max(960 / ph, cy)) : 0.5;
   const X = (x: number) => 540 + (x - cx) * pw, Y = (y: number) => 960 + (y - cy) * ph;
   const mark = (n: 0 | 1, from: number) => {
-    const d = ease(t, from + 0.35, from + 0.7), wr = fade(t, from + 0.6, 0.45);
+    const d = ease(t, from + 0.55, from + 1.0), wr = fade(t, from + 0.9, 0.6);
     const px = X(r.at[n][0]), py = Y(r.at[n][1]), rr = (r.at[n][2] / 2300) * pw, L = 2 * Math.PI * rr * 1.15;
     if (d <= 0) return null;
     const tw = r.clues[n].length * 32; // Caveat 76 px: about 32 px a character
@@ -452,28 +435,29 @@ const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
 };
 
 // --- The end: the phone's collection, full grids scrolling by under a close-up, then the brand and the waitlist.
-const CTA = { plein: word("cta", "plein", true), app: word("cta", "animart", true), join: word("cta", "inscris", true) };
+const CTA = { grids: word("cta", "grilles", true), plein: word("cta", "plein", true), app: word("cta", "animart", true), soon: word("cta", "bientôt", true), join: word("cta", "inscris", true) };
 const End: React.FC<{ t: number }> = ({ t }) => {
   const r = t - CTA_AT;
-  const toList = fade(r, CTA.plein - 0.35, 0.3);
-  const scroll = interpolate(r, [CTA.plein - 0.1, CTA.app], [0, shelfY[6] - 160], { ...clamp, easing: Easing.inOut(Easing.quad) });
-  const zin = ease(r, CTA.plein, CTA.plein + 0.5), zout = ease(r, CTA.app - 0.6, CTA.app), brand = ease(r, CTA.app - 0.2, CTA.app + 0.5);
+  const toList = fade(r, CTA.grids - 0.1, 0.3);
+  const scroll = interpolate(r, [CTA.grids + 0.2, CTA.app], [0, shelfY[6] - 160], { ...clamp, easing: Easing.inOut(Easing.quad) });
+  const zin = ease(r, CTA.plein - 0.1, CTA.plein + 0.6), zout = ease(r, CTA.app - 0.6, CTA.app), brand = ease(r, CTA.app - 0.2, CTA.app + 0.5);
   const base = { cx: 540, cy: 1010, s: 1.25 };
   const close = aim(195, 520, 2.4, 540, 960); // the grids scroll under a close-up: their paintings, large
   const small = { cx: 540, cy: 760, s: 0.72 };
   let P = mix(base, close, zin * (1 - zout));
   P = mix(P, small, brand);
-  const fills = PLAYED.map((_, n) => fade(r, 0.1 + n * 0.2, 0.25));
+  const fills = PLAYED.map((_, n) => fade(r, 0.25 + n * 0.22, 0.3));
   const found = MOL.cells.map((_, x) => (x === DEMO ? 1 : PLAYED.includes(x) ? fills[PLAYED.indexOf(x)] : 0));
   return (
     <AbsoluteFill style={{ opacity: ease(r, 0, 0.3) }}>
       <Img src={staticFile("art/quiz/gallery.jpg")} style={{ position: "absolute", inset: -40, width: W + 80, height: H + 80, objectFit: "cover", filter: "blur(18px) brightness(0.4)" }} />
+      <Gilt o={fade(r, 0, 0.3) * (1 - toList)} top={230} size={76}>T'as eu combien ?</Gilt>
       <Phone cx={P.cx} cy={P.cy} s={P.s}>
         <GridScreen found={found} />
         <div style={{ position: "absolute", inset: 0, opacity: toList }}><Collection scroll={scroll} /></div>
       </Phone>
       <Gilt o={brand} top={1250} size={110}>Animart</Gilt>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1386, textAlign: "center", fontFamily: inter, fontSize: 36, fontWeight: 500, color: C.paper, opacity: 0.8 * fade(r, CTA.app + 0.2) }}>Bientôt sur iPhone</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1386, textAlign: "center", fontFamily: inter, fontSize: 36, fontWeight: 500, color: C.paper, opacity: 0.8 * fade(r, CTA.soon - 0.1) }}>Bientôt sur iPhone</div>
       <Gilt o={fade(r, CTA.join - 0.1)} top={1450} size={52} italic>Inscris-toi à la waitlist, lien en bio</Gilt>
     </AbsoluteFill>
   );
@@ -489,7 +473,7 @@ const Sfx: React.FC<{ at: number; file: string; volume: number; len?: number }> 
 const music = (t: number) => {
   let v = 0.12;
   for (const S of SLOTS) v = Math.max(v, 0.32 * ease(t, S.timer - 0.3, S.timer) * (1 - ease(t, S.reveal, S.reveal + 0.5)));
-  return v * ease(t, 0, 0.5) * (1 - ease(t, END - 0.6, END));
+  return v * ease(t, 0, 0.5) * (1 - ease(t, END - 0.8, END));
 };
 
 export const PubQuiz: React.FC = () => {
@@ -505,23 +489,23 @@ export const PubQuiz: React.FC = () => {
           {t >= S.push + 0.3 && <Reveal i={i} t={t} />}
           {i === 0 && t < INTRO_END && <Intro t={t} />}
           {i === 0 && <Hook t={t} />}
-          {i > 0 && <Doorway p={ease(t, S.start, S.start + DOOR)} />}
-          {i === 0 && <Doorway p={Easing.in(Easing.quad)(Math.min(1, t / DOOR))} />}
+          {i === 0 && <Gilt o={fade(t, ruleAt + R.go) * (1 - fade(t, INTRO_END - 0.35, 0.3))} top={256} size={66}>Trois cases, trois secondes</Gilt>}
+          {i > 0 && <AbsoluteFill style={{ background: "#000", opacity: 1 - ease(t, S.start, S.start + 0.3) }} />}
         </>
       ) : inCta ? <End t={t} /> : (
-        // The loop: back before the first room's doorway, the video's first frame.
+        // The loop: a fade back to the video's first frame.
         <AbsoluteFill>
           <RoomView i={3} t={t} />
           <AbsoluteFill style={{ opacity: ease(t, SLOTS[3].end, END) }}>
             <Room i={0} cam={camera(0, 0)} dims={[0, 0, 0]} />
-            <Doorway p={0} />
+            <Intro t={0} />
           </AbsoluteFill>
         </AbsoluteFill>
       )}
 
-      {lines.map((l, n) => (
-        <Sequence key={n} from={s2f(l.at)} durationInFrames={s2f((l.to ?? dur(l.id)) - (l.from ?? 0)) + (l.to === undefined ? 6 : 0)} layout="none">
-          <Audio src={staticFile("voice/PubQuiz.mp3")} trimBefore={s2f(seg(l.id).start + (l.from ?? 0))} />
+      {lines.map((l) => (
+        <Sequence key={l.id} from={s2f(l.at)} durationInFrames={s2f(dur(l.id)) + 6} layout="none">
+          <Audio src={staticFile("voice/PubQuiz.mp3")} trimBefore={s2f(seg(l.id).start)} />
         </Sequence>
       ))}
       <Audio src={staticFile("music/chopin-minute-waltz.mp3")} volume={(f) => music(f / FPS)} />
@@ -529,12 +513,12 @@ export const PubQuiz: React.FC = () => {
       <Sfx at={ruleAt + R.fill} file="sfx/app/place.mp3" volume={0.45} len={0.5} />
       {SLOTS.map((S, n) => (
         <React.Fragment key={n}>
-          {[0, 1, 2].map((k) => <Sfx key={k} at={S.timer + (k * TIMER) / 3} file="sfx/app/tick.mp3" volume={0.5} len={0.1} />)}
-          {n < 3 && <Sfx at={marks(S).k1 + 0.35} file="sfx/app/pencil.mp3" volume={0.35} len={0.5} />}
-          {n < 3 && <Sfx at={marks(S).k2 + 0.35} file="sfx/app/pencil.mp3" volume={0.35} len={0.5} />}
+          {[0, 1, 2].map((k) => <Sfx key={k} at={S.timer + k} file="sfx/app/tick.mp3" volume={0.5} len={0.1} />)}
+          {n < 3 && <Sfx at={S.aAt + 0.15 + 0.55} file="sfx/app/pencil.mp3" volume={0.35} len={0.5} />}
+          {n < 3 && <Sfx at={S.aAt + S.aDur * 0.5 + 0.55} file="sfx/app/pencil.mp3" volume={0.35} len={0.5} />}
         </React.Fragment>
       ))}
-      {PLAYED.map((_, n) => <Sfx key={`p${n}`} at={CTA_AT + 0.1 + n * 0.2} file="sfx/app/place.mp3" volume={0.35} len={0.4} />)}
+      {PLAYED.map((_, n) => <Sfx key={`p${n}`} at={CTA_AT + 0.25 + n * 0.22} file="sfx/app/place.mp3" volume={0.35} len={0.4} />)}
     </AbsoluteFill>
   );
 };

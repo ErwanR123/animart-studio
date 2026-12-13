@@ -105,3 +105,6 @@ Hook: phone held in front of the gallery shows the app grid (Room.tsx rebuilt). 
 
 ### V8 (2026-12-13): 44 s, 4 cases, loop
 Tighter script (same facts), voice +6 %, 2 s timers, a pause after « tu le scannes… » so the scan reads. Case 4 (Jaffa, answer C) comes after the app ad and stays open: « A, B ou C ? Réponds en commentaire ». Rooms open by walking through a doorway (no fade to black); the last frame is the first (doorway before room 1) so the video loops.
+
+### V9 (2026-12-13), V8 rejected (« on rush le truc », the doorway frame is odd, the sped-up voice is bad)
+Back to V7 exactly (its voice take, pacing, fades through black). Added only: the bonus case after the app (« Et une case bonus, rien que pour toi… », spliced take 4, the most natural of five), answered in the comments, and a fade back to the first frame so the video loops. 69 s.

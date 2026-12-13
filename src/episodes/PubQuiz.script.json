@@ -1,6 +1,6 @@
 {
   "voice": "Sadachbia",
-  "style": "A French guy in his twenties showing a friend a little game he found, in a voice note. Relaxed, natural, spoken French with everyday contractions, a smile in the voice, curious, never announcing, never a quiz-show host, never an advert, no dramatic emphasis, no exaggerated pauses. Plain conversational rhythm, like talking at a café table, a little quick.",
+  "style": "A French guy in his twenties showing a friend a little game he found, in a voice note. Relaxed, natural, spoken French with everyday contractions, a smile in the voice, curious, never announcing, never a quiz-show host, never an advert, no dramatic emphasis, no exaggerated pauses. Plain conversational rhythm, like talking at a café table.",
   "segments": [
     {
       "id": "hook",
@@ -9,40 +9,40 @@
     },
     {
       "id": "rule",
-      "text": "Deux indices par case : tu trouves le tableau, tu le scannes… et la case est à toi. On teste ?"
+      "text": "Une grille, deux indices par case. Tu cherches le tableau qui coche les deux, tu le scannes avec ton téléphone… et la case est à toi. Allez, on teste : trois cases, trois secondes chacune."
     },
     {
       "id": "q1",
-      "text": "La mer à l'horizon… et un homme qui lève le bras."
+      "text": "Case une. La mer à l'horizon… et un homme qui lève le bras."
     },
     {
       "id": "a1",
-      "text": "Le Radeau de la Méduse. Au fond, le petit bateau qui va les sauver."
+      "text": "Le Radeau de la Méduse. Tout au fond, le petit bateau : c'est lui qui finira par les sauver."
     },
     {
       "id": "q2",
-      "text": "Bien à l'abri… et une femme au premier rang."
+      "text": "Case deux. Bien à l'abri… et une femme au premier rang."
     },
     {
       "id": "a2",
-      "text": "Femmes d'Alger. Delacroix a peint ce qu'il avait vu, en voyage à Alger."
+      "text": "Femmes d'Alger, de Delacroix. Il a peint ce qu'il avait vu en vrai, pendant un voyage à Alger."
     },
     {
       "id": "q3",
-      "text": "La plus dure : de la fumée au loin… et un cheval qui s'incruste."
+      "text": "Dernière case, la plus dure. De la fumée au loin… et un cheval qui s'est incrusté."
     },
     {
       "id": "a3",
-      "text": "Napoléon à Eylau. De la propagande, au lendemain d'un massacre."
+      "text": "Napoléon à Eylau. Un tableau de propagande : Napoléon y joue le sauveur, au lendemain d'un massacre."
     },
     {
       "id": "cta",
-      "text": "Des grilles comme ça, t'en as plein dans les musées de Paris, sur l'appli Animart. Inscris-toi à la waitlist, lien en bio.",
-      "say": "Des grilles comme ça, t'en as plein dans les musées de Paris, sur l'appli Animarte. Inscris-toi à la waitlist, lien en bio."
+      "text": "T'as eu combien ? Des grilles comme ça, t'en as plein à collectionner dans les musées de Paris, sur l'appli Animart. Ça arrive bientôt : inscris-toi à la waitlist, le lien est en bio.",
+      "say": "T'as eu combien ? Des grilles comme ça, t'en as plein à collectionner dans les musées de Paris, sur l'appli Animarte. Ça arrive bientôt : inscris-toi à la waitlist, le lien est en bio."
     },
     {
       "id": "q4",
-      "text": "Dernière case, à toi : bien à l'abri… et un homme qui lève le bras."
+      "text": "Et une case bonus, rien que pour toi. Bien à l'abri… et un homme qui lève le bras."
     },
     {
       "id": "a4",
