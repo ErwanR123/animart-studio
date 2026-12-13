@@ -63,7 +63,7 @@ type Pt = [number, number];
 type Card = { k: string; r: number; why?: string };
 type Round = { clues: [string, string]; cards: Card[]; answer: number; at: Pt[]; title: string; artist: string; fact: string;
   left: Card[]; right: Card[] };
-const P = { radeau: 0.6825, alger: 0.777, eylau: 0.663, jaffa: 0.724, barque: 0.748, croises: 0.811 };
+const P = { radeau: 0.6794, alger: 0.777, eylau: 0.663, jaffa: 0.724, barque: 0.748, croises: 0.811 };
 const ROUNDS: Round[] = [
   { clues: ["La mer à l'horizon", "Un homme lève le bras"], answer: 1, at: [[0.93, 0.37], [0.71, 0.11]],
     cards: [{ k: "barque", r: P.barque, why: "pas de mer" }, { k: "radeau", r: P.radeau }, { k: "jaffa", r: P.jaffa, why: "pas de mer" }],
