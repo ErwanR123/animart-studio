@@ -45,22 +45,29 @@ const hookAt = 0.2, ruleAt = hookAt + dur("hook") + 0.3;
 lines.push({ id: "hook", at: hookAt }, { id: "rule", at: ruleAt });
 let t0 = ruleAt + dur("rule") + 0.3;
 const INTRO_END = t0;
-const SLOTS: { start: number; qAt: number; clue2: number; timer: number; reveal: number; push: number; aAt: number; aDur: number; end: number }[] = [1, 2, 3].map((n) => {
+// Cases 1 and 2, the app (the CTA) between them and the last case, then « t'as eu combien » and the loop.
+type Slot = { start: number; qAt: number; clue2: number; timer: number; reveal: number; push: number; aAt: number; aDur: number; end: number };
+let CTA_AT = 0, CTA_END = 0;
+const SLOTS: Slot[] = [1, 2, 3].map((n) => {
+  if (n === 3) {
+    CTA_AT = t0;
+    lines.push({ id: "cta", at: CTA_AT });
+    CTA_END = CTA_AT + dur("cta") + 0.8;
+    t0 = CTA_END;
+  }
   const start = n === 1 ? 0 : t0, qAt = t0, q = `q${n}`, a = `a${n}`;
   const timer = qAt + dur(q) + 0.15, reveal = timer + TIMER, push = reveal + 0.35, aAt = reveal + 0.7;
   lines.push({ id: q, at: qAt }, { id: a, at: aAt });
   t0 = aAt + dur(a) + 0.5;
   return { start, qAt, clue2: qAt + word(q, "et"), timer, reveal, push, aAt, aDur: dur(a), end: t0 };
 });
-const CTA_AT = t0;
-lines.push({ id: "cta", at: CTA_AT });
-const CTA_END = CTA_AT + dur("cta") + 1.0;
-const LOOP = 0.6; // the last frames fade back to the first one: the video loops
-const END = CTA_END + LOOP;
+const FIN_AT = t0, ASK_AT = FIN_AT + 0.3; // « T'as eu combien ? Dis-moi en commentaire. »
+lines.push({ id: "end", at: ASK_AT });
+const FIN_END = ASK_AT + dur("end") + 1.4;
+const LOOP = 0.7; // the phone goes back to the hand and the room comes back: the last frame is the first
+const END = FIN_END + LOOP;
 export const SECONDS = Math.ceil(END * FPS) / FPS;
-const lastCase = voice.words.filter((v) => v.segment === "rule" && norm(v.text) === "case").pop();
-const R = { clues: word("rule", "indices"), look: word("rule", "cherches"), scan: word("rule", "scannes"),
-  fill: (lastCase?.start ?? seg("rule").start + 5) - seg("rule").start, go: word("rule", "allez") };
+const R = { clues: word("rule", "indices"), look: word("rule", "trouve"), scan: word("rule", "photo"), fill: word("rule", "colle"), go: word("rule", "teste") };
 
 // --- The grid « Mollien » (Louvre) and the three cases played.
 type Pt = [number, number, number]; // x, y (fraction of the painting), circle radius in px at the zoom (checked on a gridded copy)
@@ -201,7 +208,7 @@ const Cell: React.FC<{ k: string; title: string; w: number; h: number; found: nu
 );
 
 /** The room's grid screen (Room.tsx): the pill, the title, the help line, the table, the Scanner button. */
-const GridScreen: React.FC<{ found: number[]; litRow?: number; litCol?: number; ring?: number }> = ({ found, litRow = -1, litCol = -1, ring = -1 }) => {
+const GridScreen: React.FC<{ found: number[]; litRow?: number; litCol?: number; ring?: number; rings?: number[] }> = ({ found, litRow = -1, litCol = -1, ring = -1, rings = [] }) => {
   const n = MOL.cols.length, label = 74, gap = 6, cw = (390 - 32 - label - n * gap) / n;
   const mark = (on: boolean): React.CSSProperties => on ? { background: C.hint, borderRadius: 5, boxShadow: `0 0 0 3px ${C.hint}` } : {};
   return (
@@ -222,7 +229,7 @@ const GridScreen: React.FC<{ found: number[]; litRow?: number; litCol?: number; 
         {MOL.rows.map((r, i) => (
           <div key={r} style={{ display: "flex", alignItems: "center", gap, marginTop: gap }}>
             <div style={{ width: label, fontSize: 12.5, lineHeight: "15px", fontWeight: 600 }}><span style={mark(i === litRow)}>{r}</span></div>
-            {[0, 1, 2].map((j) => { const x = i * 3 + j, c = MOL.cells[x]; return <Cell key={c.k} k={c.k} title={c.title} w={cw} h={cw * 1.15} found={found[x] ?? 0} ring={x === ring} />; })}
+            {[0, 1, 2].map((j) => { const x = i * 3 + j, c = MOL.cells[x]; return <Cell key={c.k} k={c.k} title={c.title} w={cw} h={cw * 1.15} found={found[x] ?? 0} ring={x === ring || (rings[x] ?? 0) > 0.5} />; })}
           </div>
         ))}
       </div>
@@ -236,7 +243,7 @@ const GridScreen: React.FC<{ found: number[]; litRow?: number; litCol?: number; 
 
 /** The collection: every museum's grid, full of paintings or still to fill. Laid out once, scrolled by `scroll`. */
 const SHELF: { g: number; found: number[] }[] = [
-  { g: 0, found: [DEMO, ...PLAYED] }, { g: 3, found: [0, 1, 2, 3, 4, 5, 6, 7, 8] }, { g: 1, found: [0, 1, 2, 3] }, { g: 2, found: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
+  { g: 0, found: [DEMO, PLAYED[0], PLAYED[1]] }, { g: 3, found: [0, 1, 2, 3, 4, 5, 6, 7, 8] }, { g: 1, found: [0, 1, 2, 3] }, { g: 2, found: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
   { g: 5, found: [0, 1, 2, 4, 6, 7] }, { g: 4, found: [0, 1, 2, 3] }, { g: 7, found: [0, 1, 2, 3] }, { g: 6, found: [0, 1] },
 ];
 const CARD = (g: G) => {
@@ -420,31 +427,60 @@ const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
 };
 
 // --- The end: the phone's collection, full grids scrolling by under a close-up, then the brand and the waitlist.
-const CTA = { grids: word("cta", "grilles", true), plein: word("cta", "plein", true), app: word("cta", "animart", true), soon: word("cta", "bientôt", true), join: word("cta", "inscris", true) };
-const End: React.FC<{ t: number }> = ({ t }) => {
+const CTA = { toutes: word("cta", "toutes", true), cases: word("cta", "cases", true), grilles: word("cta", "grilles", true), musees: word("cta", "musées", true),
+  app: word("cta", "animart", true), join: word("cta", "inscris", true) };
+const base = { cx: 540, cy: 1010, s: 1.25 };
+const Blur: React.FC = () => (
+  <Img src={staticFile("art/quiz/gallery.jpg")} style={{ position: "absolute", inset: -40, width: W + 80, height: H + 80, objectFit: "cover", filter: "blur(18px) brightness(0.4)" }} />
+);
+// --- The app, between case 2 and the last: the grid's other cases, then every museum's grid, then the waitlist.
+const LEFT = MOL.cells.map((_, x) => x).filter((x) => x !== DEMO && x !== PLAYED[0] && x !== PLAYED[1]);
+const Cta: React.FC<{ t: number }> = ({ t }) => {
   const r = t - CTA_AT;
-  const toList = fade(r, CTA.grids - 0.1, 0.3);
-  const scroll = interpolate(r, [CTA.grids + 0.2, CTA.app], [0, shelfY[6] - 160], { ...clamp, easing: Easing.inOut(Easing.quad) });
-  const zin = ease(r, CTA.plein - 0.1, CTA.plein + 0.6), zout = ease(r, CTA.app - 0.6, CTA.app), brand = ease(r, CTA.app - 0.2, CTA.app + 0.5);
-  const base = { cx: 540, cy: 1010, s: 1.25 };
+  const toList = fade(r, CTA.grilles - 0.1, 0.3);
+  const scroll = interpolate(r, [CTA.grilles + 0.2, CTA.app], [0, shelfY[6] - 160], { ...clamp, easing: Easing.inOut(Easing.quad) });
+  const zin = ease(r, CTA.musees - 0.3, CTA.musees + 0.4), zout = ease(r, CTA.app - 0.6, CTA.app), brand = ease(r, CTA.app - 0.2, CTA.app + 0.5);
   const close = aim(195, 520, 2.4, 540, 960); // the grids scroll under a close-up: their paintings, large
   const small = { cx: 540, cy: 760, s: 0.72 };
   let P = mix(base, close, zin * (1 - zout));
   P = mix(P, small, brand);
-  const fills = PLAYED.map((_, n) => fade(r, 0.25 + n * 0.22, 0.3));
-  const found = MOL.cells.map((_, x) => (x === DEMO ? 1 : PLAYED.includes(x) ? fills[PLAYED.indexOf(x)] : 0));
+  const found = MOL.cells.map((_, x) => (x === DEMO || x === PLAYED[0] || x === PLAYED[1] ? 1 : 0));
+  // « Complète toutes les autres cases »: the cases still to find are ringed one after the other.
+  const step = (CTA.cases + 0.3 - CTA.toutes) / LEFT.length;
+  const rings = MOL.cells.map((_, x) => (LEFT.includes(x) ? fade(r, CTA.toutes + LEFT.indexOf(x) * step, 0.05) : 0));
   return (
-    <AbsoluteFill style={{ opacity: ease(r, 0, 0.3) }}>
-      <Img src={staticFile("art/quiz/gallery.jpg")} style={{ position: "absolute", inset: -40, width: W + 80, height: H + 80, objectFit: "cover", filter: "blur(18px) brightness(0.4)" }} />
-      <Gilt o={fade(r, 0, 0.3) * (1 - zin)} top={210} size={76}>T'as eu combien ?</Gilt>
-      <Gilt o={fade(r, 0.35, 0.3) * (1 - zin)} top={300} size={52} italic>Dis-moi en commentaire</Gilt>
+    <AbsoluteFill style={{ opacity: ease(r, 0, 0.3) * (1 - ease(t, CTA_END - 0.3, CTA_END)) }}>
+      <Blur />
       <Phone cx={P.cx} cy={P.cy} s={P.s}>
-        <GridScreen found={found} />
+        <GridScreen found={found} rings={rings} />
         <div style={{ position: "absolute", inset: 0, opacity: toList }}><Collection scroll={scroll} /></div>
       </Phone>
       <Gilt o={brand} top={1250} size={110}>Animart</Gilt>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1386, textAlign: "center", fontFamily: inter, fontSize: 36, fontWeight: 500, color: C.paper, opacity: 0.8 * fade(r, CTA.soon - 0.1) }}>Bientôt sur iPhone</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1386, textAlign: "center", fontFamily: inter, fontSize: 36, fontWeight: 500, color: C.paper, opacity: 0.8 * brand }}>Bientôt sur iPhone</div>
       <Gilt o={fade(r, CTA.join - 0.1)} top={1450} size={52} italic>Inscris-toi à la waitlist, lien en bio</Gilt>
+    </AbsoluteFill>
+  );
+};
+
+// --- The end: the grid with the three cases played, « t'as eu combien ? », then back to the first frame.
+const Fin: React.FC<{ t: number }> = ({ t }) => {
+  const r = t - FIN_AT, k = ease(t, FIN_END, END);
+  const held = { cx: 540, cy: 1560, s: 0.8 }; // the Intro's phone at t = 0
+  const P = mix(base, held, k);
+  const fills = PLAYED.map((_, n) => fade(r, 0.3 + n * 0.25, 0.3));
+  const found = MOL.cells.map((_, x) => (x === DEMO ? 1 : PLAYED.includes(x) ? fills[PLAYED.indexOf(x)] : 0)).map((f) => f * (1 - k));
+  const text = 1 - k;
+  return (
+    <AbsoluteFill>
+      {k > 0 && <Room i={0} cam={camera(0, 0)} dims={[0, 0, 0]} />}
+      <AbsoluteFill style={{ opacity: ease(r, 0, 0.35) * (1 - k) }}><Blur /></AbsoluteFill>
+      <Gilt o={fade(t, ASK_AT, 0.3) * text} top={210} size={76}>T'as eu combien ?</Gilt>
+      <Gilt o={fade(t, ASK_AT + word("end", "dis"), 0.3) * text} top={300} size={52} italic>Dis-moi en commentaire</Gilt>
+      <div style={{ opacity: ease(r, 0, 0.35) }}>
+        <Phone cx={P.cx} cy={P.cy} s={P.s} rot={-3 * k}>
+          <GridScreen found={found} />
+        </Phone>
+      </div>
     </AbsoluteFill>
   );
 };
@@ -464,8 +500,8 @@ const music = (t: number) => {
 
 export const PubQuiz: React.FC = () => {
   const t = useCurrentFrame() / FPS;
-  const inCta = t >= CTA_AT && t < CTA_END, loop = t >= CTA_END;
-  const i = inCta || loop ? -1 : SLOTS.findIndex((S) => t < S.end);
+  const inCta = t >= CTA_AT && t < CTA_END, fin = t >= FIN_AT;
+  const i = inCta || fin ? -1 : SLOTS.findIndex((S) => t < S.end);
   const S = SLOTS[i];
   return (
     <AbsoluteFill style={{ background: C.wall, fontFamily: inter }}>
@@ -478,16 +514,7 @@ export const PubQuiz: React.FC = () => {
           {i === 0 && <Gilt o={fade(t, ruleAt + R.go) * (1 - fade(t, INTRO_END - 0.35, 0.3))} top={256} size={66}>Trois cases, trois secondes</Gilt>}
           {i > 0 && <AbsoluteFill style={{ background: "#000", opacity: 1 - ease(t, S.start, S.start + 0.3) }} />}
         </>
-      ) : inCta ? <End t={t} /> : (
-        // The loop: a fade back to the video's first frame.
-        <AbsoluteFill>
-          <End t={t} />
-          <AbsoluteFill style={{ opacity: ease(t, CTA_END, END) }}>
-            <Room i={0} cam={camera(0, 0)} dims={[0, 0, 0]} />
-            <Intro t={0} />
-          </AbsoluteFill>
-        </AbsoluteFill>
-      )}
+      ) : inCta ? <Cta t={t} /> : <Fin t={t} />}
 
       {lines.map((l) => (
         <Sequence key={l.id} from={s2f(l.at)} durationInFrames={s2f(dur(l.id)) + 6} layout="none">
@@ -504,7 +531,7 @@ export const PubQuiz: React.FC = () => {
           {<Sfx at={S.aAt + S.aDur * 0.5 + 0.55} file="sfx/app/pencil.mp3" volume={0.35} len={0.5} />}
         </React.Fragment>
       ))}
-      {PLAYED.map((_, n) => <Sfx key={`p${n}`} at={CTA_AT + 0.25 + n * 0.22} file="sfx/app/place.mp3" volume={0.35} len={0.4} />)}
+      {PLAYED.map((_, n) => <Sfx key={`p${n}`} at={FIN_AT + 0.3 + n * 0.25} file="sfx/app/place.mp3" volume={0.35} len={0.4} />)}
     </AbsoluteFill>
   );
 };

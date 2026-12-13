@@ -113,3 +113,10 @@ Back to V7 exactly (its voice take, pacing, fades through black). Added only: th
 V9 minus the bonus case: the video ends on the CTA and its loop (53.8 s). « Dis-moi en commentaire » under « T'as eu combien ? ».
 Dead air cut without touching the voice's speed: each question starts with its room's walk (no silent corridor),
 the answer comes 0.7 s after the timer (was 0.9) and the next room 0.5 s after it (was 0.7).
+
+### PubQuiz V11 (2026-12-13)
+The CTA moves between case 2 and case 3 (after case 3 people leave), shorter: « Complète toutes les autres cases… ».
+The grid's cases still to find are ringed, then the collection, then the brand. New rule line (photo, « il se colle
+dans ta grille »), and a last line « T'as eu combien ? Dis-moi en commentaire. » over the grid with the three cases;
+the phone then goes back to the hand in room 1: the last frame is the first. 56 s.
+The cta segment's `say` (written « Animarte ») must follow its text: an old `say` made Gemini read the old CTA.

@@ -9,7 +9,7 @@
     },
     {
       "id": "rule",
-      "text": "Une grille, deux indices par case. Tu cherches le tableau qui coche les deux, tu le scannes avec ton téléphone… et la case est à toi. Allez, on teste : trois cases, trois secondes chacune."
+      "text": "Chaque case a deux indices. Trouve le tableau qui coche les deux, prends-le en photo, et il se colle dans ta grille. On teste : trois cases, trois tableaux, trois secondes."
     },
     {
       "id": "q1",
@@ -28,6 +28,11 @@
       "text": "Femmes d'Alger, de Delacroix. Il a peint ce qu'il avait vu en vrai, pendant un voyage à Alger."
     },
     {
+      "id": "cta",
+      "text": "Complète toutes les autres cases, et toutes les grilles des musées de Paris, dans l'appli Animart. Inscris-toi à la waitlist, lien en bio.",
+      "say": "Complète toutes les autres cases, et toutes les grilles des musées de Paris, dans l'appli Animarte. Inscris-toi à la waitlist, lien en bio."
+    },
+    {
       "id": "q3",
       "text": "Dernière case, la plus dure. De la fumée au loin… et un cheval qui s'est incrusté."
     },
@@ -36,17 +41,8 @@
       "text": "Napoléon à Eylau. Un tableau de propagande : Napoléon y joue le sauveur, au lendemain d'un massacre."
     },
     {
-      "id": "cta",
-      "text": "T'as eu combien ? Des grilles comme ça, t'en as plein à collectionner dans les musées de Paris, sur l'appli Animart. Ça arrive bientôt : inscris-toi à la waitlist, le lien est en bio.",
-      "say": "T'as eu combien ? Des grilles comme ça, t'en as plein à collectionner dans les musées de Paris, sur l'appli Animarte. Ça arrive bientôt : inscris-toi à la waitlist, le lien est en bio."
-    },
-    {
-      "id": "q4",
-      "text": "Et une case bonus, rien que pour toi. Bien à l'abri… et un homme qui lève le bras."
-    },
-    {
-      "id": "a4",
-      "text": "La réponse ? Dis-moi en commentaire : A, B ou C."
+      "id": "end",
+      "text": "T'as eu combien ? Dis-moi en commentaire."
     }
   ]
 }
