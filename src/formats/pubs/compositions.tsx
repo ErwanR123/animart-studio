@@ -9,6 +9,6 @@ export const PubsCompositions: React.FC = () => (
   <>
     <Composition id="PubGrille" component={PubGrille} durationInFrames={SECONDS * FPS} fps={FPS} width={W} height={H} />
     <Composition id="PubSalle" component={PubSalle} durationInFrames={SALLE_SECONDS * FPS} fps={FPS} width={W} height={H} />
-    <Composition id="PubQuiz" component={PubQuiz} durationInFrames={QUIZ_SECONDS * FPS} fps={FPS} width={W} height={H} />
+    <Composition id="PubQuiz" component={PubQuiz} durationInFrames={Math.round(QUIZ_SECONDS * FPS)} fps={FPS} width={W} height={H} />
   </>
 );

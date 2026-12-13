@@ -102,3 +102,6 @@ User: fonts, text boxes moving everywhere and sound effects still read as AI. Re
 
 ### V7 (2026-12-13), picks from the canvas « Vidéo quiz Louvre : choix écran par écran »
 Hook: phone held in front of the gallery shows the app grid (Room.tsx rebuilt). Rule: the phone zooms on the grid's clues, then scans the Crusaders with the Détails scan screen (CameraScreen, now exported from details/app.tsx), the case fills. Questions: clues painted in gold on the wall; all text gold lettering. Reveal: painting full screen, pencil circles + handwritten clue (Caveat). End: the phone's collection, 8 real grids from the app test pack (public/art/grids, nudes left as blurred cells) scrolling under a close-up, then Animart and the waitlist.
+
+### V8 (2026-12-13): 44 s, 4 cases, loop
+Tighter script (same facts), voice +6 %, 2 s timers, a pause after « tu le scannes… » so the scan reads. Case 4 (Jaffa, answer C) comes after the app ad and stays open: « A, B ou C ? Réponds en commentaire ». Rooms open by walking through a doorway (no fade to black); the last frame is the first (doorway before room 1) so the video loops.
