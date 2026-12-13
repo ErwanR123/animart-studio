@@ -52,19 +52,19 @@ const SLOTS: Slot[] = [1, 2, 3].map((n) => {
   if (n === 3) {
     CTA_AT = t0;
     lines.push({ id: "cta", at: CTA_AT });
-    CTA_END = CTA_AT + dur("cta") + 0.8;
+    CTA_END = CTA_AT + dur("cta") + 0.9;
     t0 = CTA_END;
   }
   const start = n === 1 ? 0 : t0, qAt = t0, q = `q${n}`, a = `a${n}`;
-  const timer = qAt + dur(q) + 0.15, reveal = timer + TIMER, push = reveal + 0.35, aAt = reveal + 0.7;
+  const timer = qAt + dur(q) + 0.15, reveal = timer + TIMER, push = reveal + 0.3, aAt = reveal + 0.95;
   lines.push({ id: q, at: qAt }, { id: a, at: aAt });
-  t0 = aAt + dur(a) + 0.5;
+  t0 = aAt + dur(a) + 0.6;
   return { start, qAt, clue2: qAt + word(q, "et"), timer, reveal, push, aAt, aDur: dur(a), end: t0 };
 });
 const FIN_AT = t0, ASK_AT = FIN_AT + 0.15; // « T'as eu combien ? Dis-moi en commentaire. »
 lines.push({ id: "end", at: ASK_AT });
 const FIN_END = ASK_AT + dur("end") + 0.3; // no hold: straight back into the loop
-const LOOP = 0.7; // the phone goes back to the hand and the room comes back: the last frame is the first
+const LOOP = 0.9; // the phone goes back to the hand and the room comes back: the last frame is the first
 const END = FIN_END + LOOP;
 export const SECONDS = Math.ceil(END * FPS) / FPS;
 const R = { clues: word("rule", "indices"), cam: word("rule", "prends", true), scan: word("rule", "photo"), fill: word("rule", "colle"), go: word("rule", "teste") };
@@ -161,7 +161,7 @@ const camera = (i: number, t: number) => {
   const walk = interpolate(t, [S.start, S.timer], [0, 1], { ...clamp, easing: Easing.out(Easing.quad) });
   const bob = walk < 1 ? Math.sin(t * Math.PI * 2.3) * 7 * (1 - walk) : 0;
   const z = interpolate(walk, [0, 1], [i === 0 ? 0 : 900, stop]);
-  const push = ease(t, S.push, S.push + 0.55);
+  const push = ease(t, S.push, S.push + 0.85);
   const j = ROUNDS[i].answer, ty = hg.ys[j] + hg.hs[j] / 2;
   // Pushed until the answer's canvas (inside its 18 px frame) is the screen's width, centred: the reveal starts there.
   const SC = W / (PW - 36), zEnd = LEN - PERSP / SC + PERSP;
@@ -303,17 +303,17 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
   const big = { cx: 540, cy: 1010, s: 1.25 };
   const clue = aim(200, 290, 2.3, 540, 980); // the table's headers, read large
   const up = ease(t, ruleAt - 0.1, ruleAt + 0.5), zin = ease(r, R.clues - 0.2, R.clues + 0.35), zout = ease(r, R.cam - 0.5, R.cam - 0.1);
-  const gone = ease(r, R.go, R.go + 0.5);
+  const gone = ease(r, R.go, R.go + 0.8);
   let P = mix(held, big, up);
   P = mix(P, clue, zin * (1 - zout));
   P = { ...P, cy: P.cy + gone * 1500 };
   const sway = Math.sin(t * 1.4) * 1.2 * (1 - zin * (1 - zout)), bob = Math.sin(t * 2.1) * 6;
   // In front of the painting while it scans: the Crusaders fill the screen behind the phone.
   const before = fade(r, R.cam - 0.4, 0.4) * (1 - fade(r, R.fill + 0.5, 0.4));
-  const camOn = r > R.cam && r < R.fill + 0.2;
-  const f = s2f(r - R.cam), recog = s2f(R.scan + 0.25 - R.cam); // the viewfinder only while « prends-le en photo » is said
+  const cam = fade(r, R.cam, 0.3) * (1 - fade(r, R.fill + 0.2, 0.35));
+  const f = Math.max(0, s2f(r - R.cam)), recog = s2f(R.scan + 0.25 - R.cam); // the viewfinder only while « prends-le en photo » is said
   const lit = r > R.clues;
-  const filled = fade(r, R.fill + 0.2, 0.35);
+  const filled = fade(r, R.fill + 0.3, 0.4);
   if (gone >= 1) return null;
   return (
     <AbsoluteFill>
@@ -323,9 +323,8 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
       </AbsoluteFill>
       <AbsoluteFill style={{ background: "rgba(10,4,2,0.4)", opacity: up * (1 - before) * (1 - gone) }} />
       <Phone cx={P.cx} cy={P.cy + bob} s={P.s} rot={-3 * (1 - up) + sway}>
-        {camOn
-          ? <CameraScreen img={art("croises")} ar={1 / P_CROISES} f={f} recog={recog} />
-          : <GridScreen found={MOL.cells.map((_, x) => (x === DEMO ? filled : 0))} litRow={lit ? 1 : -1} litCol={lit ? 0 : -1} ring={lit ? DEMO : -1} />}
+        <GridScreen found={MOL.cells.map((_, x) => (x === DEMO ? filled : 0))} litRow={lit ? 1 : -1} litCol={lit ? 0 : -1} ring={lit ? DEMO : -1} />
+        {cam > 0 && <div style={{ position: "absolute", inset: 0, opacity: cam }}><CameraScreen img={art("croises")} ar={1 / P_CROISES} f={f} recog={recog} /></div>}
       </Phone>
     </AbsoluteFill>
   );
@@ -346,10 +345,11 @@ const Hook: React.FC<{ t: number }> = ({ t }) => {
 // --- A room: the walk, the clues painted above the hang, A/B/C, the timer, the wrong ones dim.
 const RoomView: React.FC<{ i: number; t: number }> = ({ i, t }) => {
   const S = SLOTS[i], r = ROUNDS[i], hg = HANGS[i];
-  const reveal = interpolate(t, [S.reveal, S.reveal + 0.35], [0, 1], clamp);
+  const reveal = ease(t, S.reveal, S.reveal + 0.5);
   const dims = r.cards.map((_, j) => (j === r.answer ? 0 : reveal));
-  const ask = 1 - ease(t, S.push, S.push + 0.3);
-  const labels = ease(t, S.timer - 0.4, S.timer);
+  const ask = 1 - ease(t, S.push, S.push + 0.45);
+  const labels = ease(t, S.timer - 0.5, S.timer);
+  const choose = ease(t, S.timer - 0.5, S.timer);
   const left = 1 - interpolate(t, [S.timer, S.reveal], [0, 1], clamp);
   const count = Math.max(1, Math.min(3, Math.ceil(S.reveal - t)));
   return (
@@ -357,9 +357,10 @@ const RoomView: React.FC<{ i: number; t: number }> = ({ i, t }) => {
       <Room i={i} cam={camera(i, t)} dims={dims} />
       <AbsoluteFill style={{ opacity: ask }}>
         <div>
-          <Gilt o={fade(t, S.qAt - 0.1)} top={214} size={34} italic>{`Case ${i + 1} sur 3`}</Gilt>
-          <Gilt o={fade(t, S.qAt + 0.25)} top={256} size={66}>{r.clues[0]}</Gilt>
-          <Gilt o={fade(t, S.clue2)} top={330} size={66}>et {r.clues[1].charAt(0).toLowerCase() + r.clues[1].slice(1)}</Gilt>
+          <Gilt o={fade(t, S.qAt - 0.1) * (1 - choose)} top={208} size={36} italic>{`Case ${i + 1} sur 3`}</Gilt>
+          <Gilt o={choose} top={204} size={44} italic>Choisis le bon tableau</Gilt>
+          <Gilt o={fade(t, S.qAt + 0.25, 0.4)} top={262} size={52}><i style={{ opacity: 0.75 }}>Indice 1 :</i> {r.clues[0]}</Gilt>
+          <Gilt o={fade(t, S.clue2, 0.4)} top={330} size={52}><i style={{ opacity: 0.75 }}>Indice 2 :</i> {r.clues[1]}</Gilt>
         </div>
         {r.cards.map((c, j) => {
           const y = H / 2 + hg.s * (hg.ys[j] + hg.hs[j] / 2);
@@ -373,7 +374,7 @@ const RoomView: React.FC<{ i: number; t: number }> = ({ i, t }) => {
           );
         })}
         <div style={{ position: "absolute", left: 0, right: 0, top: 1676, display: "flex", alignItems: "center", justifyContent: "center", gap: 28,
-          opacity: fade(t, S.timer - 0.2) * (1 - reveal) }}>
+          opacity: fade(t, S.timer - 0.3, 0.4) * (1 - reveal) }}>
           <div style={{ width: 420, height: 4, background: "rgba(232,199,126,0.25)" }}><div style={{ width: `${left * 100}%`, height: "100%", background: GOLD }} /></div>
           <div style={{ ...gilt, width: 40, fontSize: 68, lineHeight: 1 }}>{count}</div>
         </div>
@@ -385,9 +386,9 @@ const RoomView: React.FC<{ i: number; t: number }> = ({ i, t }) => {
 // --- The answer, full screen: the camera goes to each clue, circles it in pencil and writes it beside.
 const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
   const S = SLOTS[i], r = ROUNDS[i], c = r.cards[r.answer], ar = c.r;
-  const k1 = S.aAt + 0.15, k2 = S.aAt + S.aDur * 0.5, k3 = S.end - 0.7;
+  const k1 = S.aAt + 0.15, k2 = S.aAt + S.aDur * 0.5, k3 = S.end - 0.9;
   const cover = Math.max(1, H / (W * ar)) * 1.05;
-  const z1 = ease(t, k1, k1 + 0.7), z2 = ease(t, k2, k2 + 0.7), z3 = ease(t, k3, k3 + 0.5), on = z1 * (1 - z3);
+  const z1 = ease(t, k1, k1 + 0.7), z2 = ease(t, k2, k2 + 0.7), z3 = ease(t, k3, k3 + 0.6), on = z1 * (1 - z3);
   const z = 1 + (cover - 1) * on;
   const tx = r.at[0][0] + (r.at[1][0] - r.at[0][0]) * z2, ty = r.at[0][1] + (r.at[1][1] - r.at[0][1]) * z2;
   let cx = 0.5 + (tx - 0.5) * on, cy = 0.5 + (ty - 0.5) * on;
@@ -414,7 +415,7 @@ const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
   };
   const textIn = fade(t, S.aAt, 0.35);
   return (
-    <AbsoluteFill style={{ opacity: ease(t, S.push + 0.45, S.push + 0.6) * (1 - ease(t, S.end - 0.25, S.end)), background: C.wall }}>
+    <AbsoluteFill style={{ opacity: ease(t, S.push + 0.55, S.push + 0.9) * (1 - ease(t, S.end - 0.45, S.end)), background: C.wall }}>
       <Img src={art(c.k)} style={{ position: "absolute", left: X(0), top: Y(0), width: pw, height: ph }} />
       {mark(0, k1)}
       {mark(1, k2)}
@@ -437,7 +438,7 @@ const Blur: React.FC = () => (
 const LEFT = MOL.cells.map((_, x) => x).filter((x) => x !== DEMO && x !== PLAYED[0] && x !== PLAYED[1]);
 const Cta: React.FC<{ t: number }> = ({ t }) => {
   const r = t - CTA_AT;
-  const toList = fade(r, CTA.grilles - 0.1, 0.3);
+  const toList = fade(r, CTA.grilles - 0.15, 0.5);
   const scroll = interpolate(r, [CTA.grilles + 0.2, CTA.app], [0, shelfY[6] - 160], { ...clamp, easing: Easing.inOut(Easing.quad) });
   const zin = ease(r, CTA.musees - 0.3, CTA.musees + 0.4), zout = ease(r, CTA.app - 0.6, CTA.app), brand = ease(r, CTA.app - 0.2, CTA.app + 0.5);
   const close = aim(195, 520, 2.4, 540, 960); // the grids scroll under a close-up: their paintings, large
@@ -449,7 +450,7 @@ const Cta: React.FC<{ t: number }> = ({ t }) => {
   const step = (CTA.cases + 0.3 - CTA.toutes) / LEFT.length;
   const rings = MOL.cells.map((_, x) => (LEFT.includes(x) ? fade(r, CTA.toutes + LEFT.indexOf(x) * step, 0.05) : 0));
   return (
-    <AbsoluteFill style={{ opacity: ease(r, 0, 0.3) * (1 - ease(t, CTA_END - 0.3, CTA_END)) }}>
+    <AbsoluteFill style={{ opacity: ease(r, 0, 0.45) * (1 - ease(t, CTA_END - 0.45, CTA_END)) }}>
       <Blur />
       <Phone cx={P.cx} cy={P.cy} s={P.s}>
         <GridScreen found={found} rings={rings} />
@@ -508,12 +509,12 @@ export const PubQuiz: React.FC = () => {
     <AbsoluteFill style={{ background: C.wall, fontFamily: inter }}>
       {i >= 0 ? (
         <>
-          {t < S.push + 0.6 && <RoomView i={i} t={t} />}
+          {t < S.push + 0.95 && <RoomView i={i} t={t} />}
           {t >= S.push + 0.3 && <Reveal i={i} t={t} />}
           {i === 0 && t < INTRO_END && <Intro t={t} />}
           {i === 0 && <Hook t={t} />}
           {i === 0 && <Gilt o={fade(t, ruleAt + R.go) * (1 - fade(t, INTRO_END - 0.35, 0.3))} top={256} size={66}>Trois cases, trois secondes</Gilt>}
-          {i > 0 && <AbsoluteFill style={{ background: "#000", opacity: 1 - ease(t, S.start, S.start + 0.3) }} />}
+          {i > 0 && <AbsoluteFill style={{ background: "#000", opacity: 1 - ease(t, S.start, S.start + 0.5) }} />}
         </>
       ) : inCta ? <Cta t={t} /> : <Fin t={t} />}
 

@@ -126,3 +126,9 @@ One voice take for the whole script (take 5): spliced lines sounded like another
 ~105 Hz for the questions). Takes were compared on median pitch per line (librosa pyin) and checked with Whisper
 medium. End line adds « Et abonne-toi : demain, nouvelle grille. » and loops 0.3 s after it. The viewfinder starts
 on « prends-le », so the grid and its clues stay ~1 s longer.
+
+### PubQuiz V13 (2026-12-13)
+Smoother: the push into the answer 0.85 s (was 0.55), the room → painting cross-fade 0.35 s (was 0.15), the answer's
+voice once the painting is there (reveal + 0.95), fades between rooms 0.5 s, the grid → viewfinder cross-fade, the
+phone leaving in 0.8 s, the loop 0.9 s. On screen: « Indice 1 : … », « Indice 2 : … », and « Choisis le bon tableau »
+replaces « Case n sur 3 » during the timer (on screen only, not voiced).
