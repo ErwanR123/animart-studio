@@ -64,3 +64,15 @@ Cut, faded and peak-normalised by hand; the engine cycles through the numbered t
 | `gavel.wav` | Freesound 173941 "wood hammer, gavel, knock, pound, jury, court" (JohnsonBrandEditing, CC0), 0.23–0.93 s, -16 LUFS | the auction hammer (GuideSalvator) |
 | `nail.wav` | Freesound 497922 "12.1) Hammer on nail" (16FPanskaLipovska_Katerina, CC0), one blow at 2.78 s | spare (GuideSalvator) |
 | `receipt.wav` | Freesound 345057 "epson receipt printer7" (azumarill, CC0), 0.2–2.6 s, faded, -18 LUFS | the receipt printing out of the price tag (GuideSalvator) |
+
+## The app's own sounds (`app/`): copied from the Animart app (`assets/sfx`, its CREDITS.md) so the videos sound like the app
+
+| File | Source | Licence |
+|---|---|---|
+| shutter.mp3 | Wikimedia Commons, *Holga shuttersound.ogg* | Public domain |
+| paper-slide.mp3 | Wikimedia Commons, *Turning a page.ogg* | Public domain |
+| chime.mp3 | Wikimedia Commons, *SingingBowl1.ogg* | Public domain |
+| tick.mp3, place.mp3, pop.mp3 | SND kit 01 (snd.dev) | Free to use, commercial included |
+| correct.wav, wrong.wav, medal.wav, stamp.wav, pouch-open.wav | the app's own set (see the app's assets/sfx/CREDITS.md) | as in the app |
+
+PubQuiz V3 also copied `step-1…3.wav` and `room-tone.wav` from `library/soundbank/sfx/` into `story/` (sources there).

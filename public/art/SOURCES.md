@@ -398,3 +398,5 @@ The Guide's rainy-day poses (`public/guide/cozy … shiver.png`) come from `docs
 | `jour05/berlinghiero.jpg` | Berlinghiero, Madonna and Child, c. 1230, the Met | Commons "Madonna and Child MET DT5279.jpg", CC0 (the Met) | Jour 5, points 1–2, outro |
 | `jour05/sistine.jpg` | Raphael, Sistine Madonna, 1513–1514, Dresden | Commons "RAFAEL - Madonna Sixtina (Gemäldegalerie Alter Meister, Dresden, 1513-14. Óleo sobre lienzo, 265 x 196 cm).jpg", public domain | Jour 5, point 3, outro |
 | `jour05/putti.jpg` | Raphael, the two putti of the Sistine Madonna | Commons "Raffaels Angels.jpg", public domain | Jour 5, point 3 |
+| orsay-nef/orsay-nef.jpg | the nave of the Musée d'Orsay, the clock at the end | Commons « Interior of the Musée d'Orsay Aout 2023 - 03.jpg », Chatsam, CC BY-SA 3.0 | PubQuiz V3 opening |
+| orsay-salle/orsay-salle.jpg | a painting gallery of the Musée d'Orsay with visitors | Commons « 01 Orsay.jpg », maveric2003 (Flickr), CC BY 2.0 | PubQuiz V3 opening |

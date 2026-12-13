@@ -31,6 +31,14 @@ action, and the clues too abstract (« Lisse comme une photo + Pas un visage »)
 by its row and column, a painting scanned into it); clues spoken as plain sentences; a spoken call to action over the
 filled grid (« lien en bio pour jouer en premier »). Export with its sound: `bash scripts/pub-export.sh PubQuiz --sound`.
 
+**V2 rejected, V3 now** (« le début est vide, la voix fait IA, la musique est nulle et connue, les bruitages et
+l'écriture font IA, reprends les trucs de l'app, le CTA est pas bon »): the opening is a Vox paper scene (Orsay's
+nave, the app's Guide walking in, taped headline strips; then a gallery, the grid, the Guide looks with his loupe,
+scans with his phone, the painting flies into the cell); the app's fonts (Inter, EB Garamond for titles) and the
+app's own sounds (`public/sfx/app/`); a relaxed voice-note delivery (Gemini « Sadachbia », 4 voices tried); a lo-fi
+bed (`public/music/lofi-upbeat.mp3`, CC BY: credit in the post; the user may swap it if the video works); the call to
+action names the grids to collect in Paris's museums (counts from the app's test packs) and the waitlist in bio.
+
 ## The skeleton (every ad)
 
 | time | role | on screen |
