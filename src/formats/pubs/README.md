@@ -132,3 +132,7 @@ Smoother: the push into the answer 0.85 s (was 0.55), the room → painting cros
 voice once the painting is there (reveal + 0.95), fades between rooms 0.5 s, the grid → viewfinder cross-fade, the
 phone leaving in 0.8 s, the loop 0.9 s. On screen: « Indice 1 : … », « Indice 2 : … », and « Choisis le bon tableau »
 replaces « Case n sur 3 » during the timer (on screen only, not voiced).
+
+### PubQuiz V14 (2026-12-13)
+During the CTA, a small gold hourglass (turned over, then its sand runs out) and « Case 3 dans N s » counted down to
+the last case, on a dark label at the top that stays readable over the close-up: the video isn't over.

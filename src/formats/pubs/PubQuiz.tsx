@@ -434,6 +434,22 @@ const base = { cx: 540, cy: 1010, s: 1.25 };
 const Blur: React.FC = () => (
   <Img src={staticFile("art/quiz/gallery.jpg")} style={{ position: "absolute", inset: -40, width: W + 80, height: H + 80, objectFit: "cover", filter: "blur(18px) brightness(0.4)" }} />
 );
+/** An hourglass in gold: turned over once, then its sand runs out with `k` (0 → 1). */
+const Hourglass: React.FC<{ turn: number; k: number }> = ({ turn, k }) => {
+  const top = 1 - k; // sand left in the top bulb
+  return (
+    <svg width={44} height={60} viewBox="0 0 44 60" style={{ transform: `rotate(${180 * (1 - turn)}deg)` }}>
+      <clipPath id="hgTop"><rect x={0} y={30 - 22 * top} width={44} height={22 * top} /></clipPath>
+      <clipPath id="hgBot"><rect x={0} y={52 - 20 * k} width={44} height={20 * k} /></clipPath>
+      <path d="M10 8 L34 8 L22 30 Z" fill={GOLD} opacity={0.9} clipPath="url(#hgTop)" />
+      <path d="M22 30 L34 52 L10 52 Z" fill={GOLD} opacity={0.9} clipPath="url(#hgBot)" />
+      {k > 0 && k < 1 && <line x1={22} y1={30} x2={22} y2={51} stroke={GOLD} strokeWidth={1.5} />}
+      <path d="M9 6 C9 18 20 24 20 30 C20 36 9 42 9 54 M35 6 C35 18 24 24 24 30 C24 36 35 42 35 54" fill="none" stroke={GOLD} strokeWidth={2.5} strokeLinecap="round" />
+      <path d="M5 4 H39 M5 56 H39" stroke={GOLD} strokeWidth={4} strokeLinecap="round" />
+    </svg>
+  );
+};
+
 // --- The app, between case 2 and the last: the grid's other cases, then every museum's grid, then the waitlist.
 const LEFT = MOL.cells.map((_, x) => x).filter((x) => x !== DEMO && x !== PLAYED[0] && x !== PLAYED[1]);
 const Cta: React.FC<{ t: number }> = ({ t }) => {
@@ -458,6 +474,13 @@ const Cta: React.FC<{ t: number }> = ({ t }) => {
       </Phone>
       <Gilt o={brand} top={1250} size={110}>Animart</Gilt>
       <div style={{ position: "absolute", left: 0, right: 0, top: 1386, textAlign: "center", fontFamily: inter, fontSize: 36, fontWeight: 500, color: C.paper, opacity: 0.8 * brand }}>Bientôt sur iPhone</div>
+      {/* The video isn't over: the last case is coming, counted down, over the phone even in close-up. */}
+      <div style={{ position: "absolute", left: "50%", top: 190, transform: "translateX(-50%)", display: "flex", alignItems: "center", gap: 18, padding: "14px 28px 14px 22px",
+        borderRadius: 16, background: "rgba(24,14,10,0.82)", opacity: fade(r, 0.3, 0.4) }}>
+        <Hourglass turn={ease(r, 0.3, 0.9)} k={interpolate(t, [CTA_AT + 0.9, CTA_END], [0, 1], clamp)} />
+        <div style={{ ...gilt, fontSize: 46, lineHeight: 1, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
+          Case 3 dans {Math.max(1, Math.ceil(CTA_END - t))} s</div>
+      </div>
       <Gilt o={fade(r, CTA.join - 0.1)} top={1450} size={52} italic>Inscris-toi à la waitlist, lien en bio</Gilt>
     </AbsoluteFill>
   );
