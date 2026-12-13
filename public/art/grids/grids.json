@@ -1,0 +1,330 @@
+[
+ {
+  "museum": "Louvre",
+  "title": "Le romantisme qui crie",
+  "rows": [
+   "Bien à l'abri",
+   "La mer à l'horizon",
+   "De la fumée au loin"
+  ],
+  "cols": [
+   "Un cheval s'est incrusté",
+   "Une femme au premier rang",
+   "Un homme lève le bras"
+  ],
+  "cells": [
+   {
+    "k": "Q1133821",
+    "title": "La Mort de Sardanapale"
+   },
+   {
+    "k": "Q1212737",
+    "title": "Femmes d'Alger dans leur appartement"
+   },
+   {
+    "k": "Q2909916",
+    "title": "Bonaparte visitant les pestiférés de Jaffa"
+   },
+   {
+    "k": "Q3055367",
+    "title": "Entrée des croisés à Constantinople"
+   },
+   {
+    "k": "Q2290433",
+    "title": "Scènes des massacres de Scio"
+   },
+   {
+    "k": "Q212616",
+    "title": "Le Radeau de la Méduse"
+   },
+   {
+    "k": "Q3335976",
+    "title": "Napoléon sur le champ de bataille d'Eylau"
+   },
+   {
+    "k": "Q29530",
+    "title": "La Liberté guidant le peuple"
+   },
+   {
+    "k": "Q2354251",
+    "title": "La Barque de Dante"
+   }
+  ]
+ },
+ {
+  "museum": "Louvre",
+  "title": "Face à la Joconde",
+  "rows": [
+   "Un paysage derrière",
+   "Il surgit du noir"
+  ],
+  "cols": [
+   "Tout seul face à toi",
+   "Ils sont plusieurs"
+  ],
+  "cells": [
+   {
+    "k": "Q12418",
+    "title": "La Joconde"
+   },
+   {
+    "k": "Q185255",
+    "title": "Les Noces de Cana"
+   },
+   {
+    "k": "Q1848811",
+    "title": "L'Homme au gant"
+   },
+   {
+    "k": "Q23922",
+    "title": "La Femme au miroir"
+   }
+  ]
+ },
+ {
+  "museum": "Orsay",
+  "title": "Portrait ou paysage ?",
+  "rows": [
+   "Une bête",
+   "Des fleurs",
+   "Ça bosse"
+  ],
+  "cols": [
+   "Format portrait",
+   "Format paysage",
+   "Presque carré"
+  ],
+  "cells": [
+   {
+    "k": "cheval",
+    "title": "Le Cheval blanc"
+   },
+   {
+    "k": "P",
+    "title": "La Pie"
+   },
+   {
+    "k": "dindons",
+    "title": "Les Dindons"
+   },
+   {
+    "k": "gachet",
+    "title": "Le Docteur Paul Gachet"
+   },
+   {
+    "k": "coquelicots",
+    "title": "Coquelicots"
+   },
+   {
+    "k": "bassinvert",
+    "title": "Le Bassin aux nymphéas, harmonie verte"
+   },
+   {
+    "k": "puits",
+    "title": "Femmes au puits"
+   },
+   {
+    "k": "glaneuses",
+    "title": "Des glaneuses"
+   },
+   {
+    "k": "R",
+    "title": "Repasseuses"
+   }
+  ]
+ },
+ {
+  "museum": "Marmottan",
+  "title": "Combien y en a-t-il chez Monet ?",
+  "rows": [
+   "Des fleurs sur l'eau",
+   "Quelqu'un est venu poser",
+   "Ça brille, ça éclaire"
+  ],
+  "cols": [
+   "Un seul, tout seul",
+   "Un duo",
+   "Toute une bande"
+  ],
+  "cells": [
+   {
+    "k": "Q105099614",
+    "title": "Nymphéas. Reflets de saule"
+   },
+   {
+    "k": "Q63952027",
+    "title": "Nymphéas, effet du soir"
+   },
+   {
+    "k": "Q63952033",
+    "title": "Le bassin aux nymphéas"
+   },
+   {
+    "k": "Q6082483",
+    "title": "Le Pont de l'Europe, gare Saint-Lazare"
+   },
+   {
+    "k": "Q105099636",
+    "title": "Bois de Boulogne"
+   },
+   {
+    "k": "Q50415968",
+    "title": "Sur la plage à Trouville"
+   },
+   {
+    "k": "Q328523",
+    "title": "Impression, Soleil levant"
+   },
+   {
+    "k": "Q50415955",
+    "title": "Le Train dans la neige"
+   },
+   {
+    "k": "Q47781362",
+    "title": "Londres, Le Parlement, Reflets sur la Tamise"
+   }
+  ]
+ },
+ {
+  "museum": "Orangerie",
+  "title": "Une journée sur l'étang",
+  "rows": [
+   "Des herbes folles sur la rive",
+   "Rien que de l'eau"
+  ],
+  "cols": [
+   "Le ciel clair dans l'eau",
+   "L'eau sombre… ou en feu"
+  ],
+  "cells": [
+   {
+    "k": "Q28797620",
+    "title": "Les Nymphéas : Matin"
+   },
+   {
+    "k": "Q28797622",
+    "title": "Les Nymphéas : Soleil couchant"
+   },
+   {
+    "k": "Q3828905",
+    "title": "Les Nymphéas : Les Nuages"
+   },
+   {
+    "k": "Q28797619",
+    "title": "Les Nymphéas : Reflets verts"
+   }
+  ]
+ },
+ {
+  "museum": "Petit Palais",
+  "title": "Qui s'est incrusté chez les Hollandais ?",
+  "rows": [
+   "Ça joue ou ça danse",
+   "Quelqu'un tourne le dos",
+   "Une plume sur un chapeau"
+  ],
+  "cols": [
+   "Tout·e seul·e",
+   "À deux, pas un de plus",
+   "Toute une bande"
+  ],
+  "cells": [
+   {
+    "k": "Q29655556",
+    "title": "Femme au virginal"
+   },
+   {
+    "k": "Q28946669",
+    "title": "Le Duo"
+   },
+   {
+    "k": "Q104445125",
+    "title": "Scène de cabaret"
+   },
+   {
+    "k": "Q104443871",
+    "title": "La Balayeuse"
+   },
+   {
+    "k": "Q104445117",
+    "title": "Scène galante dans un palais"
+   },
+   {
+    "k": "Q21076142",
+    "title": "Le Petit Quêteur"
+   },
+   {
+    "k": "Q21558298",
+    "title": "Portrait de l'artiste en costume oriental"
+   },
+   {
+    "k": "Q104445122",
+    "title": "L'opération"
+   },
+   {
+    "k": "Q104475975",
+    "title": "Repas d'artistes"
+   }
+  ]
+ },
+ {
+  "museum": "Jacquemart-André",
+  "title": "Qui te regarde dans les yeux ?",
+  "rows": [
+   "Quelqu'un te fixe",
+   "Personne ne te calcule"
+  ],
+  "cols": [
+   "Un bébé dans les bras",
+   "Que des adultes"
+  ],
+  "cells": [
+   {
+    "k": "Q3842511",
+    "title": "La Vierge à l'Enfant entre saint Jérôme et saint Louis de Toulouse"
+   },
+   {
+    "k": "Q1239065",
+    "title": "Ecce Homo"
+   },
+   {
+    "k": "Q117196581",
+    "title": "Vierge à l'Enfant sur un trône"
+   },
+   {
+    "k": "Q116819049",
+    "title": "L'Ambassade qu'Hippolyte, la reine des Amazones envoie à Thésée, roi d'Athènes"
+   }
+  ]
+ },
+ {
+  "museum": "Louvre",
+  "title": "La Tour, maître de la nuit",
+  "rows": [
+   "Un enfant s'est glissé",
+   "Que des adultes"
+  ],
+  "cols": [
+   "Une flamme bien visible",
+   "Une plume, un turban ou un bonnet"
+  ],
+  "cells": [
+   {
+    "k": "Q743643",
+    "title": "Saint Joseph charpentier"
+   },
+   {
+    "k": "Q9402747",
+    "title": "L'Adoration des bergers"
+   },
+   {
+    "k": "Q3210253",
+    "title": "La Madeleine à la veilleuse"
+   },
+   {
+    "k": "Q1193312",
+    "title": "Le Tricheur à l'as de carreau"
+   }
+  ]
+ }
+]

@@ -118,7 +118,7 @@ const WorkScreen: React.FC<{ r: DetailsReel; img: string; f: number }> = ({ r, i
 };
 
 /** The scan screen (Scan.tsx, V01), pointed at the painting; the work is recognised at frame `recog`. */
-const CameraScreen: React.FC<{ img: string; ar: number; f: number; recog: number }> = ({ img, ar, f, recog }) => {
+export const CameraScreen: React.FC<{ img: string; ar: number; f: number; recog: number }> = ({ img, ar, f, recog }) => {
   const { fps } = useVideoConfig();
   const pill = spring({ frame: f - recog, fps, config: { damping: 14, stiffness: 180 } });
   const corner = (pos: string): React.CSSProperties => {

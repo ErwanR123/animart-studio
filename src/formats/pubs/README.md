@@ -99,3 +99,6 @@ Méduse, Femmes d'Alger, Eylau; nude-heavy works of the grid (Liberté, Sardanap
 
 ### V6 (2026-12-13), « ça fait Claude / IA »
 User: fonts, text boxes moving everywhere and sound effects still read as AI. Restyled with the craft + frontend-design rules: every text is a museum cartel (paper, square corners, EB Garamond 500) or plain set type; no Inter 900, pills, springs, tilts, glows, gradients or middle dots; things fade in over ~0.2 s and only the camera moves. End screen = a directory board with hairlines. Sounds cut to those tied to a visible event: the scan shutter, the timer ticks, the pencil circles.
+
+### V7 (2026-12-13), picks from the canvas « Vidéo quiz Louvre : choix écran par écran »
+Hook: phone held in front of the gallery shows the app grid (Room.tsx rebuilt). Rule: the phone zooms on the grid's clues, then scans the Crusaders with the Détails scan screen (CameraScreen, now exported from details/app.tsx), the case fills. Questions: clues painted in gold on the wall; all text gold lettering. Reveal: painting full screen, pencil circles + handwritten clue (Caveat). End: the phone's collection, 8 real grids from the app test pack (public/art/grids, nudes left as blurred cells) scrolling under a close-up, then Animart and the waitlist.
