@@ -82,12 +82,13 @@ const MUSEUMS: [string, number][] = [["Musée du Louvre", 14], ["Petit Palais", 
   ["Musée Marmottan Monet", 2], ["Musée Jacquemart-André", 2], ["Musée Gustave-Moreau", 2]];
 
 // --- The gallery, in CSS 3D. At the camera's stop, the end wall is seen at scale `s` (world px → screen px).
-const PERSP = 1000, HW = 720, CEIL = -1350, FLOOR = 1150, LEN = 3600;
-const PW = 700, GAP = 46; // the end wall's hang
+const PERSP = 1000, HW = 620, CEIL = -1350, FLOOR = 1150, LEN = 3600;
+const PW = 700, GAP = 32; // the end wall's hang
+const STACK_TOP = 372, STACK_BOT = 1650; // screen band the hang fills when the camera stops, between the clues and the timer
 const hang = (cards: Card[]) => {
   const hs = cards.map((c) => PW * c.r), total = hs.reduce((a, b) => a + b, 0) + GAP * (cards.length - 1);
-  const s = 1060 / total; // the stack fills 1060 px of screen when the camera stops
-  const yc = (1085 - H / 2) / s;
+  const s = (STACK_BOT - STACK_TOP) / total;
+  const yc = ((STACK_TOP + STACK_BOT) / 2 - H / 2) / s;
   let y = yc - total / 2;
   const ys = hs.map((h) => { const top = y; y += h + GAP; return top; });
   return { s, d: PERSP / s - PERSP, hs, ys }; // CSS perspective: scale = PERSP / (PERSP + distance)
@@ -160,7 +161,7 @@ const camera = (i: number, t: number) => {
 
 const Chip: React.FC<{ label: string; s: number; on?: boolean; size?: number }> = ({ label, s, on = true, size = 46 }) => (
   <div style={{ background: on ? C.hint : "rgba(17,17,17,0.75)", color: on ? C.ink : "#fff",
-    border: `3px solid ${C.hint}`, fontSize: size, fontWeight: 800, letterSpacing: "-0.02em", padding: "10px 28px", borderRadius: 26,
+    border: `3px solid ${C.hint}`, fontSize: size, fontWeight: 800, letterSpacing: "-0.02em", padding: `10px ${Math.round(size * 0.6)}px`, borderRadius: 26,
     transform: `scale(${s})`, opacity: Math.min(1, s * 1.5), boxShadow: "0 10px 30px rgba(0,0,0,0.4)" }}>{label}</div>
 );
 
@@ -179,8 +180,10 @@ const RoomView: React.FC<{ i: number; t: number }> = ({ i, t }) => {
       <AbsoluteFill style={{ opacity: ask }}>
         <div style={{ position: "absolute", left: 0, right: 0, top: 250, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
           <div style={{ color: "#fff", fontSize: 34, fontWeight: 700, textShadow: "0 2px 10px rgba(0,0,0,0.6)" }}>Case {i + 1} sur 3</div>
-          <Chip label={r.clues[0]} s={pop(t, S.qAt + 0.25)} />
-          <Chip label={r.clues[1]} s={pop(t, S.clue2)} />
+          <div style={{ display: "flex", gap: 14, justifyContent: "center" }}>
+            <Chip label={r.clues[0]} s={pop(t, S.qAt + 0.25)} size={36} />
+            <Chip label={r.clues[1]} s={pop(t, S.clue2)} size={36} />
+          </div>
         </div>
         {/* A, B, C beside the hang, and why the wrong ones fail. */}
         {r.cards.map((c, j) => {
@@ -199,7 +202,7 @@ const RoomView: React.FC<{ i: number; t: number }> = ({ i, t }) => {
             </React.Fragment>
           );
         })}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1665, display: "flex", alignItems: "center", justifyContent: "center", gap: 24,
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1672, display: "flex", alignItems: "center", justifyContent: "center", gap: 24,
           opacity: ease(t, S.timer - 0.2, S.timer) * (1 - reveal) }}>
           <div style={{ width: 460, height: 14, borderRadius: 7, background: "rgba(255,255,255,0.2)" }}>
             <div style={{ width: `${left * 100}%`, height: "100%", borderRadius: 7, background: C.hint }} />
