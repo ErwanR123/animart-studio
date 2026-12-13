@@ -10,22 +10,22 @@
 // the app's fonts (Inter, EB Garamond) and sounds (public/sfx/app).
 import React from "react";
 import { Audio } from "@remotion/media";
-import { AbsoluteFill, Easing, Img, interpolate, Sequence, spring, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { loadFont } from "@remotion/google-fonts/Inter";
 import { loadFont as loadSerif } from "@remotion/google-fonts/EBGaramond";
 import voice from "../../../public/voice/PubQuiz.json";
 
 const inter = loadFont("normal", { weights: ["500", "600", "700", "800", "900"], subsets: ["latin"] }).fontFamily;
-const serif = loadSerif("normal", { weights: ["600"], subsets: ["latin"] }).fontFamily;
+const serif = loadSerif("normal", { weights: ["500"], subsets: ["latin"] }).fontFamily;
+loadSerif("italic", { weights: ["500"], subsets: ["latin"] });
 export const FPS = 30, W = 1080, H = 1920;
 
 // The app's theme.ts: hunt.grids[2] (plum) and its accent, the grid's cell colour, ink and paper.
-const C = { ground: "#3A2F45", deep: "#100C14", hint: "#E8A0B4", ink: "#111111", mute: "rgba(255,255,255,0.6)", cell: "#1A1A1A", paper: "#F6F1E7" };
+const C = { wall: "#1B1714", ground: "#3A2F45", deep: "#100C14", hint: "#E8A0B4", ink: "#111111", mute: "rgba(255,255,255,0.6)", cell: "#1A1A1A", paper: "#F6F1E7" };
 const art = (n: string) => staticFile(`art/${n}/${n}.jpg`);
 const s2f = (s: number) => Math.round(s * FPS);
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = (t: number, a: number, b: number) => interpolate(t, [a, b], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
-const pop = (t: number, at: number) => (t < at ? 0 : spring({ frame: s2f(t - at), fps: FPS, config: { damping: 13, stiffness: 180 } }));
 
 // --- The voice drives the edit.
 const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
@@ -95,17 +95,17 @@ const hang = (cards: Card[]) => {
 };
 const HANGS = ROUNDS.map((r) => hang(r.cards));
 
-const Frame: React.FC<{ k: string; w: number; h: number; style?: React.CSSProperties; dim?: number; glow?: number }> = ({ k, w, h, style, dim = 0, glow = 0 }) => (
+const Frame: React.FC<{ k: string; w: number; h: number; style?: React.CSSProperties; dim?: number }> = ({ k, w, h, style, dim = 0 }) => (
   <div style={{ position: "absolute", width: w, height: h, padding: 18, boxSizing: "border-box",
     background: "linear-gradient(135deg, #8A6326 0%, #E2C27A 30%, #A87B33 55%, #F0D894 75%, #7A5420 100%)",
-    boxShadow: glow > 0 ? `0 0 0 ${10 * glow}px ${C.hint}, 0 30px 60px rgba(0,0,0,0.6)` : "0 30px 60px rgba(0,0,0,0.6)", ...style }}>
+    boxShadow: "0 24px 40px rgba(0,0,0,0.35)", ...style }}>
     <Img src={art(k)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block",
       filter: dim ? `grayscale(${dim}) brightness(${1 - 0.6 * dim})` : undefined }} />
   </div>
 );
 
 /** One room: side walls with two paintings each, the glass roof, the parquet, the end wall with the three candidates. */
-const Room: React.FC<{ i: number; cam: { y: number; z: number }; dims: number[]; glow: number }> = ({ i, cam, dims, glow }) => {
+const Room: React.FC<{ i: number; cam: { y: number; z: number }; dims: number[] }> = ({ i, cam, dims }) => {
   const r = ROUNDS[i], hg = HANGS[i];
   const plane: React.CSSProperties = { position: "absolute", left: 0, top: 0, transformOrigin: "0 0" };
   // A Louvre red wall: a gilt cornice, the red silk, a picture rail, a dark wainscot with its gilt line.
@@ -135,7 +135,7 @@ const Room: React.FC<{ i: number; cam: { y: number; z: number }; dims: number[];
         {/* End wall, the Salon hang. */}
         <div style={{ ...plane, width: HW * 2, height: FLOOR - CEIL, transform: `translate3d(${-HW}px, ${CEIL}px, ${-LEN}px)`, background: wall }}>
           {r.cards.map((c, j) => (
-            <Frame key={c.k} k={c.k} w={PW} h={hg.hs[j]} dim={dims[j]} glow={j === r.answer ? glow : 0}
+            <Frame key={c.k} k={c.k} w={PW} h={hg.hs[j]} dim={dims[j]}
               style={{ left: HW - PW / 2, top: hg.ys[j] - CEIL }} />
           ))}
         </div>
@@ -159,10 +159,13 @@ const camera = (i: number, t: number) => {
   return { y: bob + push * yEnd, z: z + push * (zEnd - z) };
 };
 
-const Chip: React.FC<{ label: string; s: number; on?: boolean; size?: number }> = ({ label, s, on = true, size = 46 }) => (
-  <div style={{ background: on ? C.hint : "rgba(17,17,17,0.75)", color: on ? C.ink : "#fff",
-    border: `3px solid ${C.hint}`, fontSize: size, fontWeight: 800, letterSpacing: "-0.02em", padding: `10px ${Math.round(size * 0.6)}px`, borderRadius: 26,
-    transform: `scale(${s})`, opacity: Math.min(1, s * 1.5), boxShadow: "0 10px 30px rgba(0,0,0,0.4)" }}>{label}</div>
+// V6 (« ça fait Claude / IA »): every text is a museum cartel or plain set type; no pills, springs, tilts, glows or
+// shadows. Things fade in over ~0.2 s and rise a few px; only the camera moves.
+const fade = (t: number, at: number, d = 0.22) => interpolate(t, [at, at + d], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+const Cartel: React.FC<{ label: string; o: number; size?: number }> = ({ label, o, size = 40 }) => (
+  <div style={{ background: C.paper, color: C.ink, fontFamily: serif, fontSize: size, fontWeight: 500, lineHeight: 1.1,
+    padding: `${Math.round(size * 0.28)}px ${Math.round(size * 0.5)}px ${Math.round(size * 0.34)}px`, borderRadius: 2,
+    opacity: o, transform: `translateY(${(1 - o) * 8}px)` }}>{label}</div>
 );
 
 /** The walk and the question for case i: the room, the clues as they are read, A/B/C, the timer, the wrong ones dim. */
@@ -176,13 +179,13 @@ const RoomView: React.FC<{ i: number; t: number }> = ({ i, t }) => {
   const count = Math.max(1, Math.min(3, Math.ceil(S.reveal - t)));
   return (
     <AbsoluteFill>
-      <Room i={i} cam={camera(i, t)} dims={dims} glow={reveal} />
+      <Room i={i} cam={camera(i, t)} dims={dims} />
       <AbsoluteFill style={{ opacity: ask }}>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 250, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-          <div style={{ color: "#fff", fontSize: 34, fontWeight: 700, textShadow: "0 2px 10px rgba(0,0,0,0.6)" }}>Case {i + 1} sur 3</div>
-          <div style={{ display: "flex", gap: 14, justifyContent: "center" }}>
-            <Chip label={r.clues[0]} s={pop(t, S.qAt + 0.25)} size={36} />
-            <Chip label={r.clues[1]} s={pop(t, S.clue2)} size={36} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 246, display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+          <div style={{ color: C.paper, fontSize: 26, fontWeight: 500, opacity: 0.85 }}>Case {i + 1} sur 3</div>
+          <div style={{ display: "flex", gap: 12, justifyContent: "center" }}>
+            <Cartel label={r.clues[0]} o={fade(t, S.qAt + 0.25)} size={38} />
+            <Cartel label={r.clues[1]} o={fade(t, S.clue2)} size={38} />
           </div>
         </div>
         {/* A, B, C beside the hang, and why the wrong ones fail. */}
@@ -191,23 +194,22 @@ const RoomView: React.FC<{ i: number; t: number }> = ({ i, t }) => {
           const ok = j === r.answer && reveal > 0.5;
           return (
             <React.Fragment key={c.k}>
-              <div style={{ position: "absolute", left: 40, top: y - 40, width: 80, height: 80, borderRadius: 40, background: ok ? C.hint : C.paper,
-                color: C.ink, fontSize: 46, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", opacity: labels,
-                boxShadow: "0 6px 18px rgba(0,0,0,0.5)" }}>{ok ? "✓" : "ABC"[j]}</div>
+              <div style={{ position: "absolute", left: 0, width: W / 2 - hg.s * PW / 2, top: y - 40, textAlign: "center", fontFamily: serif, fontStyle: "italic",
+                fontSize: 72, lineHeight: "80px", color: ok ? C.hint : C.paper, opacity: labels * (1 - 0.6 * dims[j]) }}>{"ABC"[j]}</div>
               {c.why && (
-                <div style={{ position: "absolute", left: 0, right: 0, top: y - 30, textAlign: "center", opacity: reveal }}>
-                  <span style={{ background: "rgba(17,17,17,0.85)", color: "#fff", fontSize: 38, fontWeight: 800, padding: "8px 22px", borderRadius: 20 }}>{c.why}</span>
+                <div style={{ position: "absolute", left: 0, right: 0, top: y - 30, display: "flex", justifyContent: "center" }}>
+                  <Cartel label={c.why} o={reveal} size={40} />
                 </div>
               )}
             </React.Fragment>
           );
         })}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1672, display: "flex", alignItems: "center", justifyContent: "center", gap: 24,
-          opacity: ease(t, S.timer - 0.2, S.timer) * (1 - reveal) }}>
-          <div style={{ width: 460, height: 14, borderRadius: 7, background: "rgba(255,255,255,0.2)" }}>
-            <div style={{ width: `${left * 100}%`, height: "100%", borderRadius: 7, background: C.hint }} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 1680, display: "flex", alignItems: "center", justifyContent: "center", gap: 28,
+          opacity: fade(t, S.timer - 0.2) * (1 - reveal) }}>
+          <div style={{ width: 420, height: 4, background: "rgba(246,241,231,0.25)" }}>
+            <div style={{ width: `${left * 100}%`, height: "100%", background: C.paper }} />
           </div>
-          <div style={{ width: 56, color: "#fff", fontSize: 60, fontWeight: 900, textShadow: "0 2px 10px rgba(0,0,0,0.6)" }}>{count}</div>
+          <div style={{ width: 40, color: C.paper, fontFamily: serif, fontSize: 64, lineHeight: 1 }}>{count}</div>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -231,7 +233,7 @@ const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
     const L = 2 * Math.PI * rr * 1.15;
     return d > 0 && out > 0 ? (
       <svg style={{ position: "absolute", left: 0, top: 0, width: bw, height: bh, overflow: "visible", opacity: out }}>
-        <ellipse cx={cx} cy={cy} rx={rr * 1.15} ry={rr} fill="none" stroke={C.hint} strokeWidth={10} strokeLinecap="round"
+        <ellipse cx={cx} cy={cy} rx={rr * 1.15} ry={rr} fill="none" stroke={C.hint} strokeWidth={7} strokeLinecap="round"
           strokeDasharray={L} strokeDashoffset={L * (1 - d)} transform={`rotate(-8 ${cx} ${cy})`} />
       </svg>
     ) : null;
@@ -239,21 +241,23 @@ const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
   const inn = ease(t, S.push + 0.45, S.push + 0.6);
   const textIn = ease(t, S.aAt, S.aAt + 0.35);
   return (
-    <AbsoluteFill style={{ opacity: inn * (1 - ease(t, S.end - 0.25, S.end)), background: `linear-gradient(180deg, ${C.ground} 0%, ${C.deep} 100%)` }}>
-      <div style={{ position: "absolute", left: bx, top: by, width: bw, height: bh, overflow: "hidden", borderRadius: 20, boxShadow: "0 30px 60px rgba(0,0,0,0.5)" }}>
+    <AbsoluteFill style={{ opacity: inn * (1 - ease(t, S.end - 0.25, S.end)), background: C.wall }}>
+      <div style={{ position: "absolute", left: bx, top: by, width: bw, height: bh, overflow: "hidden" }}>
         <Img src={art(c.k)} style={{ position: "absolute", left: 0, top: 0, width: bw, height: bh, transformOrigin: "0 0",
           transform: `translate(${tx}px, ${ty}px) scale(${zoom})` }} />
         {circle(0, k1, k2 + 0.2)}
         {circle(1, k2, k3)}
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: by + bh + 28, display: "flex", justifyContent: "center", gap: 16 }}>
-        <Chip label={`${t > k1 + 0.9 ? "✓ " : ""}${r.clues[0]}`} s={1} on={t > k1 + 0.9} size={34} />
-        <Chip label={`${t > k2 + 0.9 ? "✓ " : ""}${r.clues[1]}`} s={1} on={t > k2 + 0.9} size={34} />
-      </div>
-      <div style={{ position: "absolute", left: 60, right: 60, top: by + bh + 130, opacity: textIn, transform: `translateY(${(1 - textIn) * 30}px)` }}>
-        <div style={{ fontFamily: serif, color: "#fff", fontSize: 58, fontWeight: 600, lineHeight: 1.05 }}>{r.title}</div>
-        <div style={{ color: C.hint, fontSize: 34, fontWeight: 700, marginTop: 8, marginBottom: 18 }}>{r.artist}</div>
-        <div style={{ color: "#fff", fontSize: 44, fontWeight: 800, lineHeight: 1.22, letterSpacing: "-0.02em" }}>{r.fact}</div>
+      {/* The museum label under the work: title, artist, then the clues found in it, then the fact. */}
+      <div style={{ position: "absolute", left: 64, right: 64, top: by + bh + 40, opacity: textIn, transform: `translateY(${(1 - textIn) * 8}px)` }}>
+        <div style={{ fontFamily: serif, color: C.paper, fontSize: 60, fontWeight: 500, lineHeight: 1.08 }}>{r.title}</div>
+        <div style={{ color: C.paper, opacity: 0.7, fontSize: 30, fontWeight: 500, marginTop: 10 }}>{r.artist}</div>
+        <div style={{ display: "flex", gap: 36, marginTop: 30, fontFamily: serif, fontStyle: "italic", fontSize: 38 }}>
+          {[k1, k2].map((k, n) => (
+            <span key={n} style={{ color: t > k + 0.9 ? C.hint : "rgba(246,241,231,0.4)", borderBottom: `2px solid ${t > k + 0.9 ? C.hint : "transparent"}` }}>{r.clues[n]}</span>
+          ))}
+        </div>
+        <div style={{ color: C.paper, fontSize: 40, fontWeight: 500, lineHeight: 1.35, marginTop: 30 }}>{r.fact}</div>
       </div>
     </AbsoluteFill>
   );
@@ -262,7 +266,7 @@ const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
 /** The rule, over the first room's walk: the app's grid, its row and column light up, a painting is scanned into it. */
 const GridCard: React.FC<{ t: number }> = ({ t }) => {
   const r = t - ruleAt;
-  const card = pop(r, 0) * (1 - ease(t, INTRO_END - 0.4, INTRO_END));
+  const card = fade(r, 0, 0.3) * (1 - ease(t, INTRO_END - 0.4, INTRO_END));
   const rowOn = ease(r, R.clues, R.clues + 0.25), colOn = ease(r, R.clues + 0.3, R.clues + 0.55);
   const flash = interpolate(r, [R.scan + 0.1, R.scan + 0.2, R.scan + 0.6], [0, 1, 0], clamp);
   const fly = ease(r, R.scan + 0.3, R.fill);
@@ -270,59 +274,56 @@ const GridCard: React.FC<{ t: number }> = ({ t }) => {
   const cx = px + hw + g, cy = py + hh + g + (cw + g); // the demo cell: « La mer à l'horizon » × « Un cheval »
   const from = { x: 170, y: 1350 }, size = interpolate(fly, [0, 1], [120, cw]);
   const fx = interpolate(fly, [0, 1], [from.x, cx + cw / 2]), fy = interpolate(fly, [0, 1], [from.y, cy + cw / 2]) - Math.sin(fly * Math.PI) * 160;
-  const landed = pop(r, R.fill);
-  const caption = r < R.clues ? null : r < R.scan ? "2 indices = 1 tableau" : r < R.go ? "Tu le scannes : la case est à toi" : "3 cases · 3 secondes";
-  const on = (v: number) => ({ background: v > 0.5 ? C.hint : "rgba(255,255,255,0.1)", color: v > 0.5 ? C.ink : "#fff" });
-  const head: React.CSSProperties = { position: "absolute", borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center",
-    textAlign: "center", fontSize: 24, fontWeight: 700, lineHeight: 1.15, padding: 10, boxSizing: "border-box" };
+  const landed = r >= R.fill ? 1 : 0;
+  const caption = r < R.clues ? null : r < R.scan ? "Deux indices, un tableau" : r < R.go ? "Tu le scannes, la case est à toi" : "Trois cases, trois secondes";
+  const on = (v: number) => ({ background: v > 0.5 ? C.hint : "rgba(246,241,231,0.08)", color: v > 0.5 ? C.ink : C.paper });
+  const head: React.CSSProperties = { position: "absolute", borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center",
+    textAlign: "center", fontSize: 24, fontWeight: 500, lineHeight: 1.2, padding: 10, boxSizing: "border-box" };
   if (card <= 0) return null;
   return (
     <AbsoluteFill>
-      <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - Math.min(1, card)) * 80}px)`, opacity: Math.min(1, card * 1.5) }}>
+      <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - card) * 8}px)`, opacity: card }}>
         <div style={{ position: "absolute", left: px - 22, top: py - 22, width: hw + 3 * cw + 3 * g + 44, height: hh + 3 * cw + 3 * g + 44,
-          borderRadius: 30, background: "rgba(17,17,17,0.9)", boxShadow: "0 30px 60px rgba(0,0,0,0.6)" }} />
+          borderRadius: 6, background: "rgba(20,17,15,0.94)" }} />
         {COLS.map((c, j) => <div key={c} style={{ ...head, ...on(j === 0 ? colOn : 0), left: cx + j * (cw + g), top: py, width: cw, height: hh }}>{c}</div>)}
         {ROWS.map((row, i) => <div key={row} style={{ ...head, ...on(i === 1 ? rowOn : 0), left: px, top: py + hh + g + i * (cw + g), width: hw, height: cw }}>{row}</div>)}
         {Array.from({ length: 9 }, (_, n) => {
           const i = Math.floor(n / 3), j = n % 3, demo = i === 1 && j === 0;
           return (
-            <div key={n} style={{ position: "absolute", left: cx + j * (cw + g), top: py + hh + g + i * (cw + g), width: cw, height: cw, borderRadius: 16,
-              background: C.cell, overflow: "hidden", outline: demo && rowOn * colOn > 0.5 ? `6px solid ${C.hint}` : "none" }}>
-              {demo && landed > 0 && <Img src={art("croises")} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${0.9 + 0.1 * landed})` }} />}
+            <div key={n} style={{ position: "absolute", left: cx + j * (cw + g), top: py + hh + g + i * (cw + g), width: cw, height: cw, borderRadius: 4,
+              background: C.cell, overflow: "hidden", outline: demo && rowOn * colOn > 0.5 ? `4px solid ${C.hint}` : "none" }}>
+              {demo && landed > 0 && <Img src={art("croises")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
             </div>
           );
         })}
         {caption && (
-          <div style={{ position: "absolute", left: 0, right: 0, top: py + hh + 3 * cw + 3 * g + 60, textAlign: "center" }}>
-            <span style={{ display: "inline-block", background: C.paper, color: C.ink, fontSize: 48, fontWeight: 900, letterSpacing: "-0.03em",
-              padding: "10px 28px", borderRadius: 18, boxShadow: "0 10px 24px rgba(0,0,0,0.4)" }}>{caption}</span>
+          <div key={caption} style={{ position: "absolute", left: 0, right: 0, top: py + hh + 3 * cw + 3 * g + 64, display: "flex", justifyContent: "center" }}>
+            <Cartel label={caption} o={1} size={52} />
           </div>
         )}
       </div>
       {fly > 0 && fly < 1 && (
-        <div style={{ position: "absolute", left: fx - size / 2, top: fy - size * 0.4, width: size, height: size * 0.8, borderRadius: 12, overflow: "hidden",
-          boxShadow: "0 12px 30px rgba(0,0,0,0.5)", transform: `rotate(${(1 - fly) * -10}deg)` }}>
+        <div style={{ position: "absolute", left: fx - size / 2, top: fy - size * 0.4, width: size, height: size * 0.8, borderRadius: 4, overflow: "hidden" }}>
           <Img src={art("croises")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         </div>
       )}
-      <AbsoluteFill style={{ background: "#fff", opacity: flash * 0.6 }} />
+      <AbsoluteFill style={{ background: C.paper, opacity: flash * 0.35 }} />
     </AbsoluteFill>
   );
 };
 
-/** The hook over the first room: « Un jeu caché dans les salles du Louvre ». */
+/** The hook over the first room, set like an exhibition title painted on the wall: « Un jeu caché dans les salles du Louvre ». */
 const Hook: React.FC<{ t: number }> = ({ t }) => {
   const o = 1 - ease(t, ruleAt - 0.2, ruleAt + 0.1);
   const second = hookAt + word("hook", "caché");
   if (o <= 0) return null;
+  const line = (at: number): React.CSSProperties => ({ opacity: fade(t, at, 0.3), transform: `translateY(${(1 - fade(t, at, 0.3)) * 8}px)` });
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 300, textAlign: "center", opacity: o }}>
-      <div style={{ display: "inline-block", background: C.paper, color: C.ink, fontSize: 88, fontWeight: 900, letterSpacing: "-0.04em", padding: "10px 34px 16px",
-        borderRadius: 20, transform: "rotate(-2deg)", boxShadow: "0 16px 40px rgba(0,0,0,0.5)" }}>Un jeu caché</div>
-      <div style={{ marginTop: 18 }}>
-        <span style={{ display: "inline-block", background: C.hint, color: C.ink, fontSize: 60, fontWeight: 900, letterSpacing: "-0.03em", padding: "8px 28px 12px",
-          borderRadius: 18, transform: `rotate(1.5deg) scale(${pop(t, second)})`, boxShadow: "0 16px 40px rgba(0,0,0,0.5)" }}>dans les salles du Louvre</span>
-      </div>
+    <div style={{ position: "absolute", left: 72, right: 72, top: 1130, opacity: o, fontFamily: serif, color: C.paper, fontSize: 112, fontWeight: 500,
+      lineHeight: 1.02, textShadow: "0 2px 24px rgba(20,8,6,0.55)" }}>
+      <div style={line(hookAt)}>Un jeu caché</div>
+      <div style={line(second)}>dans les salles</div>
+      <div style={line(second + 0.15)}>du Louvre</div>
     </div>
   );
 };
@@ -331,32 +332,29 @@ const Hook: React.FC<{ t: number }> = ({ t }) => {
 const CTA = { list: word("cta", "des"), app: word("cta", "animart", true), soon: word("cta", "bientôt", true), join: word("cta", "inscris", true) };
 const End: React.FC<{ t: number }> = ({ t }) => {
   const r = t - CTA_AT;
-  const app = ease(r, CTA.app - 0.1, CTA.app + 0.25);
-  const join = pop(r, CTA.join);
-  const rowH = 100, g = 12, top = 420;
+  const app = fade(r, CTA.app - 0.1, 0.3);
+  const join = fade(r, CTA.join - 0.1, 0.3);
+  const rowH = 86, top = 430;
   return (
-    <AbsoluteFill style={{ opacity: ease(r, 0, 0.3), background: `linear-gradient(180deg, ${C.ground} 0%, ${C.deep} 100%)` }}>
-      <div style={{ position: "absolute", left: 60, right: 60, top: 280, textAlign: "center", color: "#fff", fontSize: 66, fontWeight: 900, letterSpacing: "-0.03em" }}>
+    <AbsoluteFill style={{ opacity: ease(r, 0, 0.3), background: C.wall }}>
+      <div style={{ position: "absolute", left: 72, right: 72, top: 270, fontFamily: serif, color: C.paper, fontSize: 84, fontWeight: 500, lineHeight: 1 }}>
         T'as eu combien ?
       </div>
-      {MUSEUMS.map(([name, n], i) => {
-        const s = pop(r, CTA.list + i * 0.12);
-        return (
-          <div key={name} style={{ position: "absolute", left: 90, right: 90, top: top + i * (rowH + g), height: rowH, borderRadius: 22, background: C.cell,
-            display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 34px", boxSizing: "border-box",
-            transform: `translateX(${(1 - s) * 140}px)`, opacity: Math.min(1, s * 1.5) * (1 - 0.35 * app) }}>
-            <div style={{ fontFamily: serif, color: "#fff", fontSize: 42, fontWeight: 600 }}>{name}</div>
-            <div style={{ color: C.hint, fontSize: 32, fontWeight: 800 }}>{n} grille{n > 1 ? "s" : ""}</div>
+      {/* The museums with grids, listed like a directory board. */}
+      <div style={{ position: "absolute", left: 72, right: 72, top, opacity: fade(r, CTA.list - 0.1, 0.4) * (1 - 0.4 * app) }}>
+        {MUSEUMS.map(([name, n]) => (
+          <div key={name} style={{ height: rowH, display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: "1px solid rgba(246,241,231,0.22)" }}>
+            <div style={{ fontFamily: serif, color: C.paper, fontSize: 44, fontWeight: 500 }}>{name}</div>
+            <div style={{ color: C.paper, opacity: 0.65, fontSize: 30, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{n} grille{n > 1 ? "s" : ""}</div>
           </div>
-        );
-      })}
-      <div style={{ position: "absolute", left: 60, right: 60, top: 1250, textAlign: "center", opacity: app, transform: `translateY(${(1 - app) * 30}px)` }}>
-        <div style={{ color: "#fff", fontSize: 96, fontWeight: 900, letterSpacing: "-0.045em", lineHeight: 1 }}>Animart</div>
-        <div style={{ marginTop: 10, color: C.mute, fontSize: 38, fontWeight: 600, opacity: ease(r, CTA.soon - 0.1, CTA.soon + 0.2) }}>bientôt sur iPhone</div>
+        ))}
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1450, display: "flex", justifyContent: "center" }}>
-        <div style={{ background: C.hint, color: C.ink, fontSize: 42, fontWeight: 800, padding: "18px 40px", borderRadius: 40,
-          transform: `scale(${join})`, opacity: Math.min(1, join * 1.5) }}>Inscris-toi à la waitlist · lien en bio</div>
+      <div style={{ position: "absolute", left: 72, right: 72, top: 1110, opacity: app, transform: `translateY(${(1 - app) * 8}px)` }}>
+        <div style={{ fontFamily: serif, color: C.paper, fontSize: 120, fontWeight: 500, lineHeight: 1 }}>Animart</div>
+        <div style={{ marginTop: 14, color: C.paper, opacity: 0.7 * fade(r, CTA.soon - 0.1, 0.3), fontSize: 36, fontWeight: 500 }}>Bientôt sur iPhone</div>
+      </div>
+      <div style={{ position: "absolute", left: 72, top: 1400, opacity: join, transform: `translateY(${(1 - join) * 8}px)` }}>
+        <Cartel label="Inscris-toi à la waitlist, lien en bio" o={1} size={46} />
       </div>
     </AbsoluteFill>
   );
@@ -398,21 +396,14 @@ export const PubQuiz: React.FC = () => {
         </Sequence>
       ))}
       <Audio src={staticFile("music/chopin-minute-waltz.mp3")} volume={(f) => music(f / FPS)} />
-      <Sfx at={hookAt + word("hook", "caché")} file="sfx/app/paper-slide.mp3" volume={0.3} />
       <Sfx at={ruleAt + R.scan + 0.1} file="sfx/app/shutter.mp3" volume={0.5} len={0.7} />
-      <Sfx at={ruleAt + R.fill} file="sfx/app/correct.wav" volume={0.5} len={0.7} />
-      <Sfx at={ruleAt + R.go} file="sfx/app/medal.wav" volume={0.45} len={0.3} />
       {SLOTS.map((S, n) => (
         <React.Fragment key={n}>
-          {[0, 1, 2].map((k) => <Sfx key={k} at={S.timer + k} file="sfx/app/tick.mp3" volume={0.9} len={0.1} />)}
-          <Sfx at={S.reveal} file="sfx/app/correct.wav" volume={0.5} len={0.7} />
-          <Sfx at={S.push} file="sfx/app/paper-slide.mp3" volume={0.3} />
+          {[0, 1, 2].map((k) => <Sfx key={k} at={S.timer + k} file="sfx/app/tick.mp3" volume={0.5} len={0.1} />)}
           <Sfx at={S.aAt + 0.3 + 0.45} file="sfx/app/pencil.mp3" volume={0.35} len={0.5} />
           <Sfx at={S.aAt + S.aDur * 0.5 + 0.45} file="sfx/app/pencil.mp3" volume={0.35} len={0.5} />
         </React.Fragment>
       ))}
-      {MUSEUMS.map((_, k) => <Sfx key={`m${k}`} at={CTA_AT + CTA.list + k * 0.12} file="sfx/app/pop.mp3" volume={0.35} len={0.1} />)}
-      <Sfx at={CTA_AT + CTA.join} file="sfx/app/stamp.wav" volume={0.45} len={0.4} />
     </AbsoluteFill>
   );
 };

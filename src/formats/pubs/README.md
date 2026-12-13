@@ -96,3 +96,6 @@ into the answer, which lands in the reveal's box. The reveal keeps the painting 
 goes to each clue in it, circles it, ticks it; title and fact below. Grid « Mollien » (Louvre pack): Radeau de la
 Méduse, Femmes d'Alger, Eylau; nude-heavy works of the grid (Liberté, Sardanapale, Scio) stay off screen.
 
+
+### V6 (2026-12-13), « ça fait Claude / IA »
+User: fonts, text boxes moving everywhere and sound effects still read as AI. Restyled with the craft + frontend-design rules: every text is a museum cartel (paper, square corners, EB Garamond 500) or plain set type; no Inter 900, pills, springs, tilts, glows, gradients or middle dots; things fade in over ~0.2 s and only the camera moves. End screen = a directory board with hairlines. Sounds cut to those tied to a visible event: the scan shutter, the timer ticks, the pencil circles.
