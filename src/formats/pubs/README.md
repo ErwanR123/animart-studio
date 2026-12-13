@@ -108,3 +108,8 @@ Tighter script (same facts), voice +6 %, 2 s timers, a pause after « tu le scan
 
 ### V9 (2026-12-13), V8 rejected (« on rush le truc », the doorway frame is odd, the sped-up voice is bad)
 Back to V7 exactly (its voice take, pacing, fades through black). Added only: the bonus case after the app (« Et une case bonus, rien que pour toi… », spliced take 4, the most natural of five), answered in the comments, and a fade back to the first frame so the video loops. 69 s.
+
+### PubQuiz V10 (2026-12-13)
+V9 minus the bonus case: the video ends on the CTA and its loop (53.8 s). « Dis-moi en commentaire » under « T'as eu combien ? ».
+Dead air cut without touching the voice's speed: each question starts with its room's walk (no silent corridor),
+the answer comes 0.7 s after the timer (was 0.9) and the next room 0.5 s after it (was 0.7).
