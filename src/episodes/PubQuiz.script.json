@@ -1,0 +1,14 @@
+{
+  "style": "A friendly French quiz host on a short video: playful, a little teasing, building gentle suspense before each answer, warm and clear. Natural spoken French, lively pace, never solemn, never an advert voice. Same energy from start to finish.",
+  "segments": [
+    { "id": "hook", "tempo": 1.15, "text": "Au musée d'Orsay, il y a un jeu caché dans les salles." },
+    { "id": "rule", "text": "Chaque case de cette grille, c'est deux indices : tu trouves le tableau qui coche les deux, tu le scannes, la case se remplit. On s'entraîne ? Trois cases, trois secondes." },
+    { "id": "q1", "text": "Case un. Personne ne te regarde… et c'est peint uniquement avec des petits points." },
+    { "id": "a1", "text": "Le Cirque, de Seurat. Il ne mélange jamais ses couleurs : c'est ton œil qui le fait." },
+    { "id": "q2", "text": "Case deux. Il te regarde droit dans les yeux… et la peinture est si épaisse qu'elle fait du relief." },
+    { "id": "a2", "text": "Van Gogh. Il écrase la peinture sur la toile : chaque coup de pinceau se voit." },
+    { "id": "q3", "text": "Dernière case, la plus dure. Pas un seul visage… et c'est tellement lisse qu'on dirait une photo." },
+    { "id": "a3", "text": "Labourage nivernais. Et c'est une femme qui l'a peint : Rosa Bonheur, la première artiste femme décorée de la Légion d'honneur." },
+    { "id": "cta", "text": "T'as fait combien ? La grille complète t'attend dans les vraies salles d'Orsay. Animart arrive bientôt sur iPhone : lien en bio pour jouer en premier.", "say": "T'as fait combien ? La grille complète t'attend dans les vraies salles d'Orsay. Anim-art arrive bientôt sur iPhone : lien en bio pour jouer en premier." }
+  ]
+}

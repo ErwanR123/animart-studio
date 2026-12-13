@@ -16,6 +16,7 @@ Cut, faded and peak-normalised by hand; the engine cycles through the numbered t
 | swish-1…4.wav | Kenney "RPG Audio" cloth1…4 (kenney.nl) | whole |
 | thud.wav | Kenney "RPG Audio" bookPlace1 | whole |
 | tape.wav | Kenney "RPG Audio" bookFlip2 | whole, peak -3 dBFS, leading silence trimmed |
+| tick.wav | ours: ffmpeg `sine=f=1500:d=0.06`, 55 ms fade-out (PubQuiz's timer) | whole |
 
 ## Story sounds (`story/`): one-offs an episode names on a word; public domain / CC0 from Wikimedia Commons, or ours
 

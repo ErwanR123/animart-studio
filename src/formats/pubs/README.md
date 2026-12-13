@@ -24,6 +24,13 @@ phone and a red end card read as an ad in the first second. Two tests replace it
    what it teaches); the app shows only in one quiet line at the end.
 2. A real screen recording of the app on an iPhone (to film: the simulator has no camera to scan).
 
+**2026-12-13, PubQuiz V1 rejected too**, the other way round: silent, the grid concept never explained, no call to
+action, and the clues too abstract (« Lisse comme une photo + Pas un visage »): nobody wants to answer. V2 (now in
+`PubQuiz.tsx`, ~61 s): a host's voice (`src/episodes/PubQuiz.script.json`, `scripts/voice-gemini.py`), Kevin MacLeod's
+*Investigations* as a suspense bed rising during each timer, ticks and a ding; the grid explained first (one cell lit
+by its row and column, a painting scanned into it); clues spoken as plain sentences; a spoken call to action over the
+filled grid (« lien en bio pour jouer en premier »). Export with its sound: `bash scripts/pub-export.sh PubQuiz --sound`.
+
 ## The skeleton (every ad)
 
 | time | role | on screen |
