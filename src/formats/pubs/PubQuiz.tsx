@@ -59,21 +59,21 @@ const R = { clues: word("rule", "indices"), scan: word("rule", "scannes"),
 // --- The grid « Mollien » (Louvre) and the three cases played.
 const ROWS = ["Bien à l'abri", "La mer à l'horizon", "De la fumée au loin"];
 const COLS = ["Un cheval s'est incrusté", "Une femme au premier rang", "Un homme lève le bras"];
-type Pt = [number, number];
+type Pt = [number, number, number]; // x, y (fraction of the painting), circle radius in px at the zoom (checked on a gridded copy)
 type Card = { k: string; r: number; why?: string };
 type Round = { clues: [string, string]; cards: Card[]; answer: number; at: Pt[]; title: string; artist: string; fact: string;
   left: Card[]; right: Card[] };
 const P = { radeau: 0.6794, alger: 0.777, eylau: 0.663, jaffa: 0.724, barque: 0.748, croises: 0.811 };
 const ROUNDS: Round[] = [
-  { clues: ["La mer à l'horizon", "Un homme lève le bras"], answer: 1, at: [[0.93, 0.37], [0.71, 0.11]],
+  { clues: ["La mer à l'horizon", "Un homme lève le bras"], answer: 1, at: [[0.81, 0.4, 70], [0.7, 0.15, 150]],
     cards: [{ k: "barque", r: P.barque, why: "pas de mer" }, { k: "radeau", r: P.radeau }, { k: "jaffa", r: P.jaffa, why: "pas de mer" }],
     title: "Le Radeau de la Méduse", artist: "Théodore Géricault", fact: "Tout au fond, le petit bateau : c'est lui qui finira par les sauver.",
     left: [{ k: "croises", r: P.croises }, { k: "sacre", r: 0.622 }], right: [{ k: "dentelliere", r: 1.253 }, { k: "tricheur", r: 0.726 }] },
-  { clues: ["Bien à l'abri", "Une femme au premier rang"], answer: 0, at: [[0.3, 0.18], [0.13, 0.52]],
+  { clues: ["Bien à l'abri", "Une femme au premier rang"], answer: 0, at: [[0.36, 0.33, 170], [0.1, 0.55, 160]],
     cards: [{ k: "alger", r: P.alger }, { k: "croises", r: P.croises, why: "en plein air" }, { k: "radeau", r: P.radeau, why: "en plein air" }],
     title: "Femmes d'Alger dans leur appartement", artist: "Eugène Delacroix", fact: "Il a peint ce qu'il avait vu en vrai, pendant un voyage à Alger.",
     left: [{ k: "diseuse", r: 0.756 }, { k: "arcadie", r: 0.713 }], right: [{ k: "joconde", r: 1.493 }, { k: "cana", r: 0.67 }] },
-  { clues: ["De la fumée au loin", "Un cheval s'est incrusté"], answer: 2, at: [[0.53, 0.13], [0.46, 0.46]],
+  { clues: ["De la fumée au loin", "Un cheval s'est incrusté"], answer: 2, at: [[0.57, 0.15, 150], [0.46, 0.46, 170]],
     cards: [{ k: "jaffa", r: P.jaffa, why: "pas de cheval" }, { k: "barque", r: P.barque, why: "pas de cheval" }, { k: "eylau", r: P.eylau }],
     title: "Napoléon sur le champ de bataille d'Eylau", artist: "Antoine-Jean Gros", fact: "Un tableau de propagande : Napoléon y joue le sauveur, au lendemain d'un massacre.",
     left: [{ k: "preteur", r: 1.053 }, { k: "sacre", r: 0.622 }], right: [{ k: "tricheur", r: 0.726 }, { k: "arcadie", r: 0.713 }] },
@@ -229,7 +229,7 @@ const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
   const tx = Math.min(0, Math.max(bw - bw * zoom, bw / 2 - px * bw * zoom)), ty = Math.min(0, Math.max(bh - bh * zoom, bh / 2 - py * bh * zoom));
   const circle = (n: 0 | 1, at: number, until: number) => {
     const d = ease(t, at + 0.45, at + 0.9), out = 1 - ease(t, until, until + 0.25);
-    const cx = tx + r.at[n][0] * bw * zoom, cy = ty + r.at[n][1] * bh * zoom, rr = 95;
+    const cx = tx + r.at[n][0] * bw * zoom, cy = ty + r.at[n][1] * bh * zoom, rr = r.at[n][2];
     const L = 2 * Math.PI * rr * 1.15;
     return d > 0 && out > 0 ? (
       <svg style={{ position: "absolute", left: 0, top: 0, width: bw, height: bh, overflow: "visible", opacity: out }}>
