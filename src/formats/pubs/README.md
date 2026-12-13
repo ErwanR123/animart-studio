@@ -18,6 +18,12 @@ existe ? » → « je le veux » → « je m'inscris ». Only museum-goers recog
   comment, and the link goes in a DM to people who asked for it.
 - What to watch on each post: saves, comments with the keyword, waitlist signups; not the views.
 
+**2026-12-13: PubSalle rejected** (« trop pub, mal fait, les gens skip ») : slogan boxes, the app rebuilt as a fake
+phone and a red end card read as an ad in the first second. Two tests replace it:
+1. `PubQuiz.tsx`: the video IS the game (3 rounds of a grid, big paintings, 3 s each, the answer full screen with
+   what it teaches); the app shows only in one quiet line at the end.
+2. A real screen recording of the app on an iPhone (to film: the simulator has no camera to scan).
+
 ## The skeleton (every ad)
 
 | time | role | on screen |
