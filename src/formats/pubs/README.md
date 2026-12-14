@@ -146,3 +146,7 @@ Try 2: three levels (facile: Sacre; moyen: Diseuse; difficile: Noces de Cana), s
 candidates share one wide frame on the wall (DR 0.56, cropped with object-position) so they read much larger.
 Try 3: new clues built so each wrong one *seems* to fit for an ordinary viewer (Joconde / Sacre / Diseuse), one anecdote
 per answer tied to a clue or the painter, and the reveal zooms on the detail the anecdote names (`focus`). 56 s.
+
+PubCulture try 4 (2026-12-14): new look picked from 11 options (canvas « Test de culture : pistes de DA »): the app's look, Inter on black,
+the clues in a top band, the three works as full-width bands, the answer's band opens to the whole screen. No 3D gallery, no gold.
+The wrong ones' reasons stay ~1 s (push = reveal + 0.75). Frame 0 shows the title over the first level's works.

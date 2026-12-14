@@ -7,13 +7,10 @@ import React from "react";
 import { Audio } from "@remotion/media";
 import { AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { loadFont } from "@remotion/google-fonts/Inter";
-import { loadFont as loadSerif } from "@remotion/google-fonts/EBGaramond";
 import voice from "../../../public/voice/PubCulture.json";
 import GRIDS from "../../../public/art/grids/grids.json";
 
 const inter = loadFont("normal", { weights: ["400", "500", "600", "700"], subsets: ["latin"] }).fontFamily;
-const serif = loadSerif("normal", { weights: ["500"], subsets: ["latin"] }).fontFamily;
-loadSerif("italic", { weights: ["500"], subsets: ["latin"] });
 export const FPS = 30, W = 1080, H = 1920;
 
 // The app's theme.ts: hunt.grids[2] (plum) and its accent, the grid's cell colour, ink and paper.
@@ -47,7 +44,7 @@ const SLOTS: Slot[] = [1, 2, 3].map((n) => {
     t0 = CTA_END;
   }
   const start = n === 1 ? -100 : t0, qAt = t0, q = `q${n}`, a = `a${n}`; // the first room is already there at frame 0
-  const timer = qAt + dur(q) + 0.15, reveal = timer + TIMER, push = reveal + 0.3, aAt = reveal + 0.95;
+  const timer = qAt + dur(q) + 0.15, reveal = timer + TIMER, push = reveal + 0.75, aAt = reveal + 1.35; // the wrong ones say why for ~1 s
   lines.push({ id: q, at: qAt }, { id: a, at: aAt });
   t0 = aAt + dur(a) + 0.6;
   return { start, qAt, clue2: qAt + word(q, "et"), timer, reveal, push, aAt, aDur: dur(a), end: t0 };
@@ -82,94 +79,19 @@ const ROUNDS: Round[] = [
     left: [c("jaffa"), c("eylau")], right: [c("arcadie"), c("alger")] },
 ];
 
-// --- The gallery, in CSS 3D. At the camera's stop, the end wall is seen at scale `s` (world px → screen px).
-const PERSP = 1000, HW = 620, CEIL = -1350, FLOOR = 1150, LEN = 3600;
-const PW = 700, GAP = 32; // the end wall's hang
-const STACK_TOP = 420, STACK_BOT = 1650; // screen band the hang fills when the camera stops, between the clues and the timer
-// On the end wall every candidate shows in the same wide frame (cropped): three tall-and-wide mixes left them small.
-const DR = 0.56;
-const hang = (cards: Card[]) => {
-  const hs = cards.map(() => PW * DR), total = hs.reduce((a, b) => a + b, 0) + GAP * (cards.length - 1);
-  const s = (STACK_BOT - STACK_TOP) / total;
-  const yc = ((STACK_TOP + STACK_BOT) / 2 - H / 2) / s;
-  let y = yc - total / 2;
-  const ys = hs.map((h) => { const top = y; y += h + GAP; return top; });
-  return { s, d: PERSP / s - PERSP, hs, ys }; // CSS perspective: scale = PERSP / (PERSP + distance)
-};
-const HANGS = ROUNDS.map((r) => hang(r.cards));
+// --- The hang: three full-width bands under the clues, as in the app (Inter on black, the works edge to edge).
+const HEAD = 560, BH = (H - HEAD) / 3; // the clues' band, then one band per candidate
+const bandTop = (j: number) => HEAD + j * BH;
 
-const Frame: React.FC<{ k: string; w: number; h: number; style?: React.CSSProperties; dim?: number; pos?: string }> = ({ k, w, h, style, dim = 0, pos }) => (
-  <div style={{ position: "absolute", width: w, height: h, padding: 18, boxSizing: "border-box",
-    background: "linear-gradient(135deg, #8A6326 0%, #E2C27A 30%, #A87B33 55%, #F0D894 75%, #7A5420 100%)",
-    boxShadow: "0 24px 40px rgba(0,0,0,0.35)", ...style }}>
-    <Img src={art(k)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos, display: "block",
-      filter: dim ? `grayscale(${dim}) brightness(${1 - 0.6 * dim})` : undefined }} />
-  </div>
-);
-
-/** One room: side walls with two paintings each, the glass roof, the parquet, the end wall with the three candidates. */
-const Room: React.FC<{ i: number; cam: { y: number; z: number }; dims: number[] }> = ({ i, cam, dims }) => {
-  const r = ROUNDS[i], hg = HANGS[i];
-  const plane: React.CSSProperties = { position: "absolute", left: 0, top: 0, transformOrigin: "0 0" };
-  // A Louvre red wall: a gilt cornice, the red silk, a picture rail, a dark wainscot with its gilt line.
-  const HWALL = FLOOR - CEIL, dado = HWALL - 480;
-  const wall = `linear-gradient(180deg, #2A0F0D 0px, #2A0F0D 60px, #C9A45A 60px, #E2C27A 72px, #8A6326 84px, #6E1E1E 84px, #8A2A26 ${dado * 0.6}px, #7A2422 ${dado - 12}px, #C9A45A ${dado - 12}px, #8A6326 ${dado}px, #2E1512 ${dado}px, #1E0D0B ${HWALL}px)`;
-  const side = (cards: Card[], isLeft: boolean) => cards.map((c, n) => {
-    const w = 640, h = w * Math.min(c.r, 1.2), z = 700 + n * 1150; // distance from the entrance
-    return <Frame key={c.k + n} k={c.k} w={w} h={h} style={{ left: isLeft ? z : LEN - z - w, top: -CEIL - 150 - h / 2 }} />;
-  });
-  return (
-    <AbsoluteFill style={{ perspective: PERSP, perspectiveOrigin: "50% 50%", overflow: "hidden", background: "#1A0A08" }}>
-      <div style={{ position: "absolute", left: W / 2, top: H / 2, transformStyle: "preserve-3d", transform: `translate3d(0px, ${-cam.y}px, ${cam.z}px)` }}>
-        {/* Floor: parquet. */}
-        <div style={{ ...plane, width: HW * 2, height: LEN, transform: `translate3d(${-HW}px, ${FLOOR}px, 0) rotateX(-90deg)`,
-          background: "linear-gradient(180deg, rgba(0,0,0,0.1), rgba(0,0,0,0.55)), repeating-linear-gradient(90deg, #6B4524 0 88px, #5A3A1E 88px 92px, #7A5130 92px 180px, #5A3A1E 180px 184px)" }} />
-        {/* Ceiling: the glass roof. */}
-        <div style={{ ...plane, width: HW * 2, height: LEN, transform: `translate3d(${-HW}px, ${CEIL}px, 0) rotateX(-90deg)`,
-          background: "repeating-linear-gradient(90deg, #3A332B 0 10px, transparent 10px 240px), repeating-linear-gradient(0deg, #3A332B 0 10px, transparent 10px 300px), linear-gradient(90deg, #CFC6B4, #F2ECDF, #CFC6B4)" }} />
-        {/* Left wall (its x runs into the room). */}
-        <div style={{ ...plane, width: LEN, height: FLOOR - CEIL, transform: `translate3d(${-HW}px, ${CEIL}px, 0) rotateY(90deg)`, background: wall }}>
-          {side(r.left, true)}
-        </div>
-        {/* Right wall (seen from inside: it starts at the far end). */}
-        <div style={{ ...plane, width: LEN, height: FLOOR - CEIL, transform: `translate3d(${HW}px, ${CEIL}px, ${-LEN}px) rotateY(-90deg)`, background: wall }}>
-          {side(r.right, false)}
-        </div>
-        {/* End wall, the Salon hang. */}
-        <div style={{ ...plane, width: HW * 2, height: FLOOR - CEIL, transform: `translate3d(${-HW}px, ${CEIL}px, ${-LEN}px)`, background: wall }}>
-          {r.cards.map((c, j) => (
-            <Frame key={c.k} k={c.k} w={PW} h={hg.hs[j]} dim={dims[j]} pos={c.pos}
-              style={{ left: HW - PW / 2, top: hg.ys[j] - CEIL }} />
-          ))}
-        </div>
-      </div>
-      {/* Light falls off toward the edges. */}
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.55) 100%)" }} />
-    </AbsoluteFill>
-  );
-};
-
-/** Where the camera is in room `i` at time t: walking in, stopped before the hang, then pushed into the answer. */
-const camera = (i: number, t: number) => {
-  const S = SLOTS[i], hg = HANGS[i], stop = LEN - hg.d;
-  const walk = interpolate(t, [S.start, S.timer], [0, 1], { ...clamp, easing: Easing.out(Easing.quad) });
-  const bob = walk < 1 ? Math.sin(t * Math.PI * 2.3) * 7 * (1 - walk) : 0;
-  const z = interpolate(walk, [0, 1], [i === 0 ? 0 : 900, stop]);
-  const push = ease(t, S.push, S.push + 0.85);
-  const j = ROUNDS[i].answer, ty = hg.ys[j] + hg.hs[j] / 2;
-  // Pushed until the answer's canvas (inside its 18 px frame) is the screen's width, centred: the reveal starts there.
-  const SC = W / (PW - 36), zEnd = LEN - PERSP / SC + PERSP;
-  return { y: bob + push * ty, z: z + push * (zEnd - z) };
-};
-
-
-// --- Lettering. Every text is painted gold, as on a museum wall; things fade in, only the camera and the phone move.
+// --- Lettering: the app's type, Inter on black. Things fade in; only the bands and the phone move.
 const fade = (t: number, at: number, d = 0.25) => interpolate(t, [at, at + d], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
-const GOLD = "#E8C77E";
-const gilt: React.CSSProperties = { fontFamily: serif, fontWeight: 500, color: GOLD, textShadow: "0 2px 0 #4A2E0E, 0 0 28px rgba(18,6,4,0.75)" };
+const INK = "#F5F3EF", MUTE = "#A9A6A0", BG = "#151515";
+const GOLD = INK; // the hourglass and outlines
+const gilt: React.CSSProperties = { fontFamily: inter, fontWeight: 800, color: INK, letterSpacing: -0.5 };
+const shade = "0 4px 28px rgba(0,0,0,0.55)"; // keeps white type legible over a painting
 const Gilt: React.FC<{ o: number; top: number; size: number; children: React.ReactNode; italic?: boolean }> = ({ o, top, size, children, italic }) => (
-  <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top, textAlign: "center", fontSize: size, lineHeight: 1.08, fontStyle: italic ? "italic" : "normal",
-    opacity: o, transform: `translateY(${(1 - o) * 10}px)` }}>{children}</div>
+  <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top, textAlign: "center", fontSize: size, lineHeight: 1.08,
+    fontWeight: italic ? 500 : 800, color: italic ? MUTE : INK, opacity: o, transform: `translateY(${(1 - o) * 10}px)` }}>{children}</div>
 );
 
 // --- The app, rebuilt from its code at the device's 390×844 pt (Animart repo: features/hunt/screens/Room.tsx, theme.ts,
@@ -293,9 +215,7 @@ const mix = (a: { cx: number; cy: number; s: number }, b: { cx: number; cy: numb
 
 
 // --- Shared pieces of the end screens.
-const Blur: React.FC = () => (
-  <Img src={staticFile("art/quiz/gallery.jpg")} style={{ position: "absolute", inset: -40, width: W + 80, height: H + 80, objectFit: "cover", filter: "blur(18px) brightness(0.4)" }} />
-);
+const Blur: React.FC = () => <AbsoluteFill style={{ background: BG }} />;
 /** An hourglass in gold: turned over once, then its sand runs out with `k` (0 → 1). */
 const Hourglass: React.FC<{ turn: number; k: number }> = ({ turn, k }) => {
   const top = 1 - k; // sand left in the top bulb
@@ -313,53 +233,62 @@ const Hourglass: React.FC<{ turn: number; k: number }> = ({ turn, k }) => {
 };
 
 
-// --- A room: the clues painted above the hang, A/B/C, the timer, the wrong ones dim and say why.
-const RoomView: React.FC<{ i: number; t: number }> = ({ i, t }) => {
-  const S = SLOTS[i], r = ROUNDS[i], hg = HANGS[i];
+// --- A level: the clues on top, the three works in bands, the timer; the wrong ones dim and say why, the answer fills the screen.
+const RoomView: React.FC<{ i: number; t: number; hook?: boolean }> = ({ i, t, hook }) => {
+  const S = SLOTS[i], r = ROUNDS[i];
   const reveal = ease(t, S.reveal, S.reveal + 0.5);
   const dims = r.cards.map((_, j) => (j === r.answer ? 0 : reveal));
+  const grow = ease(t, S.push, S.push + 0.85); // the answer's band opens to the whole screen
   const ask = 1 - ease(t, S.push, S.push + 0.45);
-  const labels = ease(t, S.timer - 0.5, S.timer);
   const choose = ease(t, S.timer - 0.5, S.timer);
   const left = 1 - interpolate(t, [S.timer, S.reveal], [0, 1], clamp);
   const count = Math.max(1, Math.min(3, Math.ceil(S.reveal - t)));
+  const head = hook ? 1 : fade(t, S.qAt - 0.1);
   return (
-    <AbsoluteFill>
-      <Room i={i} cam={camera(i, t)} dims={dims} />
-      <AbsoluteFill style={{ opacity: ask }}>
-        <Gilt o={fade(t, S.qAt - 0.1) * (1 - choose)} top={204} size={40} italic>{r.level}</Gilt>
-        <Gilt o={choose} top={204} size={44} italic>Choisis le bon tableau</Gilt>
-        <Gilt o={fade(t, S.qAt + 0.25, 0.4)} top={262} size={52}><i style={{ opacity: 0.75 }}>Indice 1 :</i> {r.clues[0]}</Gilt>
-        <Gilt o={fade(t, S.clue2, 0.4)} top={330} size={52}><i style={{ opacity: 0.75 }}>Indice 2 :</i> {r.clues[1]}</Gilt>
-        {r.cards.map((cd, j) => {
-          const y = H / 2 + hg.s * (hg.ys[j] + hg.hs[j] / 2);
-          const ok = j === r.answer && reveal > 0.5;
-          return (
-            <React.Fragment key={cd.k}>
-              <div style={{ ...gilt, position: "absolute", left: 0, width: W / 2 - hg.s * PW / 2, top: y - 44, textAlign: "center", fontStyle: "italic", fontSize: 80, lineHeight: "88px",
-                color: ok ? "#F6E3B0" : GOLD, opacity: labels * (1 - 0.6 * dims[j]) }}>{"ABC"[j]}</div>
-              {cd.why && <div style={{ ...gilt, position: "absolute", left: 60, right: 60, top: y - 30, textAlign: "center", fontStyle: "italic", fontSize: 50, opacity: reveal }}>{cd.why}</div>}
-            </React.Fragment>
-          );
-        })}
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1676, display: "flex", alignItems: "center", justifyContent: "center", gap: 28,
-          opacity: fade(t, S.timer - 0.3, 0.4) * (1 - reveal) }}>
-          <div style={{ width: 420, height: 4, background: "rgba(232,199,126,0.25)" }}><div style={{ width: `${left * 100}%`, height: "100%", background: GOLD }} /></div>
-          <div style={{ ...gilt, width: 40, fontSize: 68, lineHeight: 1 }}>{count}</div>
+    <AbsoluteFill style={{ background: BG }}>
+      {r.cards.map((cd, j) => {
+        const isA = j === r.answer, inn = ease(t, S.start + j * 0.1, S.start + j * 0.1 + 0.55);
+        const top = isA ? bandTop(j) * (1 - grow) : bandTop(j), h = isA ? BH + (H - BH) * grow : BH;
+        return (
+          <div key={cd.k} style={{ position: "absolute", left: 0, width: W, top, height: h, overflow: "hidden", zIndex: isA ? 2 : 1,
+            transform: `translateX(${(1 - inn) * W}px)`, opacity: isA ? 1 : 1 - grow, borderTop: `6px solid ${BG}`, boxSizing: "border-box" }}>
+            <Img src={art(cd.k)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: cd.pos, display: "block",
+              filter: dims[j] ? `grayscale(${dims[j]}) brightness(${1 - 0.65 * dims[j]})` : undefined }} />
+            <div style={{ ...gilt, position: "absolute", left: 44, top: 18, fontSize: 150, lineHeight: 1, textShadow: shade,
+              opacity: ease(t, S.timer - 0.5, S.timer) * (1 - 0.6 * dims[j]) * ask }}>{"ABC"[j]}</div>
+            {cd.why && <div style={{ ...gilt, position: "absolute", left: 60, right: 60, top: BH / 2 - 36, textAlign: "center", fontSize: 60, textShadow: shade,
+              opacity: reveal * ask }}>{cd.why}</div>}
+          </div>
+        );
+      })}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: HEAD, background: BG, opacity: ask }}>
+        <div style={{ position: "absolute", left: 70, top: 186, fontFamily: inter, fontSize: 38, fontWeight: 500, color: MUTE, opacity: head * (1 - choose) }}>{r.level}</div>
+        <div style={{ position: "absolute", left: 70, top: 186, fontFamily: inter, fontSize: 38, fontWeight: 600, color: INK, opacity: choose }}>Choisis le bon tableau</div>
+        <div style={{ ...gilt, position: "absolute", right: 70, top: 168, fontSize: 64, lineHeight: 1, fontVariantNumeric: "tabular-nums",
+          opacity: fade(t, S.timer - 0.3, 0.4) * (1 - reveal) }}>{count}</div>
+        {r.clues.map((cl, n) => (
+          <div key={n} style={{ position: "absolute", left: 70, right: 70, top: 262 + n * 128, opacity: fade(t, n ? S.clue2 : S.qAt + 0.25, 0.4) }}>
+            <div style={{ fontFamily: inter, fontSize: 32, fontWeight: 500, color: MUTE }}>Indice {n + 1} :</div>
+            <div style={{ ...gilt, fontSize: 60, lineHeight: 1.1, marginTop: 4 }}>{cl}</div>
+          </div>
+        ))}
+        <div style={{ position: "absolute", left: 0, right: 0, top: HEAD - 10, height: 10, opacity: fade(t, S.timer - 0.3, 0.4) * (1 - reveal) }}>
+          <div style={{ width: `${left * 100}%`, height: "100%", background: INK }} />
         </div>
-      </AbsoluteFill>
+      </div>
     </AbsoluteFill>
   );
 };
 
-// --- The hook, over the first room: the promise, then the first level takes its place.
+// --- The hook, in the clues' band over the first level's works: the promise, then the first level takes its place.
 const Hook: React.FC<{ t: number }> = ({ t }) => {
   const o = 1 - ease(t, SLOTS[0].qAt - 0.35, SLOTS[0].qAt - 0.05);
   if (o <= 0) return null;
   return (
-    <div style={{ opacity: o }}>
-      <Gilt o={fade(t, hookAt, 0.3)} top={214} size={70}>Test de culture au Louvre</Gilt>
-      <Gilt o={fade(t, hookAt + word("hook", "trois"), 0.3)} top={300} size={46} italic>3 niveaux, de facile à difficile</Gilt>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: HEAD - 10, background: BG, opacity: o }}>
+      <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 230, fontSize: 84, lineHeight: 1.02 }}>Test de culture au Louvre</div>
+      <div style={{ position: "absolute", left: 70, right: 70, top: 424, fontFamily: inter, fontSize: 42, fontWeight: 500, color: MUTE,
+        opacity: fade(t, hookAt + word("hook", "trois"), 0.3) }}>3 niveaux, de facile à difficile</div>
     </div>
   );
 };
@@ -378,11 +307,11 @@ const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
   const left = 540 - pw / 2 - (fx - 0.5) * pw * k, top = CY - ph / 2 - (fy - 0.5) * ph * k;
   const titles = fade(t, S.aAt, 0.4) * (1 - 0.85 * k);
   return (
-    <AbsoluteFill style={{ opacity: ease(t, S.push + 0.55, S.push + 0.9) * (1 - ease(t, S.end - 0.45, S.end)), background: C.wall }}>
+    <AbsoluteFill style={{ opacity: ease(t, S.push + 0.55, S.push + 0.9) * (1 - ease(t, S.end - 0.45, S.end)), background: BG }}>
       <Img src={art(cd.k)} style={{ position: "absolute", left, top, width: pw, height: ph }} />
       <div style={{ opacity: titles }}>
-        <Gilt o={1} top={1430} size={58}>{r.title}</Gilt>
-        <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 1504, textAlign: "center", fontSize: 38, fontStyle: "italic" }}>{r.artist}</div>
+        <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 1420, fontSize: 64, lineHeight: 1.05 }}>{r.title}</div>
+        <div style={{ position: "absolute", left: 70, right: 70, top: 1500, fontFamily: inter, fontSize: 40, fontWeight: 500, color: MUTE }}>{r.artist}</div>
       </div>
     </AbsoluteFill>
   );
@@ -416,7 +345,7 @@ const Cta: React.FC<{ t: number }> = ({ t }) => {
       <div style={{ position: "absolute", left: 0, right: 0, top: 1386, textAlign: "center", fontFamily: inter, fontSize: 36, fontWeight: 500, color: C.paper, opacity: 0.8 * brand }}>Bientôt sur iPhone</div>
       <Gilt o={fade(r, CTA.join - 0.1)} top={1450} size={52} italic>Inscris-toi à la waitlist, lien en bio</Gilt>
       <div style={{ position: "absolute", left: "50%", top: 190, transform: "translateX(-50%)", display: "flex", alignItems: "center", gap: 18, padding: "14px 28px 14px 22px",
-        borderRadius: 16, background: "rgba(24,14,10,0.82)", opacity: fade(r, 0.3, 0.4) }}>
+        borderRadius: 16, background: "rgba(255,255,255,0.08)", opacity: fade(r, 0.3, 0.4) }}>
         <Hourglass turn={ease(r, 0.3, 0.9)} k={interpolate(t, [CTA_AT + 0.9, CTA_END], [0, 1], clamp)} />
         <div style={{ ...gilt, fontSize: 46, lineHeight: 1, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
           Niveau 3 dans {Math.max(1, Math.ceil(CTA_END - t))} s</div>
@@ -431,7 +360,7 @@ const Fin: React.FC<{ t: number }> = ({ t }) => {
   const tw = 300, th = 300 * 0.66, gap = 24; // the three answers in a row
   return (
     <AbsoluteFill>
-      {k > 0 && <RoomView i={0} t={0} />}
+      {k > 0 && <><RoomView i={0} t={0} hook /><Hook t={0} /></>}
       <AbsoluteFill style={{ opacity: ease(r, 0, 0.35) * (1 - k) }}>
         <Blur />
         <Gilt o={fade(t, ASK_AT, 0.3)} top={300} size={76}>T'es allé jusqu'à</Gilt>
@@ -442,7 +371,7 @@ const Fin: React.FC<{ t: number }> = ({ t }) => {
           return (
             <div key={n} style={{ position: "absolute", left: x, top: y, width: tw, opacity: fade(r, 0.1 + n * 0.12, 0.35) }}>
               <Img src={art(cd.k)} style={{ width: tw, height: th, objectFit: "cover", display: "block", outline: `3px solid ${GOLD}` }} />
-              <div style={{ ...gilt, marginTop: 12, textAlign: "center", fontSize: 32, fontStyle: "italic" }}>{rd.level.split(" : ")[0]}</div>
+              <div style={{ marginTop: 12, textAlign: "center", fontFamily: inter, fontSize: 32, fontWeight: 500, color: MUTE }}>{rd.level.split(" : ")[0]}</div>
             </div>
           );
         })}
@@ -469,13 +398,12 @@ export const PubCulture: React.FC = () => {
   const i = inCta || fin ? -1 : SLOTS.findIndex((S) => t < S.end);
   const S = SLOTS[i];
   return (
-    <AbsoluteFill style={{ background: C.wall, fontFamily: inter }}>
+    <AbsoluteFill style={{ background: BG, fontFamily: inter }}>
       {i >= 0 ? (
         <>
-          {t < S.push + 0.95 && <RoomView i={i} t={t} />}
+          {t < S.push + 0.95 && <RoomView i={i} t={t} hook={i === 0 && t < S.qAt} />}
           {t >= S.push + 0.3 && <Reveal i={i} t={t} />}
           {i === 0 && <Hook t={t} />}
-          {i > 0 && <AbsoluteFill style={{ background: "#000", opacity: 1 - ease(t, S.start, S.start + 0.5) }} />}
         </>
       ) : inCta ? <Cta t={t} /> : <Fin t={t} />}
 
