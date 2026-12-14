@@ -144,3 +144,5 @@ End: the four answers and « T'es allé jusqu'à quel niveau ? », then the loop
 public/art/culture/ (the full-size scans alias on the 3D wall). Facts and sources: out/pub-culture.post.md.
 Try 2: three levels (facile: Sacre; moyen: Diseuse; difficile: Noces de Cana), shorter answers and CTA, 50 s. The three
 candidates share one wide frame on the wall (DR 0.56, cropped with object-position) so they read much larger.
+Try 3: new clues built so each wrong one *seems* to fit for an ordinary viewer (Joconde / Sacre / Diseuse), one anecdote
+per answer tied to a clue or the painter, and the reveal zooms on the detail the anecdote names (`focus`). 56 s.

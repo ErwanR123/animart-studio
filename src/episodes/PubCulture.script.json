@@ -5,48 +5,50 @@
     {
       "id": "hook",
       "text": "Test de culture au Louvre : trois niveaux, de facile à difficile. Jusqu'où tu vas ?",
-      "take": 4
+      "take": 1
     },
     {
       "id": "q1",
-      "text": "Niveau un. Peint par un Français… et lié à Napoléon.",
-      "take": 4
+      "text": "Niveau un. Peint par un Italien… et une seule personne dessus.",
+      "take": 1
     },
     {
       "id": "a1",
-      "text": "Le Sacre de Napoléon, de David. Et la Joconde ? Napoléon l'avait dans sa chambre.",
-      "take": 4
+      "text": "La Joconde, de Léonard de Vinci. Et c'est un Italien qui l'a volée au Louvre, en 1911 : elle a disparu deux ans.",
+      "say": "La Joconde, de Léonard de Vinci. Et c'est un Italien qui l'a volée au Louvre, en mille neuf cent onze : elle a disparu deux ans.",
+      "take": 1
     },
     {
       "id": "q2",
-      "text": "Niveau deux. Son peintre est mort avant quarante ans… et il est passé par la prison.",
-      "take": 4
+      "text": "Niveau deux. Une histoire vraie… et peint avant 1810.",
+      "say": "Niveau deux. Une histoire vraie… et peint avant mille huit cent dix.",
+      "take": 1
     },
     {
       "id": "a2",
-      "text": "La Diseuse de bonne aventure, du Caravage : bagarreur, et même meurtrier.",
-      "take": 4
+      "text": "Le Sacre de Napoléon, de David. Une histoire vraie… presque : sa mère, au balcon, n'était même pas venue.",
+      "take": 1
     },
     {
       "id": "cta",
       "text": "Ces tableaux, tu peux les chercher en vrai au Louvre, et chacun te raconte son histoire. C'est Animart, waitlist en bio.",
       "say": "Ces tableaux, tu peux les chercher en vrai au Louvre, et chacun te raconte son histoire. C'est Animarte, waitlist en bio.",
-      "take": 4
+      "take": 1
     },
     {
       "id": "q3",
-      "text": "Niveau trois. Plus de neuf mètres de large… et il a quitté l'Italie pour la France.",
-      "take": 4
+      "text": "Niveau trois. Quelqu'un se fait arnaquer… et peint au seizième siècle.",
+      "take": 1
     },
     {
       "id": "a3",
-      "text": "Les Noces de Cana, de Véronèse. Prises à Venise par l'armée de Napoléon… et jamais rendues.",
-      "take": 4
+      "text": "La Diseuse de bonne aventure, du Caravage, bagarreur et même meurtrier. Regarde sa main : elle lui vole sa bague.",
+      "take": 1
     },
     {
       "id": "end",
       "text": "T'es allé jusqu'à quel niveau ? Dis-moi en commentaire.",
-      "take": 4
+      "take": 1
     }
   ]
 }

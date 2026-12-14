@@ -61,21 +61,25 @@ export const SECONDS = Math.ceil(END * FPS) / FPS;
 
 // --- The three levels. Each clue fits two of the three paintings; only the answer fits both. Sources in README.md.
 type Card = { k: string; r: number; why?: string; pos?: string }; // pos: the crop on the wall (object-position)
-type Round = { level: string; clues: [string, string]; cards: Card[]; answer: number; title: string; artist: string; left: Card[]; right: Card[] };
+type Round = { level: string; clues: [string, string]; cards: Card[]; answer: number; title: string; artist: string; left: Card[]; right: Card[];
+  focus?: { x: number; y: number; z: number; word: string } }; // the anecdote's detail, zoomed on when it is said
 const P = { joconde: 1.493, radeau: 0.679, sacre: 0.622, diseuse: 0.756, tricheur: 0.726, dentelliere: 1.253, cana: 0.67,
   arcadie: 0.713, preteur: 1.053, alger: 0.777, eylau: 0.663, jaffa: 0.724, barque: 0.748, croises: 0.811 };
 const POS: Partial<Record<keyof typeof P, string>> = { joconde: "50% 22%", dentelliere: "50% 35%", preteur: "50% 40%" };
 const c = (k: keyof typeof P, why?: string): Card => ({ k, r: P[k], why, pos: POS[k] });
+// Each wrong one must *seem* to fit a clue to an ordinary viewer (what they know or see), so they doubt; harder each level.
 const ROUNDS: Round[] = [
-  { level: "Niveau 1 : facile", clues: ["Peint par un Français", "Lié à Napoléon"], answer: 2,
-    cards: [c("joconde", "peint par un Italien"), c("radeau", "rien à voir avec Napoléon"), c("sacre")],
-    title: "Le Sacre de Napoléon", artist: "Jacques-Louis David", left: [c("croises"), c("alger")], right: [c("eylau"), c("jaffa")] },
-  { level: "Niveau 2 : moyen", clues: ["Son peintre est mort avant 40 ans", "Il est passé par la prison"], answer: 0,
-    cards: [c("diseuse"), c("sacre", "David est mort à 77 ans"), c("radeau", "Géricault, jamais en prison")],
-    title: "La Diseuse de bonne aventure", artist: "Caravage", left: [c("jaffa"), c("eylau")], right: [c("arcadie"), c("alger")] },
-  { level: "Niveau 3 : difficile", clues: ["Plus de 9 mètres de large", "A quitté l'Italie pour la France"], answer: 1,
-    cards: [c("joconde", "77 cm de haut"), c("cana"), c("sacre", "peint à Paris")],
-    title: "Les Noces de Cana", artist: "Paul Véronèse", left: [c("barque"), c("preteur")], right: [c("croises"), c("eylau")] },
+  { level: "Niveau 1 : facile", clues: ["Peint par un Italien", "Une seule personne dessus"], answer: 1,
+    cards: [c("diseuse", "deux personnes"), c("joconde"), c("dentelliere", "Vermeer, un Hollandais")],
+    title: "La Joconde", artist: "Léonard de Vinci", left: [c("croises"), c("alger")], right: [c("eylau"), c("jaffa")] },
+  { level: "Niveau 2 : moyen", clues: ["Une histoire vraie", "Peint avant 1810"], answer: 2,
+    cards: [c("radeau", "peint en 1819"), c("cana", "un épisode de la Bible"), c("sacre")],
+    title: "Le Sacre de Napoléon", artist: "Jacques-Louis David", focus: { x: 0.45, y: 0.5, z: 3.6, word: "mère" },
+    left: [c("preteur"), c("arcadie")], right: [c("barque"), c("croises")] },
+  { level: "Niveau 3 : difficile", clues: ["Quelqu'un se fait arnaquer", "Peint au XVIe siècle"], answer: 0,
+    cards: [c("diseuse"), c("preteur", "personne ne triche"), c("tricheur", "peint vers 1636")],
+    title: "La Diseuse de bonne aventure", artist: "Caravage", focus: { x: 0.44, y: 0.73, z: 2.6, word: "regarde" },
+    left: [c("jaffa"), c("eylau")], right: [c("arcadie"), c("alger")] },
 ];
 
 // --- The gallery, in CSS 3D. At the camera's stop, the end wall is seen at scale `s` (world px → screen px).
@@ -360,17 +364,25 @@ const Hook: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-// --- The answer, full screen: the painting, a slow push in, its title and painter in gold.
+// --- The answer, full screen: the whole painting with its title, then a zoom on the detail the anecdote talks about.
 const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
-  const S = SLOTS[i], r = ROUNDS[i], cd = r.cards[r.answer];
-  const z = 1 + 0.22 * interpolate(t, [S.push + 0.6, S.end], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
-  const pw = W * z, ph = W * cd.r * z, cy = 880;
+  const S = SLOTS[i], r = ROUNDS[i], cd = r.cards[r.answer], f = r.focus;
+  const BOX = 1180, CY = 800; // the painting fits W × BOX above the title
+  const fw = Math.min(W, BOX / cd.r), drift = 1 + 0.06 * interpolate(t, [S.push + 0.6, S.end], [0, 1], clamp);
+  const at = f ? S.aAt + word(`a${i + 1}`, f.word, true) - 0.2 : 1e6;
+  const k = ease(t, at, at + 0.9) * (1 - ease(t, S.end - 0.9, S.end - 0.3));
+  const z = drift * (1 + ((f?.z ?? 1) - 1) * k);
+  const pw = fw * z, ph = fw * cd.r * z;
+  // Without zoom the painting is centred; zoomed, the detail comes to the centre.
+  const fx = f ? f.x : 0.5, fy = f ? f.y : 0.5;
+  const left = 540 - pw / 2 - (fx - 0.5) * pw * k, top = CY - ph / 2 - (fy - 0.5) * ph * k;
+  const titles = fade(t, S.aAt, 0.4) * (1 - 0.85 * k);
   return (
     <AbsoluteFill style={{ opacity: ease(t, S.push + 0.55, S.push + 0.9) * (1 - ease(t, S.end - 0.45, S.end)), background: C.wall }}>
-      <Img src={art(cd.k)} style={{ position: "absolute", left: 540 - pw / 2, top: cy - ph / 2, width: pw, height: ph }} />
-      <div style={{ opacity: fade(t, S.aAt, 0.4) }}>
-        <Gilt o={1} top={1400} size={58}>{r.title}</Gilt>
-        <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 1474, textAlign: "center", fontSize: 38, fontStyle: "italic" }}>{r.artist}</div>
+      <Img src={art(cd.k)} style={{ position: "absolute", left, top, width: pw, height: ph }} />
+      <div style={{ opacity: titles }}>
+        <Gilt o={1} top={1430} size={58}>{r.title}</Gilt>
+        <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 1504, textAlign: "center", fontSize: 38, fontStyle: "italic" }}>{r.artist}</div>
       </div>
     </AbsoluteFill>
   );
