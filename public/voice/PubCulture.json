@@ -1,0 +1,1154 @@
+{
+ "voice": "gemini:gemini-3.8-flash-tts",
+ "segments": [
+  {
+   "id": "hook",
+   "start": 0.0,
+   "end": 3.354127
+  },
+  {
+   "id": "q1",
+   "start": 3.704127,
+   "end": 6.447732
+  },
+  {
+   "id": "a1",
+   "start": 6.797732,
+   "end": 11.012947
+  },
+  {
+   "id": "q2",
+   "start": 11.362947,
+   "end": 14.903627
+  },
+  {
+   "id": "a2",
+   "start": 15.253627,
+   "end": 19.931586
+  },
+  {
+   "id": "q3",
+   "start": 20.281586,
+   "end": 24.186733
+  },
+  {
+   "id": "a3",
+   "start": 24.536733,
+   "end": 29.592039000000003
+  },
+  {
+   "id": "cta",
+   "start": 29.942039,
+   "end": 37.054601000000005
+  },
+  {
+   "id": "q4",
+   "start": 37.404601,
+   "end": 41.682356
+  },
+  {
+   "id": "a4",
+   "start": 42.032356,
+   "end": 46.230361
+  },
+  {
+   "id": "end",
+   "start": 46.580360999999996,
+   "end": 48.241947999999994
+  }
+ ],
+ "words": [
+  {
+   "text": "Test",
+   "start": 0.02,
+   "end": 0.08,
+   "segment": "hook"
+  },
+  {
+   "text": "de",
+   "start": 0.08,
+   "end": 0.18,
+   "segment": "hook"
+  },
+  {
+   "text": "culture",
+   "start": 0.18,
+   "end": 0.46,
+   "segment": "hook"
+  },
+  {
+   "text": "au",
+   "start": 0.46,
+   "end": 0.58,
+   "segment": "hook"
+  },
+  {
+   "text": "Louvre",
+   "start": 0.58,
+   "end": 0.78,
+   "segment": "hook"
+  },
+  {
+   "text": ":",
+   "start": 0.78,
+   "end": 0.94,
+   "segment": "hook"
+  },
+  {
+   "text": "quatre",
+   "start": 0.94,
+   "end": 1.14,
+   "segment": "hook"
+  },
+  {
+   "text": "niveaux,",
+   "start": 1.14,
+   "end": 1.48,
+   "segment": "hook"
+  },
+  {
+   "text": "du",
+   "start": 1.6,
+   "end": 1.66,
+   "segment": "hook"
+  },
+  {
+   "text": "facile",
+   "start": 1.66,
+   "end": 1.88,
+   "segment": "hook"
+  },
+  {
+   "text": "à",
+   "start": 1.88,
+   "end": 2.24,
+   "segment": "hook"
+  },
+  {
+   "text": "l'impossible.",
+   "start": 2.24,
+   "end": 2.54,
+   "segment": "hook"
+  },
+  {
+   "text": "Jusqu'où",
+   "start": 2.76,
+   "end": 3.12,
+   "segment": "hook"
+  },
+  {
+   "text": "tu",
+   "start": 3.12,
+   "end": 3.16,
+   "segment": "hook"
+  },
+  {
+   "text": "vas",
+   "start": 3.16,
+   "end": 3.24,
+   "segment": "hook"
+  },
+  {
+   "text": "?",
+   "start": 3.24,
+   "end": 3.354127,
+   "segment": "hook"
+  },
+  {
+   "text": "Niveau",
+   "start": 3.704127,
+   "end": 3.9641270000000004,
+   "segment": "q1"
+  },
+  {
+   "text": "un.",
+   "start": 3.9641270000000004,
+   "end": 4.214127,
+   "segment": "q1"
+  },
+  {
+   "text": "Peint",
+   "start": 4.564127,
+   "end": 4.724127,
+   "segment": "q1"
+  },
+  {
+   "text": "par",
+   "start": 4.724127,
+   "end": 4.864127,
+   "segment": "q1"
+  },
+  {
+   "text": "un",
+   "start": 4.864127,
+   "end": 4.964127,
+   "segment": "q1"
+  },
+  {
+   "text": "Français…",
+   "start": 4.964127,
+   "end": 5.264127,
+   "segment": "q1"
+  },
+  {
+   "text": "et",
+   "start": 5.264127,
+   "end": 5.704127,
+   "segment": "q1"
+  },
+  {
+   "text": "lié",
+   "start": 5.704127,
+   "end": 5.904127000000001,
+   "segment": "q1"
+  },
+  {
+   "text": "à",
+   "start": 5.904127000000001,
+   "end": 5.944127,
+   "segment": "q1"
+  },
+  {
+   "text": "Napoléon.",
+   "start": 5.944127,
+   "end": 6.324127000000001,
+   "segment": "q1"
+  },
+  {
+   "text": "Le",
+   "start": 6.797732,
+   "end": 6.937732,
+   "segment": "a1"
+  },
+  {
+   "text": "Sacre",
+   "start": 6.937732,
+   "end": 7.217732,
+   "segment": "a1"
+  },
+  {
+   "text": "de",
+   "start": 7.217732,
+   "end": 7.297732,
+   "segment": "a1"
+  },
+  {
+   "text": "Napoléon,",
+   "start": 7.297732,
+   "end": 7.737731999999999,
+   "segment": "a1"
+  },
+  {
+   "text": "de",
+   "start": 7.737731999999999,
+   "end": 7.957732,
+   "segment": "a1"
+  },
+  {
+   "text": "David.",
+   "start": 7.957732,
+   "end": 8.197732,
+   "segment": "a1"
+  },
+  {
+   "text": "Et",
+   "start": 8.637732,
+   "end": 8.697732,
+   "segment": "a1"
+  },
+  {
+   "text": "la",
+   "start": 8.697732,
+   "end": 8.797732,
+   "segment": "a1"
+  },
+  {
+   "text": "Joconde",
+   "start": 8.797732,
+   "end": 9.137732,
+   "segment": "a1"
+  },
+  {
+   "text": "?",
+   "start": 9.137732,
+   "end": 9.377732,
+   "segment": "a1"
+  },
+  {
+   "text": "Napoléon",
+   "start": 9.377732,
+   "end": 9.857732,
+   "segment": "a1"
+  },
+  {
+   "text": "l'avait",
+   "start": 9.857732,
+   "end": 10.017732,
+   "segment": "a1"
+  },
+  {
+   "text": "accrochée",
+   "start": 10.017732,
+   "end": 10.437732,
+   "segment": "a1"
+  },
+  {
+   "text": "dans",
+   "start": 10.437732,
+   "end": 10.517732,
+   "segment": "a1"
+  },
+  {
+   "text": "sa",
+   "start": 10.517732,
+   "end": 10.657732,
+   "segment": "a1"
+  },
+  {
+   "text": "chambre.",
+   "start": 10.657732,
+   "end": 10.857731999999999,
+   "segment": "a1"
+  },
+  {
+   "text": "Niveau",
+   "start": 11.362947,
+   "end": 11.642947,
+   "segment": "q2"
+  },
+  {
+   "text": "deux.",
+   "start": 11.642947,
+   "end": 11.892947,
+   "segment": "q2"
+  },
+  {
+   "text": "Une",
+   "start": 12.082947,
+   "end": 12.202947,
+   "segment": "q2"
+  },
+  {
+   "text": "arnaque",
+   "start": 12.202947,
+   "end": 12.602947,
+   "segment": "q2"
+  },
+  {
+   "text": "en",
+   "start": 12.602947,
+   "end": 12.682947,
+   "segment": "q2"
+  },
+  {
+   "text": "cours…",
+   "start": 12.682947,
+   "end": 12.982947,
+   "segment": "q2"
+  },
+  {
+   "text": "et",
+   "start": 12.982947,
+   "end": 13.502947,
+   "segment": "q2"
+  },
+  {
+   "text": "peint",
+   "start": 13.502947,
+   "end": 13.882947,
+   "segment": "q2"
+  },
+  {
+   "text": "au",
+   "start": 13.882947,
+   "end": 14.002947,
+   "segment": "q2"
+  },
+  {
+   "text": "dix-septième",
+   "start": 14.002947,
+   "end": 14.482947,
+   "segment": "q2"
+  },
+  {
+   "text": "siècle.",
+   "start": 14.482947,
+   "end": 14.682947,
+   "segment": "q2"
+  },
+  {
+   "text": "Le",
+   "start": 15.253627,
+   "end": 15.373626999999999,
+   "segment": "a2"
+  },
+  {
+   "text": "Tricheur,",
+   "start": 15.373626999999999,
+   "end": 15.893627,
+   "segment": "a2"
+  },
+  {
+   "text": "de",
+   "start": 15.893627,
+   "end": 16.253627,
+   "segment": "a2"
+  },
+  {
+   "text": "Georges",
+   "start": 16.253627,
+   "end": 16.433627,
+   "segment": "a2"
+  },
+  {
+   "text": "de",
+   "start": 16.433627,
+   "end": 16.533627,
+   "segment": "a2"
+  },
+  {
+   "text": "La",
+   "start": 16.533627,
+   "end": 16.653627,
+   "segment": "a2"
+  },
+  {
+   "text": "Tour.",
+   "start": 16.653627,
+   "end": 16.813627,
+   "segment": "a2"
+  },
+  {
+   "text": "Un",
+   "start": 17.093627,
+   "end": 17.333627,
+   "segment": "a2"
+  },
+  {
+   "text": "peintre",
+   "start": 17.333627,
+   "end": 17.613627,
+   "segment": "a2"
+  },
+  {
+   "text": "tellement",
+   "start": 17.613627,
+   "end": 17.833627,
+   "segment": "a2"
+  },
+  {
+   "text": "oublié",
+   "start": 17.833627,
+   "end": 18.273627,
+   "segment": "a2"
+  },
+  {
+   "text": "qu'on",
+   "start": 18.273627,
+   "end": 18.393627,
+   "segment": "a2"
+  },
+  {
+   "text": "ne",
+   "start": 18.393627,
+   "end": 18.473627,
+   "segment": "a2"
+  },
+  {
+   "text": "l'a",
+   "start": 18.473627,
+   "end": 18.573627,
+   "segment": "a2"
+  },
+  {
+   "text": "redécouvert",
+   "start": 18.573627,
+   "end": 18.933627,
+   "segment": "a2"
+  },
+  {
+   "text": "qu'en",
+   "start": 18.933627,
+   "end": 19.133627,
+   "segment": "a2"
+  },
+  {
+   "text": "1915.",
+   "start": 19.133627,
+   "end": 19.773626999999998,
+   "segment": "a2"
+  },
+  {
+   "text": "Niveau",
+   "start": 20.281586,
+   "end": 20.561586000000002,
+   "segment": "q3"
+  },
+  {
+   "text": "trois.",
+   "start": 20.561586000000002,
+   "end": 20.811586000000002,
+   "segment": "q3"
+  },
+  {
+   "text": "Son",
+   "start": 21.281586,
+   "end": 21.501586,
+   "segment": "q3"
+  },
+  {
+   "text": "peintre",
+   "start": 21.501586,
+   "end": 21.821586,
+   "segment": "q3"
+  },
+  {
+   "text": "est",
+   "start": 21.821586,
+   "end": 21.861586000000003,
+   "segment": "q3"
+  },
+  {
+   "text": "mort",
+   "start": 21.861586000000003,
+   "end": 21.981586,
+   "segment": "q3"
+  },
+  {
+   "text": "avant",
+   "start": 21.981586,
+   "end": 22.161586,
+   "segment": "q3"
+  },
+  {
+   "text": "quarante",
+   "start": 22.161586,
+   "end": 22.411586,
+   "segment": "q3"
+  },
+  {
+   "text": "ans…",
+   "start": 22.541586000000002,
+   "end": 22.741586,
+   "segment": "q3"
+  },
+  {
+   "text": "et",
+   "start": 22.741586,
+   "end": 23.081586,
+   "segment": "q3"
+  },
+  {
+   "text": "il",
+   "start": 23.081586,
+   "end": 23.181586,
+   "segment": "q3"
+  },
+  {
+   "text": "est",
+   "start": 23.181586,
+   "end": 23.261586,
+   "segment": "q3"
+  },
+  {
+   "text": "passé",
+   "start": 23.261586,
+   "end": 23.481586,
+   "segment": "q3"
+  },
+  {
+   "text": "par",
+   "start": 23.481586,
+   "end": 23.641586,
+   "segment": "q3"
+  },
+  {
+   "text": "la",
+   "start": 23.641586,
+   "end": 23.721586000000002,
+   "segment": "q3"
+  },
+  {
+   "text": "prison.",
+   "start": 23.721586000000002,
+   "end": 23.981586,
+   "segment": "q3"
+  },
+  {
+   "text": "La",
+   "start": 24.536733,
+   "end": 24.676733000000002,
+   "segment": "a3"
+  },
+  {
+   "text": "Diseuse",
+   "start": 24.676733000000002,
+   "end": 25.056733,
+   "segment": "a3"
+  },
+  {
+   "text": "de",
+   "start": 25.056733,
+   "end": 25.156733000000003,
+   "segment": "a3"
+  },
+  {
+   "text": "bonne",
+   "start": 25.156733000000003,
+   "end": 25.276733,
+   "segment": "a3"
+  },
+  {
+   "text": "aventure,",
+   "start": 25.276733,
+   "end": 25.776733,
+   "segment": "a3"
+  },
+  {
+   "text": "du",
+   "start": 25.776733,
+   "end": 26.076733,
+   "segment": "a3"
+  },
+  {
+   "text": "Caravage.",
+   "start": 26.076733,
+   "end": 26.596733,
+   "segment": "a3"
+  },
+  {
+   "text": "Mort",
+   "start": 26.796733000000003,
+   "end": 27.016733000000002,
+   "segment": "a3"
+  },
+  {
+   "text": "à",
+   "start": 27.016733000000002,
+   "end": 27.156733000000003,
+   "segment": "a3"
+  },
+  {
+   "text": "trente-huit",
+   "start": 27.156733000000003,
+   "end": 27.406733000000003,
+   "segment": "a3"
+  },
+  {
+   "text": "ans,",
+   "start": 27.416733,
+   "end": 27.656733000000003,
+   "segment": "a3"
+  },
+  {
+   "text": "après",
+   "start": 27.656733000000003,
+   "end": 27.996733000000003,
+   "segment": "a3"
+  },
+  {
+   "text": "une",
+   "start": 27.996733000000003,
+   "end": 28.156733000000003,
+   "segment": "a3"
+  },
+  {
+   "text": "vie",
+   "start": 28.156733000000003,
+   "end": 28.276733,
+   "segment": "a3"
+  },
+  {
+   "text": "de",
+   "start": 28.276733,
+   "end": 28.336733000000002,
+   "segment": "a3"
+  },
+  {
+   "text": "bagarres…",
+   "start": 28.336733000000002,
+   "end": 28.776733,
+   "segment": "a3"
+  },
+  {
+   "text": "et",
+   "start": 28.776733,
+   "end": 29.096733,
+   "segment": "a3"
+  },
+  {
+   "text": "un",
+   "start": 29.096733,
+   "end": 29.196733000000002,
+   "segment": "a3"
+  },
+  {
+   "text": "meurtre.",
+   "start": 29.196733000000002,
+   "end": 29.456733,
+   "segment": "a3"
+  },
+  {
+   "text": "Ces",
+   "start": 29.942039,
+   "end": 30.062039000000002,
+   "segment": "cta"
+  },
+  {
+   "text": "tableaux,",
+   "start": 30.062039000000002,
+   "end": 30.362039000000003,
+   "segment": "cta"
+  },
+  {
+   "text": "tu",
+   "start": 30.442039,
+   "end": 30.502039,
+   "segment": "cta"
+  },
+  {
+   "text": "peux",
+   "start": 30.502039,
+   "end": 30.622039,
+   "segment": "cta"
+  },
+  {
+   "text": "les",
+   "start": 30.622039,
+   "end": 30.702039000000003,
+   "segment": "cta"
+  },
+  {
+   "text": "chercher",
+   "start": 30.702039000000003,
+   "end": 30.882039000000002,
+   "segment": "cta"
+  },
+  {
+   "text": "en",
+   "start": 30.882039000000002,
+   "end": 31.082039,
+   "segment": "cta"
+  },
+  {
+   "text": "vrai",
+   "start": 31.082039,
+   "end": 31.242039000000002,
+   "segment": "cta"
+  },
+  {
+   "text": "au",
+   "start": 31.242039000000002,
+   "end": 31.362039000000003,
+   "segment": "cta"
+  },
+  {
+   "text": "Louvre.",
+   "start": 31.362039000000003,
+   "end": 31.622039,
+   "segment": "cta"
+  },
+  {
+   "text": "Chaque",
+   "start": 31.982039,
+   "end": 32.262039,
+   "segment": "cta"
+  },
+  {
+   "text": "œuvre",
+   "start": 32.262039,
+   "end": 32.362039,
+   "segment": "cta"
+  },
+  {
+   "text": "que",
+   "start": 32.362039,
+   "end": 32.442039,
+   "segment": "cta"
+  },
+  {
+   "text": "tu",
+   "start": 32.442039,
+   "end": 32.542039,
+   "segment": "cta"
+  },
+  {
+   "text": "trouves",
+   "start": 32.542039,
+   "end": 32.802039,
+   "segment": "cta"
+  },
+  {
+   "text": "te",
+   "start": 32.802039,
+   "end": 32.862039,
+   "segment": "cta"
+  },
+  {
+   "text": "raconte",
+   "start": 32.862039,
+   "end": 33.162039,
+   "segment": "cta"
+  },
+  {
+   "text": "son",
+   "start": 33.162039,
+   "end": 33.262039,
+   "segment": "cta"
+  },
+  {
+   "text": "histoire",
+   "start": 33.262039,
+   "end": 33.562039,
+   "segment": "cta"
+  },
+  {
+   "text": ":",
+   "start": 33.562039,
+   "end": 33.812039,
+   "segment": "cta"
+  },
+  {
+   "text": "de",
+   "start": 33.962039000000004,
+   "end": 34.062039,
+   "segment": "cta"
+  },
+  {
+   "text": "quoi",
+   "start": 34.062039,
+   "end": 34.162039,
+   "segment": "cta"
+  },
+  {
+   "text": "passer",
+   "start": 34.162039,
+   "end": 34.402039,
+   "segment": "cta"
+  },
+  {
+   "text": "le",
+   "start": 34.402039,
+   "end": 34.482039,
+   "segment": "cta"
+  },
+  {
+   "text": "niveau",
+   "start": 34.482039,
+   "end": 34.622039,
+   "segment": "cta"
+  },
+  {
+   "text": "quatre",
+   "start": 34.622039,
+   "end": 34.862039,
+   "segment": "cta"
+  },
+  {
+   "text": "les",
+   "start": 34.802039,
+   "end": 34.862039,
+   "segment": "cta"
+  },
+  {
+   "text": "yeux",
+   "start": 34.862039,
+   "end": 35.022039,
+   "segment": "cta"
+  },
+  {
+   "text": "fermés.",
+   "start": 35.022039,
+   "end": 35.282039,
+   "segment": "cta"
+  },
+  {
+   "text": "C'est",
+   "start": 35.582039,
+   "end": 35.722039,
+   "segment": "cta"
+  },
+  {
+   "text": "Animart,",
+   "start": 35.722039,
+   "end": 36.322039000000004,
+   "segment": "cta"
+  },
+  {
+   "text": "waitlist",
+   "start": 36.502039,
+   "end": 36.762039,
+   "segment": "cta"
+  },
+  {
+   "text": "en",
+   "start": 36.762039,
+   "end": 36.862039,
+   "segment": "cta"
+  },
+  {
+   "text": "bio.",
+   "start": 36.862039,
+   "end": 37.002039,
+   "segment": "cta"
+  },
+  {
+   "text": "Niveau",
+   "start": 37.404601,
+   "end": 37.704601,
+   "segment": "q4"
+  },
+  {
+   "text": "quatre,",
+   "start": 37.704601,
+   "end": 37.884600999999996,
+   "segment": "q4"
+  },
+  {
+   "text": "expert.",
+   "start": 37.884600999999996,
+   "end": 38.304601,
+   "segment": "q4"
+  },
+  {
+   "text": "Plus",
+   "start": 38.684601,
+   "end": 38.884600999999996,
+   "segment": "q4"
+  },
+  {
+   "text": "de",
+   "start": 38.884600999999996,
+   "end": 39.044601,
+   "segment": "q4"
+  },
+  {
+   "text": "neuf",
+   "start": 39.044601,
+   "end": 39.294601,
+   "segment": "q4"
+  },
+  {
+   "text": "mètres",
+   "start": 39.344601,
+   "end": 39.624601,
+   "segment": "q4"
+  },
+  {
+   "text": "de",
+   "start": 39.624601,
+   "end": 39.724601,
+   "segment": "q4"
+  },
+  {
+   "text": "large…",
+   "start": 39.724601,
+   "end": 40.004601,
+   "segment": "q4"
+  },
+  {
+   "text": "et",
+   "start": 40.004601,
+   "end": 40.424601,
+   "segment": "q4"
+  },
+  {
+   "text": "il",
+   "start": 40.424601,
+   "end": 40.524601,
+   "segment": "q4"
+  },
+  {
+   "text": "a",
+   "start": 40.524601,
+   "end": 40.524601,
+   "segment": "q4"
+  },
+  {
+   "text": "quitté",
+   "start": 40.524601,
+   "end": 40.804601,
+   "segment": "q4"
+  },
+  {
+   "text": "l'Italie",
+   "start": 40.804601,
+   "end": 41.044601,
+   "segment": "q4"
+  },
+  {
+   "text": "pour",
+   "start": 41.044601,
+   "end": 41.184601,
+   "segment": "q4"
+  },
+  {
+   "text": "la",
+   "start": 41.184601,
+   "end": 41.284601,
+   "segment": "q4"
+  },
+  {
+   "text": "France.",
+   "start": 41.284601,
+   "end": 41.444601,
+   "segment": "q4"
+  },
+  {
+   "text": "Les",
+   "start": 42.032356,
+   "end": 42.192356,
+   "segment": "a4"
+  },
+  {
+   "text": "Noces",
+   "start": 42.192356,
+   "end": 42.472356,
+   "segment": "a4"
+  },
+  {
+   "text": "de",
+   "start": 42.472356,
+   "end": 42.532356,
+   "segment": "a4"
+  },
+  {
+   "text": "Cana,",
+   "start": 42.532356,
+   "end": 42.812356,
+   "segment": "a4"
+  },
+  {
+   "text": "de",
+   "start": 43.072356,
+   "end": 43.152356,
+   "segment": "a4"
+  },
+  {
+   "text": "Véronèse.",
+   "start": 43.152356,
+   "end": 43.632356,
+   "segment": "a4"
+  },
+  {
+   "text": "Rapporté",
+   "start": 43.812356,
+   "end": 44.252356,
+   "segment": "a4"
+  },
+  {
+   "text": "de",
+   "start": 44.252356,
+   "end": 44.332356,
+   "segment": "a4"
+  },
+  {
+   "text": "Venise",
+   "start": 44.332356,
+   "end": 44.592356,
+   "segment": "a4"
+  },
+  {
+   "text": "par",
+   "start": 44.592356,
+   "end": 44.712356,
+   "segment": "a4"
+  },
+  {
+   "text": "les",
+   "start": 44.712356,
+   "end": 44.812356,
+   "segment": "a4"
+  },
+  {
+   "text": "soldats",
+   "start": 44.812356,
+   "end": 45.032356,
+   "segment": "a4"
+  },
+  {
+   "text": "de",
+   "start": 45.032356,
+   "end": 45.072356,
+   "segment": "a4"
+  },
+  {
+   "text": "Napoléon…",
+   "start": 45.072356,
+   "end": 45.492356,
+   "segment": "a4"
+  },
+  {
+   "text": "et",
+   "start": 45.492356,
+   "end": 45.752356,
+   "segment": "a4"
+  },
+  {
+   "text": "jamais",
+   "start": 45.752356,
+   "end": 45.912356,
+   "segment": "a4"
+  },
+  {
+   "text": "rendu.",
+   "start": 45.912356,
+   "end": 46.232356,
+   "segment": "a4"
+  },
+  {
+   "text": "T'es",
+   "start": 46.580360999999996,
+   "end": 46.74036099999999,
+   "segment": "end"
+  },
+  {
+   "text": "allé",
+   "start": 46.74036099999999,
+   "end": 46.840360999999994,
+   "segment": "end"
+  },
+  {
+   "text": "jusqu'à",
+   "start": 46.840360999999994,
+   "end": 47.100361,
+   "segment": "end"
+  },
+  {
+   "text": "quel",
+   "start": 47.100361,
+   "end": 47.120360999999995,
+   "segment": "end"
+  },
+  {
+   "text": "niveau",
+   "start": 47.120360999999995,
+   "end": 47.320361,
+   "segment": "end"
+  },
+  {
+   "text": "?",
+   "start": 47.320361,
+   "end": 47.570361,
+   "segment": "end"
+  },
+  {
+   "text": "Dis-moi",
+   "start": 47.680361,
+   "end": 47.840360999999994,
+   "segment": "end"
+  },
+  {
+   "text": "en",
+   "start": 47.840360999999994,
+   "end": 47.920361,
+   "segment": "end"
+  },
+  {
+   "text": "commentaire.",
+   "start": 47.920361,
+   "end": 48.200360999999994,
+   "segment": "end"
+  }
+ ]
+}

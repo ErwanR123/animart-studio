@@ -136,3 +136,9 @@ replaces « Case n sur 3 » during the timer (on screen only, not voiced).
 ### PubQuiz V14 (2026-12-13)
 During the CTA, a small gold hourglass (turned over, then its sand runs out) and « Case 3 dans N s » counted down to
 the last case, on a dark label at the top that stays readable over the close-up: the video isn't over.
+
+### PubCulture, first try (2026-12-14)
+Episode 2 of the quiz series: a culture test in four levels (painter, century, story; no visual clues), same gallery
+and gold lettering. Hook over a room already there at frame 0. App between levels 3 and 4 with « Niveau 4 dans N s ».
+End: the four answers and « T'es allé jusqu'à quel niveau ? », then the loop. Wall images are 1400 px copies in
+public/art/culture/ (the full-size scans alias on the 3D wall). Facts and sources: out/pub-culture.post.md.
