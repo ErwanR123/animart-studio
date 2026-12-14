@@ -142,3 +142,5 @@ Episode 2 of the quiz series: a culture test in four levels (painter, century, s
 and gold lettering. Hook over a room already there at frame 0. App between levels 3 and 4 with « Niveau 4 dans N s ».
 End: the four answers and « T'es allé jusqu'à quel niveau ? », then the loop. Wall images are 1400 px copies in
 public/art/culture/ (the full-size scans alias on the 3D wall). Facts and sources: out/pub-culture.post.md.
+Try 2: three levels (facile: Sacre; moyen: Diseuse; difficile: Noces de Cana), shorter answers and CTA, 50 s. The three
+candidates share one wide frame on the wall (DR 0.56, cropped with object-position) so they read much larger.

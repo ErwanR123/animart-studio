@@ -2,18 +2,51 @@
   "voice": "Sadachbia",
   "style": "A French guy in his twenties showing a friend a little game he found, in a voice note. Relaxed, natural, spoken French with everyday contractions, a smile in the voice, curious, never announcing, never a quiz-show host, never an advert, no dramatic emphasis, no exaggerated pauses. Plain conversational rhythm, like talking at a café table.",
   "segments": [
-    { "id": "hook", "text": "Test de culture au Louvre : quatre niveaux, du facile à l'impossible. Jusqu'où tu vas ?" },
-    { "id": "q1", "text": "Niveau un. Peint par un Français… et lié à Napoléon." },
-    { "id": "a1", "text": "Le Sacre de Napoléon, de David. Et la Joconde ? Napoléon l'avait accrochée dans sa chambre." },
-    { "id": "q2", "text": "Niveau deux. Une arnaque en cours… et peint au dix-septième siècle." },
-    { "id": "a2", "text": "Le Tricheur, de Georges de La Tour. Un peintre tellement oublié qu'on ne l'a redécouvert qu'en 1915.",
-      "say": "Le Tricheur, de Georges de La Tour. Un peintre tellement oublié qu'on ne l'a redécouvert qu'en mille neuf cent quinze." },
-    { "id": "q3", "text": "Niveau trois. Son peintre est mort avant quarante ans… et il est passé par la prison." },
-    { "id": "a3", "text": "La Diseuse de bonne aventure, du Caravage. Mort à trente-huit ans, après une vie de bagarres… et un meurtre." },
-    { "id": "cta", "text": "Ces tableaux, tu peux les chercher en vrai au Louvre. Chaque œuvre que tu trouves te raconte son histoire : de quoi passer le niveau quatre les yeux fermés. C'est Animart, waitlist en bio.",
-      "say": "Ces tableaux, tu peux les chercher en vrai au Louvre. Chaque œuvre que tu trouves te raconte son histoire : de quoi passer le niveau quatre les yeux fermés. C'est Animarte, waitlist en bio." },
-    { "id": "q4", "text": "Niveau quatre, expert. Plus de neuf mètres de large… et il a quitté l'Italie pour la France." },
-    { "id": "a4", "text": "Les Noces de Cana, de Véronèse. Rapporté de Venise par les soldats de Napoléon… et jamais rendu." },
-    { "id": "end", "text": "T'es allé jusqu'à quel niveau ? Dis-moi en commentaire." }
+    {
+      "id": "hook",
+      "text": "Test de culture au Louvre : trois niveaux, de facile à difficile. Jusqu'où tu vas ?",
+      "take": 4
+    },
+    {
+      "id": "q1",
+      "text": "Niveau un. Peint par un Français… et lié à Napoléon.",
+      "take": 4
+    },
+    {
+      "id": "a1",
+      "text": "Le Sacre de Napoléon, de David. Et la Joconde ? Napoléon l'avait dans sa chambre.",
+      "take": 4
+    },
+    {
+      "id": "q2",
+      "text": "Niveau deux. Son peintre est mort avant quarante ans… et il est passé par la prison.",
+      "take": 4
+    },
+    {
+      "id": "a2",
+      "text": "La Diseuse de bonne aventure, du Caravage : bagarreur, et même meurtrier.",
+      "take": 4
+    },
+    {
+      "id": "cta",
+      "text": "Ces tableaux, tu peux les chercher en vrai au Louvre, et chacun te raconte son histoire. C'est Animart, waitlist en bio.",
+      "say": "Ces tableaux, tu peux les chercher en vrai au Louvre, et chacun te raconte son histoire. C'est Animarte, waitlist en bio.",
+      "take": 4
+    },
+    {
+      "id": "q3",
+      "text": "Niveau trois. Plus de neuf mètres de large… et il a quitté l'Italie pour la France.",
+      "take": 4
+    },
+    {
+      "id": "a3",
+      "text": "Les Noces de Cana, de Véronèse. Prises à Venise par l'armée de Napoléon… et jamais rendues.",
+      "take": 4
+    },
+    {
+      "id": "end",
+      "text": "T'es allé jusqu'à quel niveau ? Dis-moi en commentaire.",
+      "take": 4
+    }
   ]
 }

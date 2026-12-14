@@ -1,7 +1,7 @@
 // « Pubs » format, culture-test version (README.md, same folder), episode 2 of the quiz series, 2026-12-14.
 // Same gallery, gold lettering and app as PubQuiz; the clues are culture, not sight: painter, century, story.
-// Four levels from easy to expert; the app comes between levels 3 and 4 with an hourglass counting down to level 4.
-// Hook: « Test de culture au Louvre : quatre niveaux, du facile à l'impossible. Jusqu'où tu vas ? »
+// Three levels from easy to expert; the app comes between levels 2 and 3 with an hourglass counting down to level 3.
+// Hook: « Test de culture au Louvre : trois niveaux, de facile à difficile. Jusqu'où tu vas ? »
 // Voice src/episodes/PubCulture.script.json (Gemini « Sadachbia », one take for the whole script); bed Chopin.
 import React from "react";
 import { Audio } from "@remotion/media";
@@ -39,8 +39,8 @@ lines.push({ id: "hook", at: hookAt });
 let t0 = hookAt + dur("hook") + 0.25;
 type Slot = { start: number; qAt: number; clue2: number; timer: number; reveal: number; push: number; aAt: number; aDur: number; end: number };
 let CTA_AT = 0, CTA_END = 0;
-const SLOTS: Slot[] = [1, 2, 3, 4].map((n) => {
-  if (n === 4) {
+const SLOTS: Slot[] = [1, 2, 3].map((n) => {
+  if (n === 3) {
     CTA_AT = t0;
     lines.push({ id: "cta", at: CTA_AT });
     CTA_END = CTA_AT + dur("cta") + 0.9;
@@ -59,23 +59,21 @@ const LOOP = 0.9; // back to the first frame
 const END = FIN_END + LOOP;
 export const SECONDS = Math.ceil(END * FPS) / FPS;
 
-// --- The four levels. Each clue fits two of the three paintings; only the answer fits both. Sources in README.md.
-type Card = { k: string; r: number; why?: string };
+// --- The three levels. Each clue fits two of the three paintings; only the answer fits both. Sources in README.md.
+type Card = { k: string; r: number; why?: string; pos?: string }; // pos: the crop on the wall (object-position)
 type Round = { level: string; clues: [string, string]; cards: Card[]; answer: number; title: string; artist: string; left: Card[]; right: Card[] };
 const P = { joconde: 1.493, radeau: 0.679, sacre: 0.622, diseuse: 0.756, tricheur: 0.726, dentelliere: 1.253, cana: 0.67,
   arcadie: 0.713, preteur: 1.053, alger: 0.777, eylau: 0.663, jaffa: 0.724, barque: 0.748, croises: 0.811 };
-const c = (k: keyof typeof P, why?: string): Card => ({ k, r: P[k], why });
+const POS: Partial<Record<keyof typeof P, string>> = { joconde: "50% 22%", dentelliere: "50% 35%", preteur: "50% 40%" };
+const c = (k: keyof typeof P, why?: string): Card => ({ k, r: P[k], why, pos: POS[k] });
 const ROUNDS: Round[] = [
   { level: "Niveau 1 : facile", clues: ["Peint par un Français", "Lié à Napoléon"], answer: 2,
     cards: [c("joconde", "peint par un Italien"), c("radeau", "rien à voir avec Napoléon"), c("sacre")],
     title: "Le Sacre de Napoléon", artist: "Jacques-Louis David", left: [c("croises"), c("alger")], right: [c("eylau"), c("jaffa")] },
-  { level: "Niveau 2 : moyen", clues: ["Une arnaque en cours", "Peint au XVIIe siècle"], answer: 1,
-    cards: [c("diseuse", "peint vers 1595"), c("tricheur"), c("dentelliere", "aucune arnaque")],
-    title: "Le Tricheur à l'as de carreau", artist: "Georges de La Tour", left: [c("preteur"), c("arcadie")], right: [c("barque"), c("croises")] },
-  { level: "Niveau 3 : difficile", clues: ["Son peintre est mort avant 40 ans", "Il est passé par la prison"], answer: 0,
+  { level: "Niveau 2 : moyen", clues: ["Son peintre est mort avant 40 ans", "Il est passé par la prison"], answer: 0,
     cards: [c("diseuse"), c("sacre", "David est mort à 77 ans"), c("radeau", "Géricault, jamais en prison")],
     title: "La Diseuse de bonne aventure", artist: "Caravage", left: [c("jaffa"), c("eylau")], right: [c("arcadie"), c("alger")] },
-  { level: "Niveau 4 : expert", clues: ["Plus de 9 mètres de large", "A quitté l'Italie pour la France"], answer: 1,
+  { level: "Niveau 3 : difficile", clues: ["Plus de 9 mètres de large", "A quitté l'Italie pour la France"], answer: 1,
     cards: [c("joconde", "77 cm de haut"), c("cana"), c("sacre", "peint à Paris")],
     title: "Les Noces de Cana", artist: "Paul Véronèse", left: [c("barque"), c("preteur")], right: [c("croises"), c("eylau")] },
 ];
@@ -84,8 +82,10 @@ const ROUNDS: Round[] = [
 const PERSP = 1000, HW = 620, CEIL = -1350, FLOOR = 1150, LEN = 3600;
 const PW = 700, GAP = 32; // the end wall's hang
 const STACK_TOP = 420, STACK_BOT = 1650; // screen band the hang fills when the camera stops, between the clues and the timer
+// On the end wall every candidate shows in the same wide frame (cropped): three tall-and-wide mixes left them small.
+const DR = 0.56;
 const hang = (cards: Card[]) => {
-  const hs = cards.map((c) => PW * c.r), total = hs.reduce((a, b) => a + b, 0) + GAP * (cards.length - 1);
+  const hs = cards.map(() => PW * DR), total = hs.reduce((a, b) => a + b, 0) + GAP * (cards.length - 1);
   const s = (STACK_BOT - STACK_TOP) / total;
   const yc = ((STACK_TOP + STACK_BOT) / 2 - H / 2) / s;
   let y = yc - total / 2;
@@ -94,11 +94,11 @@ const hang = (cards: Card[]) => {
 };
 const HANGS = ROUNDS.map((r) => hang(r.cards));
 
-const Frame: React.FC<{ k: string; w: number; h: number; style?: React.CSSProperties; dim?: number }> = ({ k, w, h, style, dim = 0 }) => (
+const Frame: React.FC<{ k: string; w: number; h: number; style?: React.CSSProperties; dim?: number; pos?: string }> = ({ k, w, h, style, dim = 0, pos }) => (
   <div style={{ position: "absolute", width: w, height: h, padding: 18, boxSizing: "border-box",
     background: "linear-gradient(135deg, #8A6326 0%, #E2C27A 30%, #A87B33 55%, #F0D894 75%, #7A5420 100%)",
     boxShadow: "0 24px 40px rgba(0,0,0,0.35)", ...style }}>
-    <Img src={art(k)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block",
+    <Img src={art(k)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos, display: "block",
       filter: dim ? `grayscale(${dim}) brightness(${1 - 0.6 * dim})` : undefined }} />
   </div>
 );
@@ -134,7 +134,7 @@ const Room: React.FC<{ i: number; cam: { y: number; z: number }; dims: number[] 
         {/* End wall, the Salon hang. */}
         <div style={{ ...plane, width: HW * 2, height: FLOOR - CEIL, transform: `translate3d(${-HW}px, ${CEIL}px, ${-LEN}px)`, background: wall }}>
           {r.cards.map((c, j) => (
-            <Frame key={c.k} k={c.k} w={PW} h={hg.hs[j]} dim={dims[j]}
+            <Frame key={c.k} k={c.k} w={PW} h={hg.hs[j]} dim={dims[j]} pos={c.pos}
               style={{ left: HW - PW / 2, top: hg.ys[j] - CEIL }} />
           ))}
         </div>
@@ -355,7 +355,7 @@ const Hook: React.FC<{ t: number }> = ({ t }) => {
   return (
     <div style={{ opacity: o }}>
       <Gilt o={fade(t, hookAt, 0.3)} top={214} size={70}>Test de culture au Louvre</Gilt>
-      <Gilt o={fade(t, hookAt + word("hook", "quatre"), 0.3)} top={300} size={46} italic>4 niveaux, du facile à l'impossible</Gilt>
+      <Gilt o={fade(t, hookAt + word("hook", "trois"), 0.3)} top={300} size={46} italic>3 niveaux, de facile à difficile</Gilt>
     </div>
   );
 };
@@ -376,8 +376,8 @@ const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
   );
 };
 
-// --- The app, between levels 3 and 4: the grid, every museum's grid, the brand; an hourglass counts down to level 4.
-const CTA = { chercher: word("cta", "chercher", true), chaque: word("cta", "chaque", true), histoire: word("cta", "histoire", true),
+// --- The app, between levels 2 and 3: the grid, every museum's grid, the brand; an hourglass counts down to level 3.
+const CTA = { chercher: word("cta", "chercher", true), chaque: word("cta", "chacun", true), histoire: word("cta", "histoire", true),
   app: word("cta", "animart", true), join: word("cta", "waitlist", true) };
 const base = { cx: 540, cy: 1010, s: 1.25 };
 const LEFT = MOL.cells.map((_, x) => x).filter((x) => x !== DEMO && x !== PLAYED[0] && x !== PLAYED[1]);
@@ -407,16 +407,16 @@ const Cta: React.FC<{ t: number }> = ({ t }) => {
         borderRadius: 16, background: "rgba(24,14,10,0.82)", opacity: fade(r, 0.3, 0.4) }}>
         <Hourglass turn={ease(r, 0.3, 0.9)} k={interpolate(t, [CTA_AT + 0.9, CTA_END], [0, 1], clamp)} />
         <div style={{ ...gilt, fontSize: 46, lineHeight: 1, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
-          Niveau 4 dans {Math.max(1, Math.ceil(CTA_END - t))} s</div>
+          Niveau 3 dans {Math.max(1, Math.ceil(CTA_END - t))} s</div>
       </div>
     </AbsoluteFill>
   );
 };
 
-// --- The end: « t'es allé jusqu'à quel niveau ? » over the four answers, then back to the first frame.
+// --- The end: « t'es allé jusqu'à quel niveau ? » over the three answers, then back to the first frame.
 const Fin: React.FC<{ t: number }> = ({ t }) => {
   const r = t - FIN_AT, k = ease(t, FIN_END, END);
-  const tw = 300, th = 300 * 0.66, gap = 24;
+  const tw = 300, th = 300 * 0.66, gap = 24; // the three answers in a row
   return (
     <AbsoluteFill>
       {k > 0 && <RoomView i={0} t={0} />}
@@ -426,7 +426,7 @@ const Fin: React.FC<{ t: number }> = ({ t }) => {
         <Gilt o={fade(t, ASK_AT, 0.3)} top={386} size={76}>quel niveau ?</Gilt>
         <Gilt o={fade(t, ASK_AT + word("end", "dis"), 0.3)} top={490} size={52} italic>Dis-moi en commentaire</Gilt>
         {ROUNDS.map((rd, n) => {
-          const cd = rd.cards[rd.answer], x = 540 - tw - gap / 2 + (n % 2) * (tw + gap), y = 660 + Math.floor(n / 2) * (th + 110);
+          const cd = rd.cards[rd.answer], x = 540 - 1.5 * tw - gap + n * (tw + gap), y = 700;
           return (
             <div key={n} style={{ position: "absolute", left: x, top: y, width: tw, opacity: fade(r, 0.1 + n * 0.12, 0.35) }}>
               <Img src={art(cd.k)} style={{ width: tw, height: th, objectFit: "cover", display: "block", outline: `3px solid ${GOLD}` }} />
