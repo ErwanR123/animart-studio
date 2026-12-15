@@ -35,7 +35,7 @@ const lines: { id: string; at: number }[] = [];
 const hookAt = 0.15;
 lines.push({ id: "hook", at: hookAt });
 let t0 = hookAt + dur("hook") + 0.25;
-type Slot = { start: number; qAt: number; clue2: number; timer: number; reveal: number; push: number; aAt: number; aDur: number; end: number };
+type Slot = { start: number; qAt: number; clue2: number; timer: number; reveal: number; check2: number; dim: number; push: number; aAt: number; aDur: number; end: number };
 let CTA_AT = 0, CTA_END = 0;
 const SLOTS: Slot[] = [1, 2, 3].map((n) => {
   if (n === 3) {
@@ -45,10 +45,11 @@ const SLOTS: Slot[] = [1, 2, 3].map((n) => {
     t0 = CTA_END;
   }
   const start = n === 1 ? -100 : t0, qAt = t0, q = `q${n}`, a = `a${n}`; // the first room is already there at frame 0
-  const timer = qAt + dur(q) + 0.15, reveal = timer + TIMER, push = reveal + 0.75, aAt = reveal + 1.35; // the wrong ones say why for ~1 s
+  const timer = qAt + dur(q) + 0.15, reveal = timer + TIMER, check2 = reveal + 0.75, dim = reveal + 1.5, push = reveal + 2.4, aAt = reveal + 3.0;
+  // At the reveal the clues are checked one by one on every work (✓/✗), then the wrong ones dim and say why, then the answer opens.
   lines.push({ id: q, at: qAt }, { id: a, at: aAt });
   t0 = aAt + dur(a) + 0.6;
-  return { start, qAt, clue2: qAt + word(q, "et"), timer, reveal, push, aAt, aDur: dur(a), end: t0 };
+  return { start, qAt, clue2: qAt + word(q, "et"), timer, reveal, check2, dim, push, aAt, aDur: dur(a), end: t0 };
 });
 const FIN_AT = t0, ASK_AT = FIN_AT + 0.15; // « T'es allé jusqu'à quel niveau ? Dis-moi en commentaire. »
 lines.push({ id: "end", at: ASK_AT });
@@ -58,23 +59,23 @@ const END = FIN_END + LOOP;
 export const SECONDS = Math.ceil(END * FPS) / FPS;
 
 // --- The three levels. Each clue fits two of the three paintings; only the answer fits both. Sources in README.md.
-type Card = { k: string; r: number; why?: string; pos?: string }; // pos: the crop on the wall (object-position)
+type Card = { k: string; r: number; fits: [boolean, boolean]; why?: string; pos?: string }; // pos: the crop on the wall (object-position)
 type Round = { level: string; clues: [string, string]; cards: Card[]; answer: number; title: string; artist: string;
   focus?: { x: number; y: number; z: number; word: string } }; // the anecdote's detail, zoomed on when it is said
 const P = { joconde: 1.493, radeau: 0.679, sacre: 0.622, diseuse: 0.756, tricheur: 0.726, dentelliere: 1.253, cana: 0.67,
-  arcadie: 0.713, preteur: 1.053, alger: 0.777, eylau: 0.663, jaffa: 0.724, barque: 0.748, croises: 0.811, mortvierge: 1.51 };
-const POS: Partial<Record<keyof typeof P, string>> = { joconde: "50% 22%", dentelliere: "50% 35%", preteur: "50% 40%", mortvierge: "50% 68%" };
-const c = (k: keyof typeof P, why?: string): Card => ({ k, r: P[k], why, pos: POS[k] });
+  arcadie: 0.713, preteur: 1.053, alger: 0.777, eylau: 0.663, jaffa: 0.724, barque: 0.748, croises: 0.811, mortvierge: 1.51, greco: 1.533 };
+const POS: Partial<Record<keyof typeof P, string>> = { joconde: "50% 22%", dentelliere: "50% 35%", preteur: "50% 40%", mortvierge: "50% 68%", greco: "50% 12%" };
+const c = (k: keyof typeof P, fits: [boolean, boolean], why?: string): Card => ({ k, r: P[k], fits, why, pos: POS[k] });
 // Knowledge clues, no dates. Each wrong one fits (or seems to fit) one clue only, so the viewer doubts; harder each level.
 const ROUNDS: Round[] = [
-  { level: "Niveau 1 : facile", clues: ["Une histoire vraie", "Un naufrage"], answer: 1,
-    cards: [c("jaffa", "pas de naufrage"), c("radeau"), c("barque", "l'Enfer de Dante, une légende")],
+  { level: "Niveau 1 : facile", clues: ["Une histoire vraie", "Ça se passe sur l'eau"], answer: 1,
+    cards: [c("jaffa", [true, false], "pas sur l'eau"), c("radeau", [true, true]), c("barque", [false, true], "l'Enfer de Dante : inventé")],
     title: "Le Radeau de la Méduse", artist: "Théodore Géricault", focus: { x: 0.45, y: 0.8, z: 2.6, word: "allongé" } },
-  { level: "Niveau 2 : moyen", clues: ["Le plus grand tableau du Louvre", "Une scène de la Bible"], answer: 0,
-    cards: [c("cana"), c("sacre", "un peu plus petit"), c("arcadie", "de la mythologie")],
+  { level: "Niveau 2 : moyen", clues: ["Plus de 9 mètres de large", "Une scène de la Bible"], answer: 0,
+    cards: [c("cana", [true, true]), c("sacre", [true, false], "pas dans la Bible"), c("greco", [false, true], "1,71 m de large")],
     title: "Les Noces de Cana", artist: "Véronèse" },
   { level: "Niveau 3 : difficile", clues: ["Le peintre a tué un homme", "Quelqu'un se fait voler"], answer: 2,
-    cards: [c("mortvierge", "Caravage, mais personne ne vole"), c("tricheur", "La Tour n'a tué personne"), c("diseuse")],
+    cards: [c("mortvierge", [true, false], "Caravage, mais personne ne vole"), c("tricheur", [false, true], "La Tour n'a tué personne"), c("diseuse", [true, true])],
     title: "La Diseuse de bonne aventure", artist: "Caravage", focus: { x: 0.44, y: 0.73, z: 2.6, word: "regarde" } },
 ];
 
@@ -187,10 +188,19 @@ const Hourglass: React.FC<{ turn: number; k: number }> = ({ turn, k }) => {
 };
 
 
+/** A check or a cross, drawn. */
+const Mark: React.FC<{ ok: boolean }> = ({ ok }) => (
+  <svg width={40} height={40} viewBox="0 0 24 24" fill="none" stroke={ok ? "#7DDB8A" : "#FF6B5E"} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+    {ok ? <path d="M4 12.5l5 5L20 6.5" /> : <path d="M6 6l12 12M18 6L6 18" />}
+  </svg>
+);
+
 // --- A level: the clues on top, the three works in bands, the timer; the wrong ones dim and say why, the answer fills the screen.
 const RoomView: React.FC<{ i: number; t: number; hook?: boolean }> = ({ i, t, hook }) => {
   const S = SLOTS[i], r = ROUNDS[i];
-  const reveal = ease(t, S.reveal, S.reveal + 0.5);
+  const reveal = ease(t, S.dim, S.dim + 0.5), over = ease(t, S.reveal - 0.2, S.reveal + 0.1);
+  const marks = [ease(t, S.reveal, S.reveal + 0.25), ease(t, S.check2, S.check2 + 0.25)];
+  const hl = (n: number) => (t < S.reveal ? 1 : t < S.check2 ? (n ? 0.35 : 1) : t < S.dim ? (n ? 1 : 0.35) : 1); // the clue being checked
   const dims = r.cards.map((_, j) => (j === r.answer ? 0 : reveal));
   const grow = ease(t, S.push, S.push + 0.85); // the answer's band opens to the whole screen
   const ask = 1 - ease(t, S.push, S.push + 0.45);
@@ -210,6 +220,15 @@ const RoomView: React.FC<{ i: number; t: number; hook?: boolean }> = ({ i, t, ho
               filter: dims[j] ? `grayscale(${dims[j]}) brightness(${1 - 0.65 * dims[j]})` : undefined }} />
             <div style={{ ...gilt, position: "absolute", left: 44, top: 18, fontSize: 150, lineHeight: 1, textShadow: shade,
               opacity: ease(t, S.timer - 0.5, S.timer) * (1 - 0.6 * dims[j]) * ask }}>{"ABC"[j]}</div>
+            <div style={{ position: "absolute", left: 40, top: 186, display: "flex", gap: 16, opacity: ask * (1 - 0.6 * dims[j]) }}>
+              {cd.fits.map((ok, n) => (
+                <div key={n} style={{ display: "flex", alignItems: "center", gap: 10, height: 76, padding: "0 22px", borderRadius: 38, background: "rgba(10,10,10,0.72)",
+                  opacity: marks[n], transform: `scale(${0.7 + 0.3 * marks[n]})` }}>
+                  <span style={{ ...label, color: INK, fontSize: 40 }}>{n + 1}</span>
+                  <Mark ok={ok} />
+                </div>
+              ))}
+            </div>
             {cd.why && <div style={{ ...gilt, position: "absolute", left: 60, right: 60, top: BH / 2 - 36, textAlign: "center", fontSize: 60, textShadow: shade,
               opacity: reveal * ask }}>{cd.why}</div>}
           </div>
@@ -219,16 +238,16 @@ const RoomView: React.FC<{ i: number; t: number; hook?: boolean }> = ({ i, t, ho
         <div style={{ position: "absolute", left: 70, top: 186, ...label, fontSize: 40, opacity: head * (1 - choose) }}>{r.level}</div>
         <div style={{ position: "absolute", left: 70, top: 186, ...label, color: INK, fontSize: 40, opacity: choose }}>Choisis le bon tableau</div>
         <div style={{ ...gilt, position: "absolute", right: 70, top: 168, fontSize: 64, lineHeight: 1, fontVariantNumeric: "tabular-nums",
-          opacity: fade(t, S.timer - 0.3, 0.4) * (1 - reveal) }}>{count}</div>
+          opacity: fade(t, S.timer - 0.3, 0.4) * (1 - over) }}>{count}</div>
         <div style={{ position: "absolute", left: 70, right: 70, top: 258, display: "flex", flexDirection: "column", gap: 18 }}>
         {r.clues.map((cl, n) => (
-          <div key={n} style={{ opacity: fade(t, n ? S.clue2 : S.qAt + 0.25, 0.4) }}>
+          <div key={n} style={{ opacity: fade(t, n ? S.clue2 : S.qAt + 0.25, 0.4) * hl(n) }}>
             <div style={{ ...label, fontSize: 34 }}>Indice {n + 1} :</div>
             <div style={{ ...gilt, fontSize: 56, lineHeight: 1.05, marginTop: 2 }}>{cl}</div>
           </div>
         ))}
         </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: HEAD - 10, height: 10, opacity: fade(t, S.timer - 0.3, 0.4) * (1 - reveal) }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: HEAD - 10, height: 10, opacity: fade(t, S.timer - 0.3, 0.4) * (1 - over) }}>
           <div style={{ width: `${left * 100}%`, height: "100%", background: INK }} />
         </div>
       </div>
@@ -237,14 +256,27 @@ const RoomView: React.FC<{ i: number; t: number; hook?: boolean }> = ({ i, t, ho
 };
 
 // --- The hook, in the clues' band over the first level's works: the promise, then the first level takes its place.
+const HOOK = { two: word("hook", "deux", true), one: word("hook", "seul", true) };
 const Hook: React.FC<{ t: number }> = ({ t }) => {
   const o = 1 - ease(t, SLOTS[0].qAt - 0.35, SLOTS[0].qAt - 0.05);
   if (o <= 0) return null;
+  const chip = (n: number) => {
+    const k = ease(t, hookAt + HOOK.two + n * 0.15, hookAt + HOOK.two + n * 0.15 + 0.3);
+    return (
+      <div key={n} style={{ ...label, color: INK, fontSize: 40, padding: "10px 26px", borderRadius: 40, border: `3px solid ${INK}`, opacity: k, transform: `scale(${0.8 + 0.2 * k})` }}>Indice {n + 1}</div>
+    );
+  };
+  const one = fade(t, hookAt + HOOK.one, 0.35);
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: HEAD - 10, background: BG, opacity: o }}>
-      <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 230, fontSize: 84, lineHeight: 1.02 }}>Test de culture au Louvre</div>
-      <div style={{ position: "absolute", left: 70, right: 70, top: 424, ...label, fontSize: 46,
-        opacity: fade(t, hookAt + word("hook", "trois"), 0.3) }}>3 niveaux, de facile à difficile</div>
+      <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 180, fontSize: 76, lineHeight: 1.02 }}>Test de culture au Louvre</div>
+      <div style={{ position: "absolute", left: 70, top: 300, display: "flex", alignItems: "center", gap: 18 }}>
+        {chip(0)}
+        <span style={{ ...gilt, fontSize: 48, opacity: ease(t, hookAt + HOOK.two + 0.15, hookAt + HOOK.two + 0.4) }}>+</span>
+        {chip(1)}
+      </div>
+      <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 410, fontSize: 52, lineHeight: 1.05, opacity: one, transform: `translateY(${(1 - one) * 12}px)` }}>
+        = un seul tableau colle aux deux</div>
     </div>
   );
 };
@@ -335,7 +367,7 @@ const Sfx: React.FC<{ at: number; file: string; volume: number; len?: number }> 
 
 const music = (t: number) => {
   let v = 0.12;
-  for (const S of SLOTS) v = Math.max(v, 0.32 * ease(t, S.timer - 0.3, S.timer) * (1 - ease(t, S.reveal, S.reveal + 0.5)));
+  for (const S of SLOTS) v = Math.max(v, 0.32 * ease(t, S.timer - 0.3, S.timer) * (1 - ease(t, S.dim, S.dim + 0.5)));
   return v * ease(t, 0, 0.3) * (1 - ease(t, END - 0.8, END));
 };
 
@@ -359,10 +391,13 @@ export const PubCulture: React.FC = () => {
           <Audio src={staticFile("voice/PubCulture.mp3")} trimBefore={s2f(seg(l.id).start)} />
         </Sequence>
       ))}
+      <Sfx at={hookAt + HOOK.two} file="sfx/app/pop.mp3" volume={0.35} len={0.4} />
       <Audio src={staticFile("music/chopin-minute-waltz.mp3")} volume={(f) => music(f / FPS)} />
       {SLOTS.map((S, n) => (
         <React.Fragment key={n}>
           {[0, 1, 2].map((k) => <Sfx key={k} at={S.timer + k} file="sfx/app/tick.mp3" volume={0.5} len={0.1} />)}
+          <Sfx at={S.reveal} file="sfx/app/pop.mp3" volume={0.4} len={0.4} />
+          <Sfx at={S.check2} file="sfx/app/pop.mp3" volume={0.4} len={0.4} />
         </React.Fragment>
       ))}
     </AbsoluteFill>

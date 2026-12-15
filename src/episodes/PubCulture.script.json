@@ -1,15 +1,15 @@
 {
   "voice": "Achird",
-  "style": "Spontaneous spoken French, a guy in his twenties telling a friend about a game he found, talking fast and easy like in a TikTok voice-over, not reading. Quick, lively natural pace, sentences flow into each other, uneven real-life intonation: some words rushed, a little laugh in the voice on the funny parts, sentence ends drop casually. Never the regular up-down melody of a narrator reading text aloud, never an announcer.",
+  "style": "Spontaneous spoken French, a guy in his twenties telling a friend about a game he found, talking fast and easy like in a TikTok voice-over, not reading. The opening explains the game calmly and clearly, every word easy to catch; after that a quick, lively natural pace, sentences flow into each other, uneven real-life intonation: some words rushed, a little laugh in the voice on the funny parts, sentence ends drop casually. Never the regular up-down melody of a narrator reading text aloud, never an announcer.",
   "segments": [
     {
       "id": "hook",
-      "text": "Test de culture au Louvre : trois niveaux, de facile à difficile. Jusqu'où tu vas ?",
+      "text": "Test de culture au Louvre. Deux indices… et un seul tableau colle aux deux. À toi de le trouver.",
       "take": 1
     },
     {
       "id": "q1",
-      "text": "Niveau un. Une histoire vraie… et un naufrage.",
+      "text": "Niveau un. Une histoire vraie… et ça se passe sur l'eau.",
       "take": 1
     },
     {
@@ -19,12 +19,12 @@
     },
     {
       "id": "q2",
-      "text": "Niveau deux. Le plus grand tableau du Louvre… et une scène de la Bible.",
+      "text": "Niveau deux. Plus de neuf mètres de large… et une scène de la Bible.",
       "take": 1
     },
     {
       "id": "a2",
-      "text": "Les Noces de Cana, de Véronèse. Les soldats de Napoléon l'ont pris à Venise, et il n'est jamais rentré. Aujourd'hui, il est pile en face de la Joconde.",
+      "text": "Les Noces de Cana, de Véronèse : le plus grand tableau du Louvre. Les soldats de Napoléon l'ont pris à Venise, et il n'est jamais rentré.",
       "take": 1
     },
     {
