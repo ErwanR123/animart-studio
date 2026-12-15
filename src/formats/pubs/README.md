@@ -159,3 +159,9 @@ man (POP Joconde notice 01370010973, his Journal 11/04/1824); Cana taken from Ve
 Caravaggio killed Ranuccio Tomassoni in 1606 (Wikipedia, exile). Avoided: Géricault's shaved head (Louvre: "on raconte"), Cana "cut in two
 for transport" (disputed). CTA = the camera scans the Radeau, its screen opens (WorkUnlocked) and tells its story; the Radeau lines:
 wreck July 1816 off Africa, 147 on the raft, 15 left after 13 days (Wikipedia).
+
+PubCulture try 6 (2026-12-15): the rule is in the question itself (« Lequel de ces tableaux… et… ? »), the hook just « Test de culture
+au Louvre : trois niveaux » (the user disliked an explained rule). At the reveal both clues' ✓/✗ show at once on every work with the answer,
+held ~2 s, no « why » lines. The CTA is the Détails reels' ad (details/app.tsx Phone): a phone rises over the Noces de Cana, recognises it,
+its story slides up, then « Rejoins la waitlist · lien en bio »; the user called the hand-built app screens "claqué".
+Level 1 clues: histoire vraie × sur l'eau; level 2: plus de 9 m de large × Bible (decoys Sacre 979 cm, El Greco's Christ en croix 171 cm).

@@ -1,15 +1,15 @@
 {
   "voice": "Achird",
-  "style": "Spontaneous spoken French, a guy in his twenties telling a friend about a game he found, talking fast and easy like in a TikTok voice-over, not reading. The opening explains the game calmly and clearly, every word easy to catch; after that a quick, lively natural pace, sentences flow into each other, uneven real-life intonation: some words rushed, a little laugh in the voice on the funny parts, sentence ends drop casually. Never the regular up-down melody of a narrator reading text aloud, never an announcer.",
+  "style": "Spontaneous spoken French, a guy in his twenties telling a friend about a game he found, talking fast and easy like in a TikTok voice-over, not reading. The opening line calm and clear, every word easy to catch; after that a quick, lively natural pace, sentences flow into each other, uneven real-life intonation: some words rushed, a little laugh in the voice on the funny parts, sentence ends drop casually. Never the regular up-down melody of a narrator reading text aloud, never an announcer.",
   "segments": [
     {
       "id": "hook",
-      "text": "Test de culture au Louvre. Deux indices… et un seul tableau colle aux deux. À toi de le trouver.",
+      "text": "Test de culture au Louvre : trois niveaux, du plus facile au plus dur.",
       "take": 1
     },
     {
       "id": "q1",
-      "text": "Niveau un. Une histoire vraie… et ça se passe sur l'eau.",
+      "text": "Niveau un. Lequel de ces tableaux raconte une histoire vraie… et se passe sur l'eau ?",
       "take": 1
     },
     {
@@ -19,7 +19,7 @@
     },
     {
       "id": "q2",
-      "text": "Niveau deux. Plus de neuf mètres de large… et une scène de la Bible.",
+      "text": "Niveau deux. Lequel fait plus de neuf mètres de large… et montre une scène de la Bible ?",
       "take": 1
     },
     {
@@ -29,13 +29,13 @@
     },
     {
       "id": "cta",
-      "text": "Ces histoires, l'appli Animart te les raconte au musée : tu scannes le tableau, et tu écoutes. Inscris-toi à la waitlist, lien en bio.",
+      "text": "Au musée, tu scannes un tableau, et l'appli Animart te raconte son histoire. Inscris-toi à la waitlist, lien en bio.",
       "take": 1,
-      "say": "Ces histoires, l'appli Animarte te les raconte au musée : tu scannes le tableau, et tu écoutes. Inscris-toi à la waitlist, lien en bio."
+      "say": "Au musée, tu scannes un tableau, et l'appli Animarte te raconte son histoire. Inscris-toi à la waitlist, lien en bio."
     },
     {
       "id": "q3",
-      "text": "Niveau trois. Le peintre a tué un homme… et quelqu'un se fait voler.",
+      "text": "Niveau trois. Lequel a été peint par un homme qui a tué quelqu'un… et montre quelqu'un qui se fait voler ?",
       "take": 1
     },
     {
