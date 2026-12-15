@@ -4,12 +4,12 @@
   "segments": [
     {
       "id": "hook",
-      "text": "Test de culture au Louvre : trois niveaux, du plus facile au plus dur.",
+      "text": "Niveau un. Un seul de ces tableaux colle aux deux indices.",
       "take": 1
     },
     {
       "id": "q1",
-      "text": "Niveau un. Lequel de ces tableaux raconte une histoire vraie… et se passe sur l'eau ?",
+      "text": "Une histoire vraie… et ça se passe sur l'eau. Lequel ?",
       "take": 1
     },
     {
@@ -45,7 +45,7 @@
     },
     {
       "id": "end",
-      "text": "T'es allé jusqu'à quel niveau ? Dis-moi en commentaire.",
+      "text": "Abonne-toi : chaque jour, un nouveau test pour développer ta culture de l'art.",
       "take": 1
     }
   ]

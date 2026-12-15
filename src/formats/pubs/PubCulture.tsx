@@ -57,7 +57,7 @@ const SLOTS: Slot[] = [1, 2, 3].map((n) => {
 });
 const FIN_AT = t0, ASK_AT = FIN_AT + 0.15; // « T'es allé jusqu'à quel niveau ? Dis-moi en commentaire. »
 lines.push({ id: "end", at: ASK_AT });
-const FIN_END = ASK_AT + dur("end") + 0.3;
+const FIN_END = ASK_AT + dur("end") + 0.8; // the button's tap, then the loop
 const LOOP = 0.9; // back to the first frame
 const END = FIN_END + LOOP;
 export const SECONDS = Math.ceil(END * FPS) / FPS;
@@ -92,32 +92,25 @@ const fit = (r: number) => { const w = Math.min(W, 1180 / r), h = w * r; return 
 // --- Lettering: the app's type, Inter on black. Things fade in; only the bands and the phone move.
 const fade = (t: number, at: number, d = 0.25) => interpolate(t, [at, at + d], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
 const INK = "#F5F3EF", MUTE = "#A9A6A0", BG = "#151515";
-const GOLD = INK; // the hourglass and outlines
 const gilt: React.CSSProperties = { fontFamily: bodoni, fontWeight: 700, color: INK };
 const label: React.CSSProperties = { fontFamily: bodoni, fontStyle: "italic", fontWeight: 500, color: MUTE };
 const shade = "0 4px 28px rgba(0,0,0,0.55)"; // keeps white type legible over a painting
-const Gilt: React.FC<{ o: number; top: number; size: number; children: React.ReactNode; italic?: boolean }> = ({ o, top, size, children, italic }) => (
-  <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top, textAlign: "center", fontSize: size, lineHeight: 1.08,
-    fontWeight: italic ? 500 : 700, fontStyle: italic ? "italic" : "normal", color: italic ? MUTE : INK, opacity: o, transform: `translateY(${(1 - o) * 10}px)` }}>{children}</div>
-);
 
 // --- Shared pieces of the end screens.
-const Blur: React.FC = () => <AbsoluteFill style={{ background: BG }} />;
-/** An hourglass in gold: turned over once, then its sand runs out with `k` (0 → 1). */
-const Hourglass: React.FC<{ turn: number; k: number }> = ({ turn, k }) => {
-  const top = 1 - k; // sand left in the top bulb
-  return (
-    <svg width={44} height={60} viewBox="0 0 44 60" style={{ transform: `rotate(${180 * (1 - turn)}deg)` }}>
-      <clipPath id="hgTop"><rect x={0} y={30 - 22 * top} width={44} height={22 * top} /></clipPath>
-      <clipPath id="hgBot"><rect x={0} y={52 - 20 * k} width={44} height={20 * k} /></clipPath>
-      <path d="M10 8 L34 8 L22 30 Z" fill={GOLD} opacity={0.9} clipPath="url(#hgTop)" />
-      <path d="M22 30 L34 52 L10 52 Z" fill={GOLD} opacity={0.9} clipPath="url(#hgBot)" />
-      {k > 0 && k < 1 && <line x1={22} y1={30} x2={22} y2={51} stroke={GOLD} strokeWidth={1.5} />}
-      <path d="M9 6 C9 18 20 24 20 30 C20 36 9 42 9 54 M35 6 C35 18 24 24 24 30 C24 36 35 42 35 54" fill="none" stroke={GOLD} strokeWidth={2.5} strokeLinecap="round" />
-      <path d="M5 4 H39 M5 56 H39" stroke={GOLD} strokeWidth={4} strokeLinecap="round" />
-    </svg>
-  );
-};
+/** The three levels as pills, all video long: done ones filled with a check, the current one outlined. */
+const LEVELS = ["Facile", "Moyen", "Difficile"];
+const Tracker: React.FC<{ done: number; on: number; o?: number; top?: number }> = ({ done, on, o = 1, top = 176 }) => (
+  <div style={{ position: "absolute", left: 70, top, display: "flex", gap: 14, opacity: o }}>
+    {LEVELS.map((l, n) => {
+      const isDone = n < done, isOn = n === on;
+      return (
+        <div key={l} style={{ ...label, fontSize: 34, lineHeight: 1, padding: "10px 22px", borderRadius: 30,
+          background: isDone ? INK : "transparent", color: isDone ? BG : isOn ? INK : "#8A8780", border: `3px solid ${isDone || isOn ? INK : "#5A5853"}` }}>
+          {l}{isDone ? " ✓" : ""}</div>
+      );
+    })}
+  </div>
+);
 
 
 /** A check or a cross, drawn. */
@@ -135,7 +128,6 @@ const RoomView: React.FC<{ i: number; t: number; hook?: boolean }> = ({ i, t, ho
   const dims = r.cards.map((_, j) => (j === r.answer ? 0 : reveal));
   const grow = ease(t, S.push, S.push + 0.85); // the answer's band opens to the whole screen
   const ask = 1 - ease(t, S.push, S.push + 0.45);
-  const choose = ease(t, S.timer - 0.5, S.timer);
   const left = 1 - interpolate(t, [S.timer, S.reveal], [0, 1], clamp);
   const count = Math.max(1, Math.min(3, Math.ceil(S.reveal - t)));
   const head = hook ? 1 : fade(t, S.qAt - 0.1);
@@ -165,8 +157,7 @@ const RoomView: React.FC<{ i: number; t: number; hook?: boolean }> = ({ i, t, ho
         );
       })}
       <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: HEAD, background: BG, opacity: ask }}>
-        <div style={{ position: "absolute", left: 70, top: 186, ...label, fontSize: 40, opacity: head * (1 - choose) }}>{r.level}</div>
-        <div style={{ position: "absolute", left: 70, top: 186, ...label, color: INK, fontSize: 40, opacity: choose }}>Choisis le bon tableau</div>
+        <Tracker done={i + (grow > 0.5 ? 1 : 0)} on={i} o={head} />
         <div style={{ ...gilt, position: "absolute", right: 70, top: 168, fontSize: 64, lineHeight: 1, fontVariantNumeric: "tabular-nums",
           opacity: fade(t, S.timer - 0.3, 0.4) * (1 - over) }}>{count}</div>
         <div style={{ position: "absolute", left: 70, right: 70, top: 258, display: "flex", flexDirection: "column", gap: 18 }}>
@@ -186,13 +177,14 @@ const RoomView: React.FC<{ i: number; t: number; hook?: boolean }> = ({ i, t, ho
 };
 
 // --- The hook, in the clues' band over the first level's works: the promise, then the first level takes its place.
+// The first frame is the game itself: the levels, the rule, the three works; the clues take the rule's place.
 const Hook: React.FC<{ t: number }> = ({ t }) => {
-  const o = 1 - ease(t, SLOTS[0].qAt - 0.35, SLOTS[0].qAt - 0.05);
+  const o = 1 - ease(t, SLOTS[0].qAt - 0.1, SLOTS[0].qAt + 0.2);
   if (o <= 0) return null;
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: HEAD - 10, background: BG, opacity: o }}>
-      <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 200, fontSize: 84, lineHeight: 1.02 }}>Test de culture au Louvre</div>
-      <div style={{ ...label, position: "absolute", left: 70, right: 70, top: 410, fontSize: 50, opacity: fade(t, hookAt + word("hook", "trois"), 0.3) }}>3 niveaux, du plus facile au plus dur</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: HEAD - 10, background: BG }}>
+      <Tracker done={0} on={0} />
+      <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 262, fontSize: 70, lineHeight: 1.05, opacity: o }}>Un seul de ces tableaux colle aux deux indices.</div>
     </div>
   );
 };
@@ -231,7 +223,7 @@ const Cta: React.FC<{ t: number }> = ({ t }) => {
   const buzz = f >= recog && f < recog + 9 ? Math.sin((f - recog) * 2.6) * 7 : 0;
   const cta = spring({ frame: f - btn, fps: FPS, config: { damping: 13, stiffness: 150 } });
   const line1 = interpolate(f, [4, 10, open - 5, open], [0, 1, 1, 0], clamp), line2 = interpolate(f, [open, open + 6], [0, 1], clamp);
-  const txt: React.CSSProperties = { ...gilt, position: "absolute", left: 70, right: 70, top: 300, fontSize: 64, lineHeight: 1.05 };
+  const txt: React.CSSProperties = { ...gilt, position: "absolute", left: 70, right: 70, top: 330, fontSize: 64, lineHeight: 1.05 };
   const iw = H * (CANA.imageSize[0] / CANA.imageSize[1]); // the painting full height, behind
   return (
     <AbsoluteFill style={{ background: BG, opacity: ease(r, 0, 0.3) * (1 - ease(t, CTA_END - 0.4, CTA_END)) }}>
@@ -246,11 +238,11 @@ const Cta: React.FC<{ t: number }> = ({ t }) => {
       <div style={{ position: "absolute", left: 0, right: 0, top: 1480, display: "flex", justifyContent: "center", opacity: cta, transform: `translateY(${(1 - cta) * 60}px)` }}>
         <div style={{ background: "#fff", color: "#111", fontFamily: inter, fontSize: 38, fontWeight: 600, padding: "26px 52px", borderRadius: 999, letterSpacing: "-0.015em" }}>Rejoins la waitlist · lien en bio</div>
       </div>
-      <div style={{ position: "absolute", left: "50%", top: 150, transform: "translateX(-50%)", display: "flex", alignItems: "center", gap: 18, padding: "12px 26px 12px 20px",
-        borderRadius: 16, background: "rgba(0,0,0,0.55)", opacity: fade(r, 0.2, 0.4) }}>
-        <Hourglass turn={ease(r, 0.2, 0.8)} k={interpolate(t, [CTA_AT + 0.8, CTA_END], [0, 1], clamp)} />
-        <div style={{ ...gilt, fontSize: 44, lineHeight: 1, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
-          Niveau 3 dans {Math.max(1, Math.ceil(CTA_END - t))} s</div>
+      <Tracker done={2} on={2} o={fade(r, 0.2, 0.4)} top={150} />
+      <div style={{ ...label, color: INK, position: "absolute", left: 70, top: 222, fontSize: 40, opacity: fade(r, 0.4, 0.4) }}>Le plus dur arrive juste après</div>
+      {/* Level 3's works peek at the bottom, blurred, rising a little: the video is not over. */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1660 - 60 * ease(r, CTA_END - CTA_AT - 2, CTA_END - CTA_AT), height: 400, display: "flex", gap: 6, filter: "blur(14px)", opacity: 0.9 }}>
+        {ROUNDS[2].cards.map((cd) => <Img key={cd.k} src={art(cd.k)} style={{ flex: 1, minWidth: 0, height: "100%", objectFit: "cover" }} />)}
       </div>
     </AbsoluteFill>
   );
@@ -266,23 +258,24 @@ const CTA_SFX = () => [
 const Fin: React.FC<{ t: number }> = ({ t }) => {
   const r = t - FIN_AT, k = ease(t, FIN_END, END);
   const tw = 300, th = 300 * 0.66, gap = 24; // the three answers in a row
+  const btn = spring({ frame: Math.round((t - ASK_AT) * FPS), fps: FPS, config: { damping: 13, stiffness: 150 } });
+  const tapAt = ASK_AT + word("end", "chaque", true), tapped = t >= tapAt;
+  const press = 1 - 0.08 * interpolate(t, [tapAt - 0.12, tapAt, tapAt + 0.12], [0, 1, 0], clamp);
   return (
     <AbsoluteFill>
       {k > 0 && <><RoomView i={0} t={0} hook /><Hook t={0} /></>}
-      <AbsoluteFill style={{ opacity: ease(r, 0, 0.35) * (1 - k) }}>
-        <Blur />
-        <Gilt o={fade(t, ASK_AT, 0.3)} top={300} size={76}>T'es allé jusqu'à</Gilt>
-        <Gilt o={fade(t, ASK_AT, 0.3)} top={386} size={76}>quel niveau ?</Gilt>
-        <Gilt o={fade(t, ASK_AT + word("end", "dis"), 0.3)} top={490} size={52} italic>Dis-moi en commentaire</Gilt>
+      <AbsoluteFill style={{ opacity: ease(r, 0, 0.35) * (1 - k), background: BG }}>
+        <Tracker done={3} on={-1} />
         {ROUNDS.map((rd, n) => {
-          const cd = rd.cards[rd.answer], x = 540 - 1.5 * tw - gap + n * (tw + gap), y = 700;
-          return (
-            <div key={n} style={{ position: "absolute", left: x, top: y, width: tw, opacity: fade(r, 0.1 + n * 0.12, 0.35) }}>
-              <Img src={art(cd.k)} style={{ width: tw, height: th, objectFit: "cover", display: "block", outline: `3px solid ${GOLD}` }} />
-              <div style={{ marginTop: 12, textAlign: "center", ...label, fontSize: 34 }}>{rd.level.split(" : ")[0]}</div>
-            </div>
-          );
+          const cd = rd.cards[rd.answer], x = 540 - 1.5 * tw - gap + n * (tw + gap);
+          return <Img key={n} src={art(cd.k)} style={{ position: "absolute", left: x, top: 420, width: tw, height: th, objectFit: "cover", opacity: fade(r, 0.05 + n * 0.1, 0.3) }} />;
         })}
+        <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 730, fontSize: 92, lineHeight: 1.02, opacity: fade(t, ASK_AT + word("end", "chaque", true) - 0.1, 0.35) }}>
+          Chaque jour, développe ta culture de l'art.</div>
+        <div style={{ position: "absolute", left: 70, top: 1070, opacity: btn, transform: `translateY(${(1 - btn) * 50}px) scale(${press})`, transformOrigin: "left center" }}>
+          <div style={{ fontFamily: inter, fontSize: 44, fontWeight: 600, padding: "26px 52px", borderRadius: 999,
+            background: tapped ? "transparent" : INK, color: tapped ? INK : BG, border: `3px solid ${INK}` }}>{tapped ? "Abonné ✓" : "+ Abonne-toi"}</div>
+        </div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
