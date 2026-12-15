@@ -184,7 +184,9 @@ const Hook: React.FC<{ t: number }> = ({ t }) => {
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: HEAD - 10, background: BG }}>
       <Tracker done={0} on={0} />
-      <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 262, fontSize: 70, lineHeight: 1.05, opacity: o }}>Un seul de ces tableaux colle aux deux indices.</div>
+      <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 262, fontSize: 76, lineHeight: 1.02, opacity: o }}>3 questions pour<br />tester ta culture</div>
+      <div style={{ ...label, color: INK, position: "absolute", left: 70, right: 70, top: 430, fontSize: 44, lineHeight: 1.1, opacity: o * fade(t, hookAt + word("hook", "chaque", true) - 0.3, 0.35) }}>
+        Un seul tableau colle aux deux indices.</div>
     </div>
   );
 };
