@@ -1,8 +1,8 @@
 // « Pubs » format, culture-test version (README.md, same folder), episode 2 of the quiz series, 2026-12-14.
 // Same gallery, gold lettering and app as PubQuiz; the clues are culture, not sight: painter, century, story.
-// Three levels from easy to expert; the app comes between levels 2 and 3 with an hourglass counting down to level 3.
-// Hook: « Test de culture au Louvre : trois niveaux, de facile à difficile. Jusqu'où tu vas ? »
-// Voice src/episodes/PubCulture.script.json (Gemini « Sadachbia », one take for the whole script); bed Chopin.
+// Three levels from easy to hard; the app (the Détails reels' scan) comes between levels 2 and 3, the end asks to follow.
+// Hook: « Trois questions pour tester ta culture de l'art. » then the rule. The answers are captioned for muted viewers.
+// Voice src/episodes/PubCulture.script.json (Gemini « Achird », one take for the whole script); bed Chopin, a riser on each timer.
 import React from "react";
 import { Audio } from "@remotion/media";
 import { AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
@@ -59,6 +59,28 @@ const FIN_AT = t0, ASK_AT = FIN_AT + 0.15; // « T'es allé jusqu'à quel niveau
 lines.push({ id: "end", at: ASK_AT });
 const FIN_END = ASK_AT + dur("end") + 0.8; // the button's tap, then the loop
 const LOOP = 0.9; // back to the first frame
+// Captions for the answers only (the questions, the ad and the end already have their words on screen): clauses cut at
+// punctuation, short neighbours joined, long ones halved; each stays until the next one starts.
+const CAPS: { at: number; end: number; text: string }[] = [];
+for (const id of ["a1", "a2", "a3"]) {
+  const at = lines.find((l) => l.id === id)!.at - seg(id).start, ws = voice.words.filter((w) => w.segment === id);
+  type Wd = (typeof ws)[number];
+  const txt = (g: Wd[]) => g.map((x) => x.text).join(" ");
+  const clauses: Wd[][] = [[]];
+  ws.forEach((w, n) => { clauses[clauses.length - 1].push(w); if (/[.,:;?!…]$/.test(w.text) && n < ws.length - 1) clauses.push([]); });
+  const groups: Wd[][] = [];
+  for (const c of clauses) {
+    const last = groups[groups.length - 1];
+    if (last && txt([...last, ...c]).length <= 28) last.push(...c);
+    else if (txt(c).length > 34) { const h = Math.ceil(c.length / 2); groups.push(c.slice(0, h), c.slice(h)); }
+    else groups.push([...c]);
+  }
+  groups.forEach((g, n) => {
+    const nx = groups[n + 1];
+    CAPS.push({ at: at + g[0].start, end: at + (nx ? nx[0].start : g[g.length - 1].end + 0.4), text: txt(g) });
+  });
+}
+
 const END = FIN_END + LOOP;
 export const SECONDS = Math.ceil(END * FPS) / FPS;
 
@@ -132,7 +154,7 @@ const RoomView: React.FC<{ i: number; t: number; hook?: boolean }> = ({ i, t, ho
   const count = Math.max(1, Math.min(3, Math.ceil(S.reveal - t)));
   const head = hook ? 1 : fade(t, S.qAt - 0.1);
   return (
-    <AbsoluteFill style={{ background: BG }}>
+    <AbsoluteFill style={{ background: BG, isolation: "isolate" }}>
       {r.cards.map((cd, j) => {
         const isA = j === r.answer, inn = ease(t, S.start + j * 0.1, S.start + j * 0.1 + 0.55);
         const to = fit(cd.r), g = isA ? grow : 0;
@@ -142,6 +164,7 @@ const RoomView: React.FC<{ i: number; t: number; hook?: boolean }> = ({ i, t, ho
             transform: `translateX(${(1 - inn) * W}px)`, opacity: isA ? 1 : 1 - grow, borderTop: `${6 * (1 - g)}px solid ${BG}`, boxSizing: "border-box" }}>
             <Img src={art(cd.k)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: cd.pos, display: "block",
               filter: dims[j] ? `grayscale(${dims[j]}) brightness(${1 - 0.65 * dims[j]})` : undefined }} />
+            {isA && <div style={{ position: "absolute", inset: 0, boxShadow: `inset 0 0 0 ${12 * ease(t, S.reveal - 0.05, S.reveal + 0.15) * (1 - g)}px #7DDB8A` }} />}
             <div style={{ ...gilt, position: "absolute", left: 44, top: 18, fontSize: 150, lineHeight: 1, textShadow: shade,
               opacity: ease(t, S.timer - 0.5, S.timer) * (1 - 0.6 * dims[j]) * ask }}>{"ABC"[j]}</div>
             <div style={{ position: "absolute", left: 40, top: 186, display: "flex", gap: 16, opacity: ask }}>
@@ -202,13 +225,13 @@ const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
   // Without zoom the painting is centred; zoomed, the detail comes to the centre.
   const fx = f ? f.x : 0.5, fy = f ? f.y : 0.5;
   const left = 540 - pw / 2 - (fx - 0.5) * pw * k, top = CY - ph / 2 - (fy - 0.5) * ph * k;
-  const titles = fade(t, S.aAt, 0.4) * (1 - 0.85 * k);
+  const titles = fade(t, S.aAt, 0.4) * (1 - k);
   return (
     <AbsoluteFill style={{ opacity: ease(t, S.push + 0.55, S.push + 0.9) * (1 - ease(t, S.end - 0.45, S.end)), background: BG }}>
       <Img src={art(cd.k)} style={{ position: "absolute", left, top, width: pw, height: ph }} />
       <div style={{ opacity: titles }}>
-        <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 1420, fontSize: 64, lineHeight: 1.05 }}>{r.title}</div>
-        <div style={{ position: "absolute", left: 70, right: 70, top: 1500, ...label, fontSize: 44 }}>{r.artist}</div>
+        <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 200, fontSize: 64, lineHeight: 1.05 }}>{r.title}</div>
+        <div style={{ position: "absolute", left: 70, right: 70, top: 280, ...label, fontSize: 44 }}>{r.artist}</div>
       </div>
     </AbsoluteFill>
   );
@@ -283,6 +306,18 @@ const Fin: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
+/** The answer's words, low on the screen, just above the account name. */
+const Caption: React.FC<{ t: number }> = ({ t }) => {
+  const c = CAPS.find((x) => t >= x.at - 0.05 && t < x.end);
+  if (!c) return null;
+  return (
+    <div style={{ position: "absolute", left: 60, right: 60, bottom: 380, textAlign: "center" }}>
+      <span style={{ ...gilt, fontSize: 60, lineHeight: 1.3, background: "rgba(15,15,15,0.82)", padding: "4px 20px", borderRadius: 14,
+        boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}>{c.text}</span>
+    </div>
+  );
+};
+
 const Sfx: React.FC<{ at: number; file: string; volume: number; len?: number }> = ({ at, file, volume, len = 1 }) => (
   <Sequence from={s2f(at)} durationInFrames={Math.max(2, s2f(len))} layout="none">
     <Audio src={staticFile(file)} volume={volume} />
@@ -291,7 +326,7 @@ const Sfx: React.FC<{ at: number; file: string; volume: number; len?: number }> 
 
 const music = (t: number) => {
   let v = 0.12;
-  for (const S of SLOTS) v = Math.max(v, 0.32 * ease(t, S.timer - 0.3, S.timer) * (1 - ease(t, S.dim, S.dim + 0.5)));
+  for (const S of SLOTS) v *= 1 - 0.7 * ease(t, S.timer - 0.3, S.timer) * (1 - ease(t, S.reveal, S.reveal + 0.4)); // the riser takes over
   return v * ease(t, 0, 0.3) * (1 - ease(t, END - 0.8, END));
 };
 
@@ -309,6 +344,7 @@ export const PubCulture: React.FC = () => {
           {i === 0 && <Hook t={t} />}
         </>
       ) : inCta ? <Cta t={t} /> : <Fin t={t} />}
+      <Caption t={t} />
 
       {lines.map((l) => (
         <Sequence key={l.id} from={s2f(l.at)} durationInFrames={s2f(dur(l.id)) + 6} layout="none">
@@ -320,7 +356,8 @@ export const PubCulture: React.FC = () => {
       {SLOTS.map((S, n) => (
         <React.Fragment key={n}>
           {[0, 1, 2].map((k) => <Sfx key={k} at={S.timer + k} file="sfx/app/tick.mp3" volume={0.5} len={0.1} />)}
-          <Sfx at={S.reveal} file="sfx/app/pop.mp3" volume={0.4} len={0.4} />
+          <Sfx at={S.timer} file="sfx/app/suspense.wav" volume={0.35} len={TIMER} />
+          <Sfx at={S.reveal} file="sfx/app/correct.wav" volume={0.5} len={0.6} />
         </React.Fragment>
       ))}
     </AbsoluteFill>

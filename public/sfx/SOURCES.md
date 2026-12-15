@@ -77,3 +77,6 @@ Cut, faded and peak-normalised by hand; the engine cycles through the numbered t
 | correct.wav, wrong.wav, medal.wav, stamp.wav, pouch-open.wav | the app's own set (see the app's assets/sfx/CREDITS.md) | as in the app |
 
 PubQuiz V4 copied `hop.wav` from `library/soundbank/sfx/` into `story/` (source there).
+
+## Generated
+- `app/suspense.wav`: our own, made with ffmpeg `aevalsrc` (a low tone rising one octave over 3 s, tremolo speeding up). PubCulture's 3-second timer.

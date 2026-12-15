@@ -4,7 +4,7 @@
   "segments": [
     {
       "id": "hook",
-      "text": "Trois questions pour tester ta culture de l'art. À chaque fois, un seul tableau colle aux deux indices.",
+      "text": "Trois questions pour tester ta culture de l'art. À chaque fois, y a un seul tableau qui colle aux deux indices.",
       "take": 1
     },
     {
@@ -14,7 +14,7 @@
     },
     {
       "id": "a1",
-      "text": "Le Radeau de la Méduse, de Géricault. Et le naufragé allongé, au premier plan, c'est son ami Delacroix qui a posé.",
+      "text": "Le Radeau de la Méduse, de Géricault. Et le mec allongé, devant ? C'est Delacroix qui a posé.",
       "take": 1
     },
     {
@@ -24,7 +24,7 @@
     },
     {
       "id": "a2",
-      "text": "Les Noces de Cana, de Véronèse : le plus grand tableau du Louvre. Les soldats de Napoléon l'ont pris à Venise, et il n'est jamais rentré.",
+      "text": "Les Noces de Cana, de Véronèse. Le plus grand tableau du Louvre. Napoléon l'a pris à Venise… et il est jamais rentré.",
       "take": 1
     },
     {
@@ -35,12 +35,12 @@
     },
     {
       "id": "q3",
-      "text": "Niveau trois. Lequel a été peint par un homme qui a tué quelqu'un… et montre quelqu'un qui se fait voler ?",
+      "text": "Niveau trois. Lequel a été peint par un mec qui a tué quelqu'un… et montre quelqu'un qui se fait voler ?",
       "take": 1
     },
     {
       "id": "a3",
-      "text": "La Diseuse de bonne aventure, du Caravage. Il a tué un homme en duel, à Rome. Et regarde sa main : elle lui vole sa bague.",
+      "text": "La Diseuse de bonne aventure, du Caravage. Regarde sa main : elle lui vole sa bague.",
       "take": 1
     },
     {
