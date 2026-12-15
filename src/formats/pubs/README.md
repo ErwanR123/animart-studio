@@ -150,3 +150,12 @@ per answer tied to a clue or the painter, and the reveal zooms on the detail the
 PubCulture try 4 (2026-12-14): new look picked from 11 options (canvas « Test de culture : pistes de DA »): the app's look, Inter on black,
 the clues in a top band, the three works as full-width bands, the answer's band opens to the whole screen. No 3D gallery, no gold.
 The wrong ones' reasons stay ~1 s (push = reveal + 0.75). Frame 0 shows the title over the first level's works.
+
+PubCulture try 5 (2026-12-15): Bodoni Moda lettering (F5; app screens keep Inter); voice Achird, spoken-style prompt, tempo 1.1
+(the user found every Gemini voice's intonation "IA" and won't record their own; a faster natural pace helped). New clues, no dates:
+1 histoire vraie × naufrage → Radeau (Jaffa, Barque de Dante); 2 plus grand tableau du Louvre × Bible → Cana (Sacre, Bergers d'Arcadie);
+3 le peintre a tué un homme × quelqu'un se fait voler → Diseuse (Mort de la Vierge, Tricheur). Facts: Delacroix posed for the face-down
+man (POP Joconde notice 01370010973, his Journal 11/04/1824); Cana taken from Venice 1797, never returned, faces the Mona Lisa (Wikipedia);
+Caravaggio killed Ranuccio Tomassoni in 1606 (Wikipedia, exile). Avoided: Géricault's shaved head (Louvre: "on raconte"), Cana "cut in two
+for transport" (disputed). CTA = the camera scans the Radeau, its screen opens (WorkUnlocked) and tells its story; the Radeau lines:
+wreck July 1816 off Africa, 147 on the raft, 15 left after 13 days (Wikipedia).

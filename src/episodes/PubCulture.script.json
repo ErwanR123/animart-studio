@@ -1,6 +1,6 @@
 {
-  "voice": "Sadachbia",
-  "style": "A French guy in his twenties showing a friend a little game he found, in a voice note. Relaxed, natural, spoken French with everyday contractions, a smile in the voice, curious, never announcing, never a quiz-show host, never an advert, no dramatic emphasis, no exaggerated pauses. Plain conversational rhythm, like talking at a café table.",
+  "voice": "Achird",
+  "style": "Spontaneous spoken French, a guy in his twenties telling a friend about a game he found, talking fast and easy like in a TikTok voice-over, not reading. Quick, lively natural pace, sentences flow into each other, uneven real-life intonation: some words rushed, a little laugh in the voice on the funny parts, sentence ends drop casually. Never the regular up-down melody of a narrator reading text aloud, never an announcer.",
   "segments": [
     {
       "id": "hook",
@@ -9,40 +9,38 @@
     },
     {
       "id": "q1",
-      "text": "Niveau un. Peint par un Italien… et une seule personne dessus.",
+      "text": "Niveau un. Une histoire vraie… et un naufrage.",
       "take": 1
     },
     {
       "id": "a1",
-      "text": "La Joconde, de Léonard de Vinci. Et c'est un Italien qui l'a volée au Louvre, en 1911 : elle a disparu deux ans.",
-      "say": "La Joconde, de Léonard de Vinci. Et c'est un Italien qui l'a volée au Louvre, en mille neuf cent onze : elle a disparu deux ans.",
+      "text": "Le Radeau de la Méduse, de Géricault. Et le naufragé allongé, au premier plan, c'est son ami Delacroix qui a posé.",
       "take": 1
     },
     {
       "id": "q2",
-      "text": "Niveau deux. Une histoire vraie… et peint avant 1810.",
-      "say": "Niveau deux. Une histoire vraie… et peint avant mille huit cent dix.",
+      "text": "Niveau deux. Le plus grand tableau du Louvre… et une scène de la Bible.",
       "take": 1
     },
     {
       "id": "a2",
-      "text": "Le Sacre de Napoléon, de David. Une histoire vraie… presque : sa mère, au balcon, n'était même pas venue.",
+      "text": "Les Noces de Cana, de Véronèse. Les soldats de Napoléon l'ont pris à Venise, et il n'est jamais rentré. Aujourd'hui, il est pile en face de la Joconde.",
       "take": 1
     },
     {
       "id": "cta",
-      "text": "Ces tableaux, tu peux les chercher en vrai au Louvre, et chacun te raconte son histoire. C'est Animart, waitlist en bio.",
-      "say": "Ces tableaux, tu peux les chercher en vrai au Louvre, et chacun te raconte son histoire. C'est Animarte, waitlist en bio.",
-      "take": 1
+      "text": "Ces histoires, l'appli Animart te les raconte au musée : tu scannes le tableau, et tu écoutes. Inscris-toi à la waitlist, lien en bio.",
+      "take": 1,
+      "say": "Ces histoires, l'appli Animarte te les raconte au musée : tu scannes le tableau, et tu écoutes. Inscris-toi à la waitlist, lien en bio."
     },
     {
       "id": "q3",
-      "text": "Niveau trois. Quelqu'un se fait arnaquer… et peint au seizième siècle.",
+      "text": "Niveau trois. Le peintre a tué un homme… et quelqu'un se fait voler.",
       "take": 1
     },
     {
       "id": "a3",
-      "text": "La Diseuse de bonne aventure, du Caravage, bagarreur et même meurtrier. Regarde sa main : elle lui vole sa bague.",
+      "text": "La Diseuse de bonne aventure, du Caravage. Il a tué un homme en duel, à Rome. Et regarde sa main : elle lui vole sa bague.",
       "take": 1
     },
     {

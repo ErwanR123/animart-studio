@@ -7,14 +7,15 @@ import React from "react";
 import { Audio } from "@remotion/media";
 import { AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { loadFont } from "@remotion/google-fonts/Inter";
+import { loadFont as loadBodoni } from "@remotion/google-fonts/BodoniModa";
 import voice from "../../../public/voice/PubCulture.json";
-import GRIDS from "../../../public/art/grids/grids.json";
 
 const inter = loadFont("normal", { weights: ["400", "500", "600", "700"], subsets: ["latin"] }).fontFamily;
+const bodoni = loadBodoni("normal", { weights: ["700"], subsets: ["latin"] }).fontFamily; // the video's type (F5, magazine); the app's screens keep Inter
+loadBodoni("italic", { weights: ["500"], subsets: ["latin"] });
 export const FPS = 30, W = 1080, H = 1920;
 
 // The app's theme.ts: hunt.grids[2] (plum) and its accent, the grid's cell colour, ink and paper.
-const C = { wall: "#1B1714", ground: "#3A2F45", deep: "#100C14", hint: "#E8A0B4", ink: "#111111", mute: "rgba(255,255,255,0.6)", cell: "#1A1A1A", paper: "#F6F1E7" };
 const art = (n: string) => staticFile(`art/culture/${n}.jpg`); // 1400 px copies: the 3D wall aliases the full-size scans
 const s2f = (s: number) => Math.round(s * FPS);
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -40,7 +41,7 @@ const SLOTS: Slot[] = [1, 2, 3].map((n) => {
   if (n === 3) {
     CTA_AT = t0;
     lines.push({ id: "cta", at: CTA_AT });
-    CTA_END = CTA_AT + dur("cta") + 0.9;
+    CTA_END = CTA_AT + dur("cta") + 1.4; // time to read the waitlist line
     t0 = CTA_END;
   }
   const start = n === 1 ? -100 : t0, qAt = t0, q = `q${n}`, a = `a${n}`; // the first room is already there at frame 0
@@ -58,25 +59,23 @@ export const SECONDS = Math.ceil(END * FPS) / FPS;
 
 // --- The three levels. Each clue fits two of the three paintings; only the answer fits both. Sources in README.md.
 type Card = { k: string; r: number; why?: string; pos?: string }; // pos: the crop on the wall (object-position)
-type Round = { level: string; clues: [string, string]; cards: Card[]; answer: number; title: string; artist: string; left: Card[]; right: Card[];
+type Round = { level: string; clues: [string, string]; cards: Card[]; answer: number; title: string; artist: string;
   focus?: { x: number; y: number; z: number; word: string } }; // the anecdote's detail, zoomed on when it is said
 const P = { joconde: 1.493, radeau: 0.679, sacre: 0.622, diseuse: 0.756, tricheur: 0.726, dentelliere: 1.253, cana: 0.67,
-  arcadie: 0.713, preteur: 1.053, alger: 0.777, eylau: 0.663, jaffa: 0.724, barque: 0.748, croises: 0.811 };
-const POS: Partial<Record<keyof typeof P, string>> = { joconde: "50% 22%", dentelliere: "50% 35%", preteur: "50% 40%" };
+  arcadie: 0.713, preteur: 1.053, alger: 0.777, eylau: 0.663, jaffa: 0.724, barque: 0.748, croises: 0.811, mortvierge: 1.51 };
+const POS: Partial<Record<keyof typeof P, string>> = { joconde: "50% 22%", dentelliere: "50% 35%", preteur: "50% 40%", mortvierge: "50% 68%" };
 const c = (k: keyof typeof P, why?: string): Card => ({ k, r: P[k], why, pos: POS[k] });
-// Each wrong one must *seem* to fit a clue to an ordinary viewer (what they know or see), so they doubt; harder each level.
+// Knowledge clues, no dates. Each wrong one fits (or seems to fit) one clue only, so the viewer doubts; harder each level.
 const ROUNDS: Round[] = [
-  { level: "Niveau 1 : facile", clues: ["Peint par un Italien", "Une seule personne dessus"], answer: 1,
-    cards: [c("diseuse", "deux personnes"), c("joconde"), c("dentelliere", "Vermeer, un Hollandais")],
-    title: "La Joconde", artist: "Léonard de Vinci", left: [c("croises"), c("alger")], right: [c("eylau"), c("jaffa")] },
-  { level: "Niveau 2 : moyen", clues: ["Une histoire vraie", "Peint avant 1810"], answer: 2,
-    cards: [c("radeau", "peint en 1819"), c("cana", "un épisode de la Bible"), c("sacre")],
-    title: "Le Sacre de Napoléon", artist: "Jacques-Louis David", focus: { x: 0.45, y: 0.5, z: 3.6, word: "mère" },
-    left: [c("preteur"), c("arcadie")], right: [c("barque"), c("croises")] },
-  { level: "Niveau 3 : difficile", clues: ["Quelqu'un se fait arnaquer", "Peint au XVIe siècle"], answer: 0,
-    cards: [c("diseuse"), c("preteur", "personne ne triche"), c("tricheur", "peint vers 1636")],
-    title: "La Diseuse de bonne aventure", artist: "Caravage", focus: { x: 0.44, y: 0.73, z: 2.6, word: "regarde" },
-    left: [c("jaffa"), c("eylau")], right: [c("arcadie"), c("alger")] },
+  { level: "Niveau 1 : facile", clues: ["Une histoire vraie", "Un naufrage"], answer: 1,
+    cards: [c("jaffa", "pas de naufrage"), c("radeau"), c("barque", "l'Enfer de Dante, une légende")],
+    title: "Le Radeau de la Méduse", artist: "Théodore Géricault", focus: { x: 0.45, y: 0.8, z: 2.6, word: "allongé" } },
+  { level: "Niveau 2 : moyen", clues: ["Le plus grand tableau du Louvre", "Une scène de la Bible"], answer: 0,
+    cards: [c("cana"), c("sacre", "un peu plus petit"), c("arcadie", "de la mythologie")],
+    title: "Les Noces de Cana", artist: "Véronèse" },
+  { level: "Niveau 3 : difficile", clues: ["Le peintre a tué un homme", "Quelqu'un se fait voler"], answer: 2,
+    cards: [c("mortvierge", "Caravage, mais personne ne vole"), c("tricheur", "La Tour n'a tué personne"), c("diseuse")],
+    title: "La Diseuse de bonne aventure", artist: "Caravage", focus: { x: 0.44, y: 0.73, z: 2.6, word: "regarde" } },
 ];
 
 // --- The hang: three full-width bands under the clues, as in the app (Inter on black, the works edge to edge).
@@ -87,118 +86,75 @@ const bandTop = (j: number) => HEAD + j * BH;
 const fade = (t: number, at: number, d = 0.25) => interpolate(t, [at, at + d], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
 const INK = "#F5F3EF", MUTE = "#A9A6A0", BG = "#151515";
 const GOLD = INK; // the hourglass and outlines
-const gilt: React.CSSProperties = { fontFamily: inter, fontWeight: 800, color: INK, letterSpacing: -0.5 };
+const gilt: React.CSSProperties = { fontFamily: bodoni, fontWeight: 700, color: INK };
+const label: React.CSSProperties = { fontFamily: bodoni, fontStyle: "italic", fontWeight: 500, color: MUTE };
 const shade = "0 4px 28px rgba(0,0,0,0.55)"; // keeps white type legible over a painting
 const Gilt: React.FC<{ o: number; top: number; size: number; children: React.ReactNode; italic?: boolean }> = ({ o, top, size, children, italic }) => (
   <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top, textAlign: "center", fontSize: size, lineHeight: 1.08,
-    fontWeight: italic ? 500 : 800, color: italic ? MUTE : INK, opacity: o, transform: `translateY(${(1 - o) * 10}px)` }}>{children}</div>
+    fontWeight: italic ? 500 : 700, fontStyle: italic ? "italic" : "normal", color: italic ? MUTE : INK, opacity: o, transform: `translateY(${(1 - o) * 10}px)` }}>{children}</div>
 );
 
-// --- The app, rebuilt from its code at the device's 390×844 pt (Animart repo: features/hunt/screens/Room.tsx, theme.ts,
-// i18n/sections/hunt.ts). The grids and their works come from the app's test pack (public/art/grids/grids.json).
-type G = (typeof GRIDS)[number];
-const A = { ink: "#111111", surface: "#F2F0EB", outline: "#E1DED7", placeholder: "#E9E6E0", muted: "#6B6862", caption: "rgba(0,0,0,0.6)" };
-const gimg = (k: string) => staticFile(`art/grids/${k}.jpg`);
-const MOL = GRIDS[0]; // « Le romantisme qui crie », the grid of the quiz
-const DEMO = 3, PLAYED = [5, 1, 6]; // croisés (mer × cheval); then Radeau, Alger, Eylau, the cases of the quiz
-
-/** A cell: the work found (picture and title) or still to find (its picture blurred and the « Indices » pill). */
-const Cell: React.FC<{ k: string; title: string; w: number; h: number; found: number; ring?: boolean; caption?: boolean }> = ({ k, title, w, h, found, ring, caption = true }) => (
-  <div style={{ position: "relative", width: w, height: h, borderRadius: 10, overflow: "hidden", background: A.placeholder, flexShrink: 0,
-    outline: ring ? `3px solid ${C.hint}` : "none", outlineOffset: 1 }}>
-    <Img src={gimg(k)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(9px)", transform: "scale(1.25)" }} />
-    {found < 1 && (
-      <div style={{ position: "absolute", right: 6, bottom: 6, height: 22, padding: "0 7px", borderRadius: 11, background: "#fff", display: "flex", alignItems: "center", gap: 3,
-        fontSize: 10, fontWeight: 600, color: A.ink, opacity: 1 - found }}>
-        <svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke={A.ink} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" /></svg>
-        {w >= 80 ? "Indices" : null}
-      </div>
-    )}
-    {found > 0 && (
-      <div style={{ position: "absolute", inset: 0, opacity: found, transform: `scale(${1.08 - 0.08 * found})` }}>
-        <Img src={gimg(k)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-        {caption && <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "3px 7px", background: A.caption, color: "#fff", fontSize: 10, fontWeight: 500,
-          whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</div>}
-      </div>
-    )}
-  </div>
-);
-
-/** The room's grid screen (Room.tsx): the pill, the title, the help line, the table, the Scanner button. */
-const GridScreen: React.FC<{ found: number[]; litRow?: number; litCol?: number; ring?: number; rings?: number[] }> = ({ found, litRow = -1, litCol = -1, ring = -1, rings = [] }) => {
-  const n = MOL.cols.length, label = 74, gap = 6, cw = (390 - 32 - label - n * gap) / n;
-  const mark = (on: boolean): React.CSSProperties => on ? { background: C.hint, borderRadius: 5, boxShadow: `0 0 0 3px ${C.hint}` } : {};
+// --- The app, rebuilt from its code at the device's 390×844 pt (Animart repo: features/hunt/screens/WorkUnlocked.tsx,
+// ui/story-parts.tsx, theme.ts): the camera on a painting, then the found work's screen telling its story.
+const AP = { dark: "#0B0B0C", on: "#FFFFFF", mute: "rgba(255,255,255,0.65)", fill: "rgba(255,255,255,0.12)", line: "rgba(255,255,255,0.12)" };
+const ACCENT = "#C98F5A", DEEP = "#2A170B"; // the Radeau's colours
+const STORY = [ // its presentation, line by line (sources in README.md)
+  "Juillet 1816 : la frégate la Méduse s'échoue au large de l'Afrique.",
+  "Cent quarante-sept hommes montent sur un radeau.",
+  "Treize jours plus tard, ils ne sont plus que quinze.",
+  "Géricault interroge deux survivants,",
+];
+/** The camera, aimed at the Radeau on a museum wall; the scan's corners close on it with `lock`. */
+const CameraScreen: React.FC<{ lock: number; drift: number }> = ({ lock, drift }) => {
+  const pw = 330, ph = pw * P.radeau, px = (390 - pw) / 2, py = 300 - ph / 2;
+  const m = 34 * (1 - lock); // the corners' margin around the painting
+  const corner = (l: boolean, tp: boolean) => (
+    <div style={{ position: "absolute", width: 34, height: 34, left: l ? px - m : px + pw + m - 34, top: tp ? py - m : py + ph + m - 34,
+      borderColor: AP.on, borderStyle: "solid", borderWidth: 0, [tp ? "borderTopWidth" : "borderBottomWidth"]: 4, [l ? "borderLeftWidth" : "borderRightWidth"]: 4,
+      borderRadius: 6 } as React.CSSProperties} />
+  );
   return (
-    <div style={{ position: "absolute", inset: 0, background: "#fff", color: A.ink, fontFamily: inter }}>
-      <div style={{ position: "absolute", left: 28, top: 16, fontSize: 16, fontWeight: 600 }}>9:41</div>
-      <div style={{ position: "absolute", left: 16, top: 56, display: "flex", gap: 10, alignItems: "center" }}>
-        <div style={{ width: 40, height: 40, borderRadius: 20, background: A.surface, display: "grid", placeItems: "center", fontSize: 22 }}>‹</div>
-        <div style={{ height: 40, borderRadius: 20, background: A.surface, display: "flex", alignItems: "center", padding: "0 16px", gap: 10, fontSize: 14, fontWeight: 600 }}>
-          Salle Mollien<span style={{ width: 1.5, height: 18, background: A.outline }} />Niveau 1</div>
+    <div style={{ position: "absolute", inset: 0, background: "#3B2A22", overflow: "hidden" }}>
+      <div style={{ position: "absolute", inset: 0, transform: `translate(${drift * 6}px, ${drift * -4}px) scale(${1 + 0.02 * drift})` }}>
+        <div style={{ position: "absolute", left: px - 10, top: py - 10, width: pw + 20, height: ph + 20, background: "#8A6A3A", boxShadow: "0 12px 30px rgba(0,0,0,0.5)" }} />
+        <Img src={art("radeau")} style={{ position: "absolute", left: px, top: py, width: pw, height: ph }} />
       </div>
-      <div style={{ position: "absolute", left: 24, right: 24, top: 118, fontSize: 26, lineHeight: "30px", fontWeight: 600, letterSpacing: "-0.02em" }}>{MOL.title}</div>
-      <div style={{ position: "absolute", left: 24, right: 24, top: 154, fontSize: 13, lineHeight: "17px", color: A.muted }}>Les cases floues sont à trouver : touche-les pour leurs indices.</div>
-      <div style={{ position: "absolute", left: 16, top: 206 }}>
-        <div style={{ display: "flex", alignItems: "flex-end", gap }}>
-          <div style={{ width: label }} />
-          {MOL.cols.map((c, j) => <div key={c} style={{ width: cw, fontSize: 12.5, lineHeight: "15px", fontWeight: 600, paddingBottom: 4 }}><span style={mark(j === litCol)}>{c}</span></div>)}
-        </div>
-        {MOL.rows.map((r, i) => (
-          <div key={r} style={{ display: "flex", alignItems: "center", gap, marginTop: gap }}>
-            <div style={{ width: label, fontSize: 12.5, lineHeight: "15px", fontWeight: 600 }}><span style={mark(i === litRow)}>{r}</span></div>
-            {[0, 1, 2].map((j) => { const x = i * 3 + j, c = MOL.cells[x]; return <Cell key={c.k} k={c.k} title={c.title} w={cw} h={cw * 1.15} found={found[x] ?? 0} ring={x === ring || (rings[x] ?? 0) > 0.5} />; })}
-          </div>
-        ))}
-      </div>
-      <div style={{ position: "absolute", left: 16, right: 16, bottom: 34, height: 54, borderRadius: 27, background: A.ink, color: "#fff", display: "flex", alignItems: "center",
-        justifyContent: "center", gap: 10, fontSize: 17, fontWeight: 600 }}>
-        <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><circle cx="12" cy="13" r="3" /></svg>
-        Scanner une œuvre</div>
+      {corner(true, true)}{corner(false, true)}{corner(true, false)}{corner(false, false)}
+      <div style={{ position: "absolute", left: 159, top: 730, width: 72, height: 72, borderRadius: 36, border: `5px solid ${AP.on}`, boxSizing: "border-box" }} />
     </div>
   );
 };
-
-/** The collection: every museum's grid, full of paintings or still to fill. Laid out once, scrolled by `scroll`. */
-const SHELF: { g: number; found: number[] }[] = [
-  { g: 0, found: [DEMO, PLAYED[0], PLAYED[1]] }, { g: 3, found: [0, 1, 2, 3, 4, 5, 6, 7, 8] }, { g: 1, found: [0, 1, 2, 3] }, { g: 2, found: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
-  { g: 5, found: [0, 1, 2, 4, 6, 7] }, { g: 4, found: [0, 1, 2, 3] }, { g: 7, found: [0, 1, 2, 3] }, { g: 6, found: [0, 1] },
-];
-const CARD = (g: G) => {
-  const n = g.cols.length, label = 62, gap = 5, cw = (390 - 32 - 28 - label - n * gap) / n;
-  return { n, label, gap, cw, h: 14 + 46 + 8 + 44 + g.rows.length * (cw * 1.05 + gap) + 14 };
-};
-const SHELF_TOP = 130;
-const shelfY = SHELF.map((_, i) => SHELF_TOP + SHELF.slice(0, i).reduce((a, s) => a + CARD(GRIDS[s.g]).h + 14, 0));
-const Collection: React.FC<{ scroll: number }> = ({ scroll }) => (
-  <div style={{ position: "absolute", inset: 0, background: "#F7F6F3", color: A.ink, fontFamily: inter, overflow: "hidden" }}>
-    <div style={{ position: "absolute", left: 0, right: 0, top: -scroll }}>
-      <div style={{ position: "absolute", left: 24, top: 60, fontSize: 30, fontWeight: 600, letterSpacing: "-0.02em" }}>Mes grilles</div>
-      <div style={{ position: "absolute", left: 24, top: 98, fontSize: 13, color: A.muted }}>8 grilles commencées dans 7 musées de Paris</div>
-      {SHELF.map((s, i) => {
-        const g = GRIDS[s.g], L = CARD(g), done = s.found.length === g.cells.length;
-        return (
-          <div key={i} style={{ position: "absolute", left: 16, right: 16, top: shelfY[i], height: L.h, boxSizing: "border-box", padding: 14, borderRadius: 18, background: "#fff", border: `1px solid ${A.outline}` }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", height: 46 }}>
-              <div><div style={{ fontSize: 16, fontWeight: 600 }}>{g.museum}</div><div style={{ fontSize: 12.5, color: A.muted, marginTop: 2 }}>{g.title}</div></div>
-              <div style={{ height: 24, padding: "0 10px", borderRadius: 12, fontSize: 12, fontWeight: 600, display: "flex", alignItems: "center",
-                background: done ? A.ink : A.surface, color: done ? "#fff" : A.ink }}>{done ? "Complète" : `${s.found.length}/${g.cells.length}`}</div>
-            </div>
-            <div style={{ display: "flex", alignItems: "flex-end", gap: L.gap, marginTop: 8, height: 44 }}>
-              <div style={{ width: L.label }} />
-              {g.cols.map((c) => <div key={c} style={{ width: L.cw, fontSize: 10.5, lineHeight: "13px", fontWeight: 600, paddingBottom: 3 }}>{c}</div>)}
-            </div>
-            {g.rows.map((r, ri) => (
-              <div key={r} style={{ display: "flex", alignItems: "center", gap: L.gap, marginTop: L.gap }}>
-                <div style={{ width: L.label, fontSize: 10.5, lineHeight: "13px", fontWeight: 600 }}>{r}</div>
-                {g.cols.map((_, ci) => { const x = ri * L.n + ci, c = g.cells[x]; return <Cell key={c.k} k={c.k} title={c.title} w={L.cw} h={L.cw * 1.05} found={s.found.includes(x) ? 1 : 0} caption={false} />; })}
-              </div>
-            ))}
-          </div>
-        );
-      })}
+/** The found work: the painting, its title, the two tabs, its story said line by line (`line`: the line being said), the player. */
+const WorkScreen: React.FC<{ line: number; k: number }> = ({ line, k }) => {
+  const aw = 236, ah = aw * P.radeau;
+  return (
+    <div style={{ position: "absolute", inset: 0, background: AP.dark, color: AP.on, fontFamily: inter }}>
+      <Img src={art("radeau")} style={{ position: "absolute", left: (390 - aw) / 2, top: 64, width: aw, height: ah, borderRadius: 4, boxShadow: "0 10px 24px rgba(0,0,0,0.5)" }} />
+      <div style={{ position: "absolute", left: 28, right: 28, top: 64 + ah + 20, fontSize: 22, lineHeight: "26px", fontWeight: 600, letterSpacing: -0.4 }}>Le Radeau de la Méduse</div>
+      <div style={{ position: "absolute", left: 28, top: 64 + ah + 50, fontSize: 14, color: AP.mute }}>Théodore Géricault · 1819</div>
+      <div style={{ position: "absolute", left: 24, top: 64 + ah + 86, display: "flex", gap: 6 }}>
+        <div style={{ padding: "7px 14px", borderRadius: 999, background: AP.fill, fontSize: 14, fontWeight: 600 }}>Présentation</div>
+        <div style={{ padding: "7px 14px", borderRadius: 999, fontSize: 14, fontWeight: 600, color: AP.mute }}>Anecdotes · 3</div>
+      </div>
+      <div style={{ position: "absolute", left: 28, right: 28, top: 64 + ah + 140, height: 250, overflow: "hidden" }}>
+        <div style={{ transform: `translateY(${-Math.max(0, line - 0.6) * 62}px)` }}>
+          {STORY.map((tx, n) => (
+            <div key={n} style={{ fontSize: 18, lineHeight: "24px", fontWeight: 600, letterSpacing: -0.3, marginBottom: 14,
+              opacity: Math.abs(n - line) < 0.5 ? 1 : 0.35 }}>{tx}</div>
+          ))}
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 700, borderTop: `1px solid ${AP.line}` }} />
+      <div style={{ position: "absolute", left: 28, right: 28, top: 718, height: 4, borderRadius: 2, background: AP.fill }}>
+        <div style={{ width: `${8 + 30 * k}%`, height: "100%", borderRadius: 2, background: ACCENT }} />
+      </div>
+      <div style={{ position: "absolute", left: 167, top: 734, width: 56, height: 56, borderRadius: 28, background: ACCENT, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+        <div style={{ width: 6, height: 20, borderRadius: 2, background: DEEP }} /><div style={{ width: 6, height: 20, borderRadius: 2, background: DEEP }} />
+      </div>
+      <div style={{ position: "absolute", left: 16, right: 16, top: 798, height: 40, borderRadius: 20, background: AP.fill, display: "flex", alignItems: "center", paddingLeft: 18, fontSize: 15, color: "rgba(255,255,255,0.62)" }}>Pose ta question au Guide…</div>
     </div>
-  </div>
-);
+  );
+};
 
 /** A phone: the 390×844 screen in a black frame 470 wide, placed by its centre (cx, cy) and scale s. */
 const PK = 450 / 390;
@@ -208,8 +164,6 @@ const Phone: React.FC<{ cx: number; cy: number; s: number; rot?: number; childre
     <div style={{ width: 390, height: 844, transform: `scale(${PK})`, transformOrigin: "0 0", position: "relative" }}>{children}</div>
   </div>
 );
-/** Where the phone must sit, at scale s, for screen point (px, py) to land on video point (vx, vy). */
-const aim = (px: number, py: number, s: number, vx: number, vy: number) => ({ cx: vx - (10 + px * PK - 235) * s, cy: vy - (10 + py * PK - 497) * s, s });
 const mix = (a: { cx: number; cy: number; s: number }, b: { cx: number; cy: number; s: number }, k: number) =>
   ({ cx: a.cx + (b.cx - a.cx) * k, cy: a.cy + (b.cy - a.cy) * k, s: a.s + (b.s - a.s) * k });
 
@@ -262,16 +216,18 @@ const RoomView: React.FC<{ i: number; t: number; hook?: boolean }> = ({ i, t, ho
         );
       })}
       <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: HEAD, background: BG, opacity: ask }}>
-        <div style={{ position: "absolute", left: 70, top: 186, fontFamily: inter, fontSize: 38, fontWeight: 500, color: MUTE, opacity: head * (1 - choose) }}>{r.level}</div>
-        <div style={{ position: "absolute", left: 70, top: 186, fontFamily: inter, fontSize: 38, fontWeight: 600, color: INK, opacity: choose }}>Choisis le bon tableau</div>
+        <div style={{ position: "absolute", left: 70, top: 186, ...label, fontSize: 40, opacity: head * (1 - choose) }}>{r.level}</div>
+        <div style={{ position: "absolute", left: 70, top: 186, ...label, color: INK, fontSize: 40, opacity: choose }}>Choisis le bon tableau</div>
         <div style={{ ...gilt, position: "absolute", right: 70, top: 168, fontSize: 64, lineHeight: 1, fontVariantNumeric: "tabular-nums",
           opacity: fade(t, S.timer - 0.3, 0.4) * (1 - reveal) }}>{count}</div>
+        <div style={{ position: "absolute", left: 70, right: 70, top: 258, display: "flex", flexDirection: "column", gap: 18 }}>
         {r.clues.map((cl, n) => (
-          <div key={n} style={{ position: "absolute", left: 70, right: 70, top: 262 + n * 128, opacity: fade(t, n ? S.clue2 : S.qAt + 0.25, 0.4) }}>
-            <div style={{ fontFamily: inter, fontSize: 32, fontWeight: 500, color: MUTE }}>Indice {n + 1} :</div>
-            <div style={{ ...gilt, fontSize: 60, lineHeight: 1.1, marginTop: 4 }}>{cl}</div>
+          <div key={n} style={{ opacity: fade(t, n ? S.clue2 : S.qAt + 0.25, 0.4) }}>
+            <div style={{ ...label, fontSize: 34 }}>Indice {n + 1} :</div>
+            <div style={{ ...gilt, fontSize: 56, lineHeight: 1.05, marginTop: 2 }}>{cl}</div>
           </div>
         ))}
+        </div>
         <div style={{ position: "absolute", left: 0, right: 0, top: HEAD - 10, height: 10, opacity: fade(t, S.timer - 0.3, 0.4) * (1 - reveal) }}>
           <div style={{ width: `${left * 100}%`, height: "100%", background: INK }} />
         </div>
@@ -287,7 +243,7 @@ const Hook: React.FC<{ t: number }> = ({ t }) => {
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: HEAD - 10, background: BG, opacity: o }}>
       <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 230, fontSize: 84, lineHeight: 1.02 }}>Test de culture au Louvre</div>
-      <div style={{ position: "absolute", left: 70, right: 70, top: 424, fontFamily: inter, fontSize: 42, fontWeight: 500, color: MUTE,
+      <div style={{ position: "absolute", left: 70, right: 70, top: 424, ...label, fontSize: 46,
         opacity: fade(t, hookAt + word("hook", "trois"), 0.3) }}>3 niveaux, de facile à difficile</div>
     </div>
   );
@@ -311,43 +267,34 @@ const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
       <Img src={art(cd.k)} style={{ position: "absolute", left, top, width: pw, height: ph }} />
       <div style={{ opacity: titles }}>
         <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 1420, fontSize: 64, lineHeight: 1.05 }}>{r.title}</div>
-        <div style={{ position: "absolute", left: 70, right: 70, top: 1500, fontFamily: inter, fontSize: 40, fontWeight: 500, color: MUTE }}>{r.artist}</div>
+        <div style={{ position: "absolute", left: 70, right: 70, top: 1500, ...label, fontSize: 44 }}>{r.artist}</div>
       </div>
     </AbsoluteFill>
   );
 };
 
-// --- The app, between levels 2 and 3: the grid, every museum's grid, the brand; an hourglass counts down to level 3.
-const CTA = { chercher: word("cta", "chercher", true), chaque: word("cta", "chacun", true), histoire: word("cta", "histoire", true),
-  app: word("cta", "animart", true), join: word("cta", "waitlist", true) };
-const base = { cx: 540, cy: 1010, s: 1.25 };
-const LEFT = MOL.cells.map((_, x) => x).filter((x) => x !== DEMO && x !== PLAYED[0] && x !== PLAYED[1]);
+// --- The app, between levels 2 and 3: the camera scans the Radeau, its screen opens and tells its story; then the waitlist.
+const CTA = { scan: word("cta", "scannes", true), listen: word("cta", "écoutes", true), join: word("cta", "inscris", true) };
 const Cta: React.FC<{ t: number }> = ({ t }) => {
   const r = t - CTA_AT;
-  const toList = fade(r, CTA.chaque - 0.15, 0.5);
-  const scroll = interpolate(r, [CTA.chaque + 0.2, CTA.app], [0, shelfY[6] - 160], { ...clamp, easing: Easing.inOut(Easing.quad) });
-  const zin = ease(r, CTA.histoire - 0.3, CTA.histoire + 0.4), zout = ease(r, CTA.app - 0.6, CTA.app), brand = ease(r, CTA.app - 0.2, CTA.app + 0.5);
-  const close = aim(195, 520, 2.4, 540, 960);
-  const small = { cx: 540, cy: 760, s: 0.72 };
-  let Pp = mix(base, close, zin * (1 - zout));
-  Pp = mix(Pp, small, brand);
-  const found = MOL.cells.map((_, x) => (x === DEMO || x === PLAYED[0] || x === PLAYED[1] ? 1 : 0));
-  const step = (CTA.chaque - CTA.chercher) / LEFT.length;
-  const rings = MOL.cells.map((_, x) => (LEFT.includes(x) ? fade(r, CTA.chercher + LEFT.indexOf(x) * step, 0.05) : 0));
+  const lock = ease(r, CTA.scan - 0.1, CTA.scan + 0.35), open = ease(r, CTA.scan + 0.35, CTA.scan + 0.6);
+  const flash = interpolate(r, [CTA.scan + 0.3, CTA.scan + 0.38, CTA.scan + 0.7], [0, 0.85, 0], clamp);
+  const line = interpolate(r, [CTA.listen, CTA_END - CTA_AT], [0, 2.4], clamp);
+  const small = ease(r, CTA.join - 0.2, CTA.join + 0.4);
+  const Pp = mix({ cx: 540, cy: 960, s: 1.4 }, { cx: 540, cy: 760, s: 0.95 }, small);
   return (
-    <AbsoluteFill style={{ opacity: ease(r, 0, 0.45) * (1 - ease(t, CTA_END - 0.45, CTA_END)) }}>
-      <Blur />
+    <AbsoluteFill style={{ background: BG, opacity: ease(r, 0, 0.35) * (1 - ease(t, CTA_END - 0.4, CTA_END)) }}>
       <Phone cx={Pp.cx} cy={Pp.cy} s={Pp.s}>
-        <GridScreen found={found} rings={rings} />
-        <div style={{ position: "absolute", inset: 0, opacity: toList }}><Collection scroll={scroll} /></div>
+        <CameraScreen lock={lock} drift={Math.min(1, r / 2)} />
+        <div style={{ position: "absolute", inset: 0, opacity: open }}><WorkScreen line={line} k={interpolate(r, [CTA.listen, 8], [0, 1], clamp)} /></div>
+        <div style={{ position: "absolute", inset: 0, background: "#fff", opacity: flash }} />
       </Phone>
-      <Gilt o={brand} top={1250} size={110}>Animart</Gilt>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1386, textAlign: "center", fontFamily: inter, fontSize: 36, fontWeight: 500, color: C.paper, opacity: 0.8 * brand }}>Bientôt sur iPhone</div>
-      <Gilt o={fade(r, CTA.join - 0.1)} top={1450} size={52} italic>Inscris-toi à la waitlist, lien en bio</Gilt>
-      <div style={{ position: "absolute", left: "50%", top: 190, transform: "translateX(-50%)", display: "flex", alignItems: "center", gap: 18, padding: "14px 28px 14px 22px",
-        borderRadius: 16, background: "rgba(255,255,255,0.08)", opacity: fade(r, 0.3, 0.4) }}>
-        <Hourglass turn={ease(r, 0.3, 0.9)} k={interpolate(t, [CTA_AT + 0.9, CTA_END], [0, 1], clamp)} />
-        <div style={{ ...gilt, fontSize: 46, lineHeight: 1, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
+      <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 1300, textAlign: "center", fontSize: 96, opacity: small }}>Animart</div>
+      <Gilt o={fade(r, CTA.join, 0.35)} top={1420} size={52} italic>Inscris-toi à la waitlist, lien en bio</Gilt>
+      <div style={{ position: "absolute", left: "50%", top: 150, transform: "translateX(-50%)", display: "flex", alignItems: "center", gap: 18, padding: "12px 26px 12px 20px",
+        borderRadius: 16, background: "rgba(255,255,255,0.08)", opacity: fade(r, 0.2, 0.4) }}>
+        <Hourglass turn={ease(r, 0.2, 0.8)} k={interpolate(t, [CTA_AT + 0.8, CTA_END], [0, 1], clamp)} />
+        <div style={{ ...gilt, fontSize: 44, lineHeight: 1, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
           Niveau 3 dans {Math.max(1, Math.ceil(CTA_END - t))} s</div>
       </div>
     </AbsoluteFill>
@@ -371,7 +318,7 @@ const Fin: React.FC<{ t: number }> = ({ t }) => {
           return (
             <div key={n} style={{ position: "absolute", left: x, top: y, width: tw, opacity: fade(r, 0.1 + n * 0.12, 0.35) }}>
               <Img src={art(cd.k)} style={{ width: tw, height: th, objectFit: "cover", display: "block", outline: `3px solid ${GOLD}` }} />
-              <div style={{ marginTop: 12, textAlign: "center", fontFamily: inter, fontSize: 32, fontWeight: 500, color: MUTE }}>{rd.level.split(" : ")[0]}</div>
+              <div style={{ marginTop: 12, textAlign: "center", ...label, fontSize: 34 }}>{rd.level.split(" : ")[0]}</div>
             </div>
           );
         })}
