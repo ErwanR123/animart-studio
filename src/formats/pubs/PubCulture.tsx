@@ -86,6 +86,8 @@ const ROUNDS: Round[] = [
 // --- The hang: three full-width bands under the clues, as in the app (Inter on black, the works edge to edge).
 const HEAD = 560, BH = (H - HEAD) / 3; // the clues' band, then one band per candidate
 const bandTop = (j: number) => HEAD + j * BH;
+// Where the answer sits, whole, on its screen: fitted in W × 1180 around y 800. Its band grows straight into this box.
+const fit = (r: number) => { const w = Math.min(W, 1180 / r), h = w * r; return { w, h, left: (W - w) / 2, top: 800 - h / 2 }; };
 
 // --- Lettering: the app's type, Inter on black. Things fade in; only the bands and the phone move.
 const fade = (t: number, at: number, d = 0.25) => interpolate(t, [at, at + d], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
@@ -141,10 +143,11 @@ const RoomView: React.FC<{ i: number; t: number; hook?: boolean }> = ({ i, t, ho
     <AbsoluteFill style={{ background: BG }}>
       {r.cards.map((cd, j) => {
         const isA = j === r.answer, inn = ease(t, S.start + j * 0.1, S.start + j * 0.1 + 0.55);
-        const top = isA ? bandTop(j) * (1 - grow) : bandTop(j), h = isA ? BH + (H - BH) * grow : BH;
+        const to = fit(cd.r), g = isA ? grow : 0;
+        const left = to.left * g, top = bandTop(j) + (to.top - bandTop(j)) * g, w = W + (to.w - W) * g, h = BH + (to.h - BH) * g;
         return (
-          <div key={cd.k} style={{ position: "absolute", left: 0, width: W, top, height: h, overflow: "hidden", zIndex: isA ? 2 : 1,
-            transform: `translateX(${(1 - inn) * W}px)`, opacity: isA ? 1 : 1 - grow, borderTop: `6px solid ${BG}`, boxSizing: "border-box" }}>
+          <div key={cd.k} style={{ position: "absolute", left, width: w, top, height: h, overflow: "hidden", zIndex: isA ? 2 : 1,
+            transform: `translateX(${(1 - inn) * W}px)`, opacity: isA ? 1 : 1 - grow, borderTop: `${6 * (1 - g)}px solid ${BG}`, boxSizing: "border-box" }}>
             <Img src={art(cd.k)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: cd.pos, display: "block",
               filter: dims[j] ? `grayscale(${dims[j]}) brightness(${1 - 0.65 * dims[j]})` : undefined }} />
             <div style={{ ...gilt, position: "absolute", left: 44, top: 18, fontSize: 150, lineHeight: 1, textShadow: shade,
@@ -197,10 +200,9 @@ const Hook: React.FC<{ t: number }> = ({ t }) => {
 // --- The answer, full screen: the whole painting with its title, then a zoom on the detail the anecdote talks about.
 const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
   const S = SLOTS[i], r = ROUNDS[i], cd = r.cards[r.answer], f = r.focus;
-  const BOX = 1180, CY = 800; // the painting fits W × BOX above the title
-  const fw = Math.min(W, BOX / cd.r), drift = 1 + 0.06 * interpolate(t, [S.push + 0.6, S.end], [0, 1], clamp);
+  const CY = 800, fw = fit(cd.r).w, drift = 1 + 0.06 * interpolate(t, [S.push + 0.9, S.end], [0, 1], clamp);
   const at = f ? S.aAt + word(`a${i + 1}`, f.word, true) - 0.2 : 1e6;
-  const k = ease(t, at, at + 0.9) * (1 - ease(t, S.end - 0.9, S.end - 0.3));
+  const k = ease(t, at, at + 1.2); // stays on the detail; the screen fades to the next level
   const z = drift * (1 + ((f?.z ?? 1) - 1) * k);
   const pw = fw * z, ph = fw * cd.r * z;
   // Without zoom the painting is centred; zoomed, the detail comes to the centre.
