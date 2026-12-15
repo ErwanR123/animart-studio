@@ -49,8 +49,8 @@ const SLOTS: Slot[] = [1, 2, 3].map((n) => {
     t0 = CTA_END;
   }
   const start = n === 1 ? -100 : t0, qAt = t0, q = `q${n}`, a = `a${n}`; // the first room is already there at frame 0
-  const timer = qAt + dur(q) + 0.15, reveal = timer + TIMER, check2 = reveal, dim = reveal + 0.25, push = reveal + 2.3, aAt = reveal + 2.9;
-  // At the reveal, at once: both clues checked on every work (✓/✗) and the wrong ones dim; held ~2 s, then the answer opens.
+  const timer = qAt + dur(q) + 0.15, reveal = timer + TIMER, check2 = reveal, dim = reveal + 0.25, aAt = reveal + 0.05, push = reveal + 1.5;
+  // At the reveal, at once: both clues checked on every work (✓/✗), the wrong ones dim and the voice names the answer; then it opens.
   lines.push({ id: q, at: qAt }, { id: a, at: aAt });
   t0 = aAt + dur(a) + 0.6;
   return { start, qAt, clue2: qAt + word(q, "et"), timer, reveal, check2, dim, push, aAt, aDur: dur(a), end: t0 };
