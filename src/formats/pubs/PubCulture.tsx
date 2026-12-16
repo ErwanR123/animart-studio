@@ -281,15 +281,15 @@ const walkIn = (t: number, from: number, at: number, d: number, x: number) => {
   const q = Math.floor((t - at) * 12) / 12, k = Math.min(1, Math.max(0, q / d));
   return { left: from + (x - from) * k, top: k < 1 ? -Math.abs(Math.sin(q * 12 * Math.PI / 3)) * 14 : 0 };
 };
-/** The cut-outs: image size and where the mouth is, in the image's pixels (w = the mouth's width; side = a profile). */
+/** The cut-outs: image size and who they are. */
 const CUT = {
-  "kj-look": { iw: 721, ih: 1342, mx: 415, my: 235, w: 62, side: false, who: "elle" },
-  "kj-side": { iw: 621, ih: 1747, mx: 538, my: 336, w: 64, side: true, who: "elle" },
-  "tc-walk": { iw: 659, ih: 1233, mx: 304, my: 160, w: 46, side: true, who: "lui" },
-  "tc-close": { iw: 474, ih: 835, mx: 214, my: 221, w: 52, side: false, who: "lui" },
-  "tc-proud": { iw: 652, ih: 1180, mx: 228, my: 229, w: 44, side: false, who: "lui" },
+  "kj-look": { iw: 721, ih: 1342, who: "elle" },
+  "kj-side": { iw: 621, ih: 1747, who: "elle" },
+  "tc-walk": { iw: 659, ih: 1233, who: "lui" },
+  "tc-close": { iw: 474, ih: 835, who: "lui" },
+  "tc-proud": { iw: 652, ih: 1180, who: "lui" },
 } as const;
-/** Which drawn mouth shows at t: 0 = none (the photo's own mouth), else 1 « e », 2 « a », 3 « o »; it flaps on a 12 fps clock while a word is said. */
+/** The talking pose at t: 0 = still, else one of three held poses, changing on a 12 fps clock while a word is said. */
 const mouthAt = (t: number, who: "lui" | "elle") => {
   for (const x of TALK) {
     if (x.who !== who) continue;
@@ -300,26 +300,13 @@ const mouthAt = (t: number, who: "lui" | "elle") => {
   }
   return 0;
 };
-const Mouth: React.FC<{ k: number; size: number; side: boolean }> = ({ k, size, side }) => {
-  if (!k) return null;
-  const [rx, ry] = [[0, 0], [46, 16], [44, 30], [28, 34]][k];
-  return (
-    <svg viewBox="-60 -60 120 120" style={{ position: "absolute", left: -size * 0.6, top: -size * 0.6, width: size * 1.2, height: size * 1.2, overflow: "visible",
-      transform: side ? "scaleX(0.8) rotate(-6deg)" : undefined }}>
-      <ellipse rx={rx + 7} ry={ry + 7} fill="#F2ECDF" />
-      <ellipse rx={rx} ry={ry} fill="#5A1418" stroke="#1E0A0A" strokeWidth={4} />
-      {ry > 20 && <ellipse cy={ry * 0.55} rx={rx * 0.6} ry={ry * 0.35} fill="#C9474F" />}
-      <path d={`M ${-rx * 0.8} ${-ry * 0.62} Q 0 ${-ry * 1.05} ${rx * 0.8} ${-ry * 0.62} L ${rx * 0.7} ${-ry * 0.35} Q 0 ${-ry * 0.6} ${-rx * 0.7} ${-ry * 0.35} Z`} fill="#FFFFFF" />
-    </svg>
-  );
-};
-/** A cut-out with its drawn mouth; transforms move both together. */
+/** A cut-out that bobs in held steps on each word it says (the user found drawn mouths ugly). */
 const Cut: React.FC<{ n: keyof typeof CUT; t: number; left: number; top: number; height: number; style?: React.CSSProperties }> = ({ n, t, left, top, height, style }) => {
   const c = CUT[n], s = height / c.ih;
   return (
     <div style={{ position: "absolute", left, top, height, width: c.iw * s, ...style }}>
-      <Img src={cel(n)} style={{ position: "absolute", left: 0, top: 0, height }} />
-      <div style={{ position: "absolute", left: c.mx * s, top: c.my * s }}><Mouth k={mouthAt(t, c.who)} size={c.w * s * 1.45} side={c.side} /></div>
+      <Img src={cel(n)} style={{ position: "absolute", left: 0, top: 0, height, transformOrigin: "50% 100%",
+        transform: ["none", "none", "translateY(-9px) rotate(-1.2deg)", "translateY(-4px) rotate(0.8deg)"][mouthAt(t, c.who)] }} />
     </div>
   );
 };
