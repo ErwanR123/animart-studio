@@ -1,0 +1,106 @@
+{
+ "voice": "gemini:gemini-3.8-flash-tts",
+ "segments": [
+  {
+   "id": "e1",
+   "start": 0.0,
+   "end": 2.0788439999999997
+  },
+  {
+   "id": "e2",
+   "start": 2.428844,
+   "end": 4.325805
+  },
+  {
+   "id": "e3",
+   "start": 4.675805,
+   "end": 5.552562000000001
+  }
+ ],
+ "words": [
+  {
+   "text": "Wow…",
+   "start": 0.0,
+   "end": 0.38,
+   "segment": "e1"
+  },
+  {
+   "text": "t'es",
+   "start": 0.78,
+   "end": 0.98,
+   "segment": "e1"
+  },
+  {
+   "text": "trop",
+   "start": 0.98,
+   "end": 1.26,
+   "segment": "e1"
+  },
+  {
+   "text": "cultivé.",
+   "start": 1.26,
+   "end": 1.92,
+   "segment": "e1"
+  },
+  {
+   "text": "Hm…",
+   "start": 2.428844,
+   "end": 2.428844,
+   "segment": "e2"
+  },
+  {
+   "text": "c'est",
+   "start": 2.428844,
+   "end": 3.2488439999999996,
+   "segment": "e2"
+  },
+  {
+   "text": "pas",
+   "start": 3.2488439999999996,
+   "end": 3.3688439999999997,
+   "segment": "e2"
+  },
+  {
+   "text": "une",
+   "start": 3.3688439999999997,
+   "end": 3.508844,
+   "segment": "e2"
+  },
+  {
+   "text": "couronne,",
+   "start": 3.508844,
+   "end": 3.968844,
+   "segment": "e2"
+  },
+  {
+   "text": "ça",
+   "start": 4.088844,
+   "end": 4.188844,
+   "segment": "e2"
+  },
+  {
+   "text": "?",
+   "start": 4.188844,
+   "end": 4.325805,
+   "segment": "e2"
+  },
+  {
+   "text": "Oh",
+   "start": 4.675805,
+   "end": 4.855805,
+   "segment": "e3"
+  },
+  {
+   "text": "my",
+   "start": 4.915805000000001,
+   "end": 4.975805,
+   "segment": "e3"
+  },
+  {
+   "text": "god.",
+   "start": 4.915805000000001,
+   "end": 5.235805000000001,
+   "segment": "e3"
+  }
+ ]
+}

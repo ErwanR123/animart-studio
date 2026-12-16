@@ -1,0 +1,9 @@
+{
+  "voice": "Leda",
+  "style": "A young American woman speaking French with a strong American accent, on a date at the Louvre, half whispering like in a museum. First line: genuinely impressed, a little dreamy. Second line: starting to doubt, slow and puzzled. Third line: flat, deadpan, totally unimpressed.",
+  "segments": [
+    { "id": "e1", "text": "Wow… t'es trop cultivé.", "take": 1 },
+    { "id": "e2", "text": "Hm… c'est pas une couronne, ça ?", "take": 1 },
+    { "id": "e3", "text": "Oh my god.", "take": 1 }
+  ]
+}

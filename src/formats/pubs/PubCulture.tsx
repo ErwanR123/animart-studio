@@ -9,8 +9,10 @@ import { Audio } from "@remotion/media";
 import { AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { loadFont } from "@remotion/google-fonts/Inter";
 import { loadFont as loadBodoni } from "@remotion/google-fonts/BodoniModa";
-import { display, sans } from "../../fonts";
+import { display, poster, sans } from "../../fonts";
 import voice from "../../../public/voice/PubCulture.json";
+import luiV from "../../../public/voice/PubCultureLui.json";
+import elleV from "../../../public/voice/PubCultureElle.json";
 import { spring } from "remotion";
 import { Phone as ScanPhone } from "../details/app";
 import CANA_REEL from "../details/reels/cana.json";
@@ -38,10 +40,24 @@ const word = (id: string, w: string, loose = false) => {
 };
 const TIMER = 3;
 const lines: { id: string; at: number }[] = [];
-// The skit: three narrated lines, an awkward pause before « Gênant. », then the hook over the first level's works.
-const SK1 = 0.1, SK2 = SK1 + dur("s1") + 0.15, SK3 = SK2 + dur("s2") + 0.75; // the pause is the joke
-const hookAt = SK3 + dur("s3") + 0.35, BANDS = hookAt - 0.1;
-lines.push({ id: "s1", at: SK1 }, { id: "s2", at: SK2 }, { id: "s3", at: SK3 }, { id: "hook", at: hookAt });
+// The skit, in the action (no narrator): his three French references, her three answers, then the stamp and the hook.
+type VJ = typeof luiV;
+const vseg = (v: VJ, id: string) => v.segments.find((x) => x.id === id)!;
+const vdur = (v: VJ, id: string) => vseg(v, id).end - vseg(v, id).start;
+const TALK: { v: VJ; file: string; id: string; at: number; who: "lui" | "elle" }[] = [];
+let sk = 0.1;
+const say = (who: "lui" | "elle", id: string, after: number) => {
+  const v = (who === "lui" ? luiV : elleV) as VJ;
+  TALK.push({ v, file: `voice/PubCulture${who === "lui" ? "Lui" : "Elle"}.mp3`, id, at: sk, who });
+  const at = sk; sk += vdur(v, id) + after; return at;
+};
+say("lui", "l1", 0.15);
+const E1 = say("elle", "e1", 0.3), L2 = say("lui", "l2", 0.25);
+say("elle", "e2", 0.3);
+const L3 = say("lui", "l3", 0.55); // the pause before « Oh my god. » is the joke
+say("elle", "e3", 0.15);
+const STAMP = sk, hookAt = STAMP + 0.75, BANDS = hookAt - 0.1;
+lines.push({ id: "hook", at: hookAt });
 let t0 = hookAt + dur("hook") + 0.25;
 type Slot = { start: number; qAt: number; clue2: number; timer: number; reveal: number; check2: number; dim: number; push: number; aAt: number; aDur: number; end: number };
 let CTA_AT = 0, CTA_END = 0;
@@ -64,10 +80,9 @@ const LOOP = 0.9; // back to the first frame
 // Captions for the answers only (the questions, the ad and the end already have their words on screen): clauses cut at
 // punctuation, short neighbours joined, long ones halved; each stays until the next one starts.
 const CAPS: { at: number; end: number; text: string }[] = [];
-for (const id of ["s1", "s2", "s3", "a1", "a2", "a3"]) {
+for (const id of ["a1", "a2", "a3"]) {
   const at = lines.find((l) => l.id === id)!.at - seg(id).start;
   let ws = voice.words.filter((w) => w.segment === id);
-  if (id === "s2") ws = ws.slice(0, ws.findIndex((w) => w.text.endsWith(":")) + 1); // his line goes on the yellow tape
   type Wd = (typeof ws)[number];
   const txt = (g: Wd[]) => g.map((x) => x.text).join(" ");
   const clauses: Wd[][] = [[]];
@@ -226,50 +241,79 @@ const pop = (t: number, at: number) => { // 12 drawings a second: 0 → 1.18 →
   return q < 0 ? 0 : ([0.35, 0.8, 1.18, 1.06, 0.97][q] ?? 1);
 };
 const SKIT_SFX = [
-  { at: SK2, file: "sfx/sticker/pop.wav", v: 0.35 },
-  { at: SK2 + word("s2", "caprio", true) + 0.25, file: "sfx/accents/swish-2.wav", v: 0.3 },
-  { at: SK3 - 0.04, file: "sfx/app/stamp.wav", v: 0.5 },
+  { at: L2 - 0.12, file: "sfx/accents/swish-1.wav", v: 0.3 },
+  { at: L3 - 0.12, file: "sfx/accents/swish-3.wav", v: 0.3 },
+  { at: STAMP - 0.04, file: "sfx/app/stamp.wav", v: 0.5 },
 ];
 const Cover: React.FC<{ src: string; r: number; z: number }> = ({ src, r, z }) => { // a photo filling the frame (r = w / h)
   const h = Math.max(H, W / r), w = h * r;
   return <Img src={src} style={{ position: "absolute", left: (W - w) / 2, top: (H - h) / 2, width: w, height: h, transform: `scale(${z})` }} />;
 };
+/** A line of dialogue on tape, word by word as it is said: his on yellow, hers on white (bible/vox.md §7: no lip sync). */
+const Tape: React.FC<{ t: number; n: number; style: React.CSSProperties }> = ({ t, n, style }) => {
+  const x = TALK[n], sg = vseg(x.v, x.id), ws = x.v.words.filter((w) => w.segment === x.id);
+  const shown = ws.filter((w) => t >= x.at + w.start - sg.start - 0.05).map((w) => w.text).join(" ");
+  if (!shown) return null;
+  const lui = x.who === "lui";
+  return (
+    <div style={{ position: "absolute", transform: `rotate(${lui ? -2 : 1.5}deg)`, ...style }}>
+      <span style={{ fontFamily: lui ? display : sans, fontWeight: lui ? 900 : 800, fontSize: lui ? 60 : 52, lineHeight: 1.4, color: "#141414",
+        background: lui ? "#F5D63D" : "#FFFFFF", padding: "4px 16px", boxShadow: "0 4px 12px rgba(0,0,0,0.35)",
+        boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}>{shown}</span>
+    </div>
+  );
+};
+/** A cut-out walking in from the left in held steps (12 drawings a second, a small hop per step), stopping at x. */
+const walkIn = (t: number, from: number, at: number, d: number, x: number) => {
+  const q = Math.floor((t - at) * 12) / 12, k = Math.min(1, Math.max(0, q / d));
+  return { left: from + (x - from) * k, top: k < 1 ? -Math.abs(Math.sin(q * 12 * Math.PI / 3)) * 14 : 0 };
+};
 const Skit: React.FC<{ t: number }> = ({ t }) => {
-  const out = 1 - ease(t, BANDS, BANDS + 0.45);
-  const piece = (at: number, extra = "") => { const p = pop(t, at); return { opacity: p > 0 ? 1 : 0, transform: `scale(${p}) ${extra}` }; };
-  if (t < SK2 - 0.04) { // the couple at the Louvre
+  const out = 1 - ease(t, BANDS, BANDS + 0.45), herIn = (at: number) => (1 - Math.min(1, pop(t, at))) * 1500;
+  const bot = (h: number) => 1920 - h;
+  if (t < L2 - 0.12) { // the Victoire de Samothrace: he walks in and explains it
+    const w = walkIn(t, 250, -0.2, 1.1, 470);
     return (
       <AbsoluteFill style={{ background: BG, opacity: out }}>
-        <Cover src={staticFile("art/culture/bg-pyramide.jpg")} r={1600 / 2000} z={1.04 + 0.03 * t / 3} />
-        <Img src={cel("couple")} style={{ position: "absolute", left: 70, top: 1920 - 980, width: 940, transformOrigin: "50% 100%", transform: `scale(${1 + 0.02 * t / 3})` }} />
+        <Cover src={staticFile("art/culture/bg-victoire.jpg")} r={1920 / 2549} z={1.03 + 0.03 * t / 4} />
+        <Img src={cel("kj-look")} style={{ position: "absolute", left: -60, top: bot(1250), height: 1250, transform: `translateY(${herIn(E1 - 0.3)}px)` }} />
+        <Img src={cel("tc-walk")} style={{ position: "absolute", left: w.left, top: bot(1300) + w.top, height: 1300 }} />
+        <Tape t={t} n={0} style={{ left: 60, right: 60, top: 300 }} />
+        <Tape t={t} n={1} style={{ left: 60, right: 300, top: 1380 }} />
       </AbsoluteFill>
     );
   }
-  // In the gallery: he shows off on the tape, she turns to him, a pause, the stamp.
-  const ws = voice.words.filter((w) => w.segment === "s2"), from = ws.findIndex((w) => w.text.startsWith("«"));
-  const done = t >= SK2 + dur("s2") - 0.1;
-  const said = ws.slice(from).filter((w) => t >= lines.find((l) => l.id === "s2")!.at + w.start - seg("s2").start).map((w) => w.text.replace(/[«»]/g, "").trim()).join(" ");
-  const herAt = SK2 + word("s2", "caprio", true) + 0.25, stamp = pop(t, SK3 - 0.04);
-  const push = t >= SK3 - 0.04 ? 1.06 : 1 + 0.03 * (t - SK2) / 3;
+  if (t < L3 - 0.12) { // the Sacre: « le mariage de Napoléon avec Joséphine Baker »
+    const pw = 1500, ph = pw * P.sacre;
+    return (
+      <AbsoluteFill style={{ background: "#2A2622", opacity: out }}>
+        <Img src={art("sacre")} style={{ position: "absolute", left: (W - pw) / 2 - 60, top: 120, width: pw, height: ph, border: "14px solid #8C7650",
+          transform: `scale(${1 + 0.03 * (t - L2) / 4})` }} />
+        <Img src={cel("kj-side")} style={{ position: "absolute", left: -90, top: bot(1150), height: 1150 }} />
+        <Img src={cel("tc-close")} style={{ position: "absolute", left: 470, top: bot(1060), height: 1060, transformOrigin: "50% 100%", transform: `scale(${pop(t, L2 - 0.12) || 0})` }} />
+        <Tape t={t} n={2} style={{ left: 300, right: 40, top: 520 }} />
+        <Tape t={t} n={3} style={{ left: 40, right: 420, top: 1480 }} />
+      </AbsoluteFill>
+    );
+  }
+  // The Grande Galerie: Léonard de Caprio, the pause, « Oh my god. », the stamp.
+  const stamp = pop(t, STAMP - 0.04), push = t >= STAMP - 0.04 ? 1.06 : 1 + 0.03 * (t - L3) / 3;
   return (
     <AbsoluteFill style={{ background: BG, opacity: out }}>
       <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: "62% 45%" }}>
         <Cover src={staticFile("art/culture/bg-galerie.jpg")} r={1} z={1.02} />
-        <Img src={cel("kj-side")} style={{ position: "absolute", left: -70, top: 1920 - 1330, height: 1330,
-          transform: `translateY(${(1 - Math.min(1, pop(t, herAt))) * 1500}px)` }} />
-        <Img src={cel("tc-proud")} style={{ position: "absolute", left: 400, top: 1920 - 1260, height: 1260, transformOrigin: "50% 100%", ...piece(SK2) }} />
+        <Img src={cel("kj-side")} style={{ position: "absolute", left: -70, top: bot(1330), height: 1330 }} />
+        <Img src={cel("tc-proud")} style={{ position: "absolute", left: 400, top: bot(1260), height: 1260, transformOrigin: "50% 100%", transform: `scale(${pop(t, L3 - 0.12) || 0})` }} />
         {stamp > 0 && (
           <svg viewBox="0 0 100 100" style={{ position: "absolute", left: 470, top: 760, width: 560, height: 560, transform: `scale(${stamp}) rotate(-8deg)`, opacity: 0.92 }}>
             <path d="M14 14 L86 86 M86 14 L14 86" stroke="#E0322B" strokeWidth={15} strokeLinecap="round" />
           </svg>
         )}
       </AbsoluteFill>
-      {said && (
-        <div style={{ position: "absolute", left: 300, right: 50, top: 400, transform: "rotate(-2deg)" }}>
-          <span style={{ fontFamily: display, fontWeight: 900, fontSize: 64, lineHeight: 1.35, color: "#141414", background: "#F5D63D", padding: "4px 18px",
-            boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone", boxShadow: "0 4px 12px rgba(0,0,0,0.35)" }}>« {said}{done ? " »" : ""}</span>
-        </div>
-      )}
+      <Tape t={t} n={4} style={{ left: 300, right: 50, top: 380 }} />
+      <Tape t={t} n={5} style={{ left: 60, right: 500, top: 1230 }} />
+      {stamp > 0 && <div style={{ position: "absolute", left: 0, right: 0, bottom: 380, textAlign: "center", transform: `scale(${stamp}) rotate(-3deg)` }}>
+        <span style={{ fontFamily: poster, fontSize: 130, color: "#fff", background: "#E0322B", padding: "0 30px" }}>GÊNANT.</span></div>}
     </AbsoluteFill>
   );
 };
@@ -406,6 +450,11 @@ export const PubCulture: React.FC = () => {
       {lines.map((l) => (
         <Sequence key={l.id} from={s2f(l.at)} durationInFrames={s2f(dur(l.id)) + 6} layout="none">
           <Audio src={staticFile("voice/PubCulture.mp3")} trimBefore={s2f(seg(l.id).start)} />
+        </Sequence>
+      ))}
+      {TALK.map((x, k) => (
+        <Sequence key={`t${k}`} from={s2f(x.at)} durationInFrames={s2f(vdur(x.v, x.id)) + 6} layout="none">
+          <Audio src={staticFile(x.file)} trimBefore={s2f(vseg(x.v, x.id).start)} />
         </Sequence>
       ))}
       {SKIT_SFX.map((x, k) => <Sfx key={`s${k}`} at={x.at} file={x.file} volume={x.v} len={0.8} />)}

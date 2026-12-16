@@ -3,21 +3,6 @@
   "style": "Spontaneous spoken French, a guy in his twenties telling a friend about a game he found, talking fast and easy like in a TikTok voice-over, not reading. The opening line calm and clear, every word easy to catch; after that a quick, lively natural pace, sentences flow into each other, uneven real-life intonation: some words rushed, a little laugh in the voice on the funny parts, sentence ends drop casually. Never the regular up-down melody of a narrator reading text aloud, never an announcer.",
   "segments": [
     {
-      "id": "s1",
-      "text": "Premier date : il l'emmène au Louvre.",
-      "take": 1
-    },
-    {
-      "id": "s2",
-      "text": "Et pour l'impressionner, il lui sort : « Mon peintre préféré, c'est Léonard de Caprio. »",
-      "take": 1
-    },
-    {
-      "id": "s3",
-      "text": "Gênant.",
-      "take": 1
-    },
-    {
       "id": "hook",
       "text": "Et toi, t'as le niveau ? Trois questions : à chaque fois, un seul tableau colle aux deux indices.",
       "take": 1

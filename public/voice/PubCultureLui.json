@@ -1,0 +1,220 @@
+{
+ "voice": "gemini:gemini-3.8-flash-tts",
+ "segments": [
+  {
+   "id": "l1",
+   "start": 0.0,
+   "end": 4.050000000000001
+  },
+  {
+   "id": "l2",
+   "start": 4.4,
+   "end": 8.083923
+  },
+  {
+   "id": "l3",
+   "start": 8.433923,
+   "end": 11.908345
+  }
+ ],
+ "words": [
+  {
+   "text": "Tu",
+   "start": 0.0,
+   "end": 0.08,
+   "segment": "l1"
+  },
+  {
+   "text": "vois,",
+   "start": 0.08,
+   "end": 0.22,
+   "segment": "l1"
+  },
+  {
+   "text": "elle",
+   "start": 0.62,
+   "end": 0.72,
+   "segment": "l1"
+  },
+  {
+   "text": "a",
+   "start": 0.8,
+   "end": 0.8,
+   "segment": "l1"
+  },
+  {
+   "text": "pas",
+   "start": 0.8,
+   "end": 0.92,
+   "segment": "l1"
+  },
+  {
+   "text": "de",
+   "start": 0.92,
+   "end": 1.02,
+   "segment": "l1"
+  },
+  {
+   "text": "tête…",
+   "start": 1.02,
+   "end": 1.2,
+   "segment": "l1"
+  },
+  {
+   "text": "comme",
+   "start": 1.58,
+   "end": 1.84,
+   "segment": "l1"
+  },
+  {
+   "text": "Marie-Antoinette.",
+   "start": 1.84,
+   "end": 2.42,
+   "segment": "l1"
+  },
+  {
+   "text": "C'est",
+   "start": 2.74,
+   "end": 3.0,
+   "segment": "l1"
+  },
+  {
+   "text": "très",
+   "start": 3.0,
+   "end": 3.28,
+   "segment": "l1"
+  },
+  {
+   "text": "français,",
+   "start": 3.28,
+   "end": 3.52,
+   "segment": "l1"
+  },
+  {
+   "text": "ça.",
+   "start": 3.52,
+   "end": 3.7,
+   "segment": "l1"
+  },
+  {
+   "text": "Et",
+   "start": 4.4,
+   "end": 4.6000000000000005,
+   "segment": "l2"
+  },
+  {
+   "text": "ça,",
+   "start": 4.6000000000000005,
+   "end": 4.960000000000001,
+   "segment": "l2"
+  },
+  {
+   "text": "c'est",
+   "start": 5.32,
+   "end": 5.7,
+   "segment": "l2"
+  },
+  {
+   "text": "le",
+   "start": 5.7,
+   "end": 5.78,
+   "segment": "l2"
+  },
+  {
+   "text": "mariage",
+   "start": 5.78,
+   "end": 6.2,
+   "segment": "l2"
+  },
+  {
+   "text": "de",
+   "start": 6.2,
+   "end": 6.300000000000001,
+   "segment": "l2"
+  },
+  {
+   "text": "Napoléon…",
+   "start": 6.300000000000001,
+   "end": 6.76,
+   "segment": "l2"
+  },
+  {
+   "text": "avec",
+   "start": 6.76,
+   "end": 7.120000000000001,
+   "segment": "l2"
+  },
+  {
+   "text": "Joséphine",
+   "start": 7.120000000000001,
+   "end": 7.620000000000001,
+   "segment": "l2"
+  },
+  {
+   "text": "Baker.",
+   "start": 7.620000000000001,
+   "end": 7.78,
+   "segment": "l2"
+  },
+  {
+   "text": "Moi,",
+   "start": 8.433923,
+   "end": 8.613923,
+   "segment": "l3"
+  },
+  {
+   "text": "mon",
+   "start": 9.033923,
+   "end": 9.173923,
+   "segment": "l3"
+  },
+  {
+   "text": "peintre",
+   "start": 9.173923,
+   "end": 9.433923,
+   "segment": "l3"
+  },
+  {
+   "text": "préféré,",
+   "start": 9.433923,
+   "end": 9.833923,
+   "segment": "l3"
+  },
+  {
+   "text": "c'est",
+   "start": 10.113923,
+   "end": 10.233923,
+   "segment": "l3"
+  },
+  {
+   "text": "Léonard",
+   "start": 10.233923,
+   "end": 10.633923,
+   "segment": "l3"
+  },
+  {
+   "text": "de",
+   "start": 10.633923,
+   "end": 10.713923,
+   "segment": "l3"
+  },
+  {
+   "text": "Caprio.",
+   "start": 10.713923,
+   "end": 11.013923,
+   "segment": "l3"
+  },
+  {
+   "text": "Très",
+   "start": 11.293923,
+   "end": 11.493923,
+   "segment": "l3"
+  },
+  {
+   "text": "français.",
+   "start": 11.493923,
+   "end": 11.713923,
+   "segment": "l3"
+  }
+ ]
+}

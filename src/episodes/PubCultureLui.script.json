@@ -1,0 +1,9 @@
+{
+  "voice": "Fenrir",
+  "style": "A young American actor speaking French with a clear American accent, like in his French interviews: fluent but with American vowels and r's. On a date at the Louvre, showing off his French culture, very sure of himself, a bit smug and charming, half whispering like in a museum. Natural, playful, never an announcer.",
+  "segments": [
+    { "id": "l1", "text": "Tu vois, elle a pas de tête… comme Marie-Antoinette. C'est très français, ça.", "take": 1 },
+    { "id": "l2", "text": "Et ça, c'est le mariage de Napoléon… avec Joséphine Baker.", "take": 1 },
+    { "id": "l3", "text": "Moi, mon peintre préféré, c'est Léonard de Caprio. Très français.", "take": 1 }
+  ]
+}
