@@ -387,7 +387,7 @@ const Shot2: React.FC<{ t: number }> = ({ t }) => { // the Sacre, framed on Napo
         <Img src={art("sacre")} style={{ position: "absolute", width: pw, height: ph, left: (W - 60) / 2 - 0.53 * pw, top: WH / 2 - 0.64 * ph }} />
         <Prop n="baker" t={t} at={vw(2, "Baker")} x={BAKER.x} y={BAKER.y} w={BAKER.w} r={-4} />
       </div>
-      <Ring t={t} at={vw(3, "couronne") - 0.05} x={CROWN.x} y={CROWN.y} rx={95} ry={72} />
+      <Ring t={t} at={vw(3, "couronne") - 0.05} x={CROWN.x} y={CROWN.y} rx={78} ry={62} />
       <Cut n="kj-side" t={t} left={-90} top={bot(960)} height={960} />
       <Cut n="tc-close" t={t} left={470} top={bot(820)} height={820} style={{ transformOrigin: "50% 100%", transform: `scale(${pop(t, T2) || 0})` }} />
       <Tape t={t} n={2} style={{ left: 300, right: 40, top: 905 }} />
@@ -395,7 +395,7 @@ const Shot2: React.FC<{ t: number }> = ({ t }) => { // the Sacre, framed on Napo
     </AbsoluteFill>
   );
 };
-const BAKER = { x: 250, y: 560, w: 250 }, CROWN = { x: 717, y: 343 };
+const BAKER = { x: 250, y: 560, w: 250 }, CROWN = { x: 597, y: 338 }; // the crown in Napoléon's raised hands
 const Shot3: React.FC<{ t: number }> = ({ t }) => { // the Grande Galerie: Léonard de Caprio, the pause, a crash zoom on her face, « Oh my god. », the stamp
   const zoom = t >= PAUSE ? ZOOM : 1 + 0.03 * (t - L3) / 3;
   const ox = t >= PAUSE ? (ZOOM * FACE.x - AIM.x) / (ZOOM - 1) : 0.62 * W, oy = t >= PAUSE ? (ZOOM * FACE.y - AIM.y) / (ZOOM - 1) : 0.45 * H;
@@ -438,32 +438,6 @@ const Skit: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-
-// --- During each timer, the couple peeks in at the bottom: he taps a wrong work with a long paper arm (« c'est ça ! »), she shakes her head.
-const WRONG = [2, 0, 2]; // the work he is sure of, a wrong one each time
-const SHOULDER = { x: 850, y: 1790 }, HW = 250, HH = HW * 470 / 729; // the hand: a pointing hand with a lace cuff (Met, CC0)
-const Duo: React.FC<{ i: number; t: number }> = ({ i, t }) => {
-  const S = SLOTS[i], a = S.timer - 0.15, b = S.reveal;
-  if (t < a || t > b + 0.4) return null;
-  const q = (x: number) => Math.floor(x * 12) / 12;
-  const up = Math.min(1, q(t - a) / 0.25) * (1 - Math.min(1, Math.max(0, q(t - b) / 0.25))); // up from below, down at the reveal
-  const ty = bandTop(WRONG[i]) + BH * 0.45, tx = 520;
-  const dx = tx - SHOULDER.x, dy = ty - SHOULDER.y, dist = Math.hypot(dx, dy), rot = Math.atan2(dy, dx) * 180 / Math.PI - 180;
-  const reach = Math.min(1, Math.max(0, q(t - a - 0.3) / 0.25)), tap = [0, 18, 18, 0][Math.floor((t - a) * 12) % 4];
-  const L = Math.max(HW, (dist - 20) * reach + (reach === 1 ? tap : 0));
-  const shake = t > a + 0.6 ? [-7, 7][Math.floor((t - a) * 6) % 2] : 0;
-  return (
-    <AbsoluteFill style={{ transform: `translateY(${(1 - up) * 520}px)`, zIndex: 3 }}>
-      <div style={{ position: "absolute", left: SHOULDER.x, top: SHOULDER.y, transform: `rotate(${rot}deg)`, transformOrigin: "0 0" }}>
-        <div style={{ position: "absolute", left: -(L - HW * 0.88), top: -34, width: L - HW * 0.88, height: 68, background: "#161316",
-          border: "6px solid #F2ECDF", borderRadius: 12, boxSizing: "border-box" }} />
-        <Img src={prop("main")} style={{ position: "absolute", left: -L, top: -HH * 0.45, width: HW }} />
-      </div>
-      <Img src={cel("tc-close")} style={{ position: "absolute", left: 770, top: 1440, height: 700 }} />
-      <Img src={cel("kj-look")} style={{ position: "absolute", left: -170, top: 1650, height: 900, transformOrigin: "300px 120px", transform: `rotate(${shake}deg)` }} />
-    </AbsoluteFill>
-  );
-};
 
 // --- The answer, full screen: the whole painting with its title, then a zoom on the detail the anecdote talks about.
 const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
@@ -522,9 +496,30 @@ const CTA_SFX = () => [
   { at: CTA_AT, file: "sfx/accents/swish-4.wav", v: 0.35 },
   { at: CTA_AT + (s2f(CTA.scan) + 4) / FPS, file: "sfx/story/scan-ping.wav", v: 0.45 },
   { at: CTA_AT + word("cta", "inscris", true), file: "sfx/story/reel.wav", v: 0.35 },
+  { at: FIN_AT + 0.6, file: "sfx/sticker/pop.wav", v: 0.3 }, // the dunce cap lands
 ];
 
 // --- The end: « t'es allé jusqu'à quel niveau ? » over the three answers, then back to the first frame.
+/** He comes back at the end with a dunce's cap (the user's idea): paper, drawn, it drops on his head and wobbles. */
+const Dunce: React.FC<{ r: number }> = ({ r }) => {
+  const at = 0.35, q = Math.floor((r - at) * 12) / 12, fall = r < at ? 1 : Math.max(0, 1 - q / 0.25);
+  const wob = r < at + 0.25 ? 0 : [-5, 4, -2, 1, 0][Math.floor((r - at - 0.25) * 12)] ?? (Math.floor(r * 3) % 2 ? 1.5 : -1.5);
+  const k = pop(r, 0.1), sad = r >= at + 0.4 ? -5 : 0; // his head drops a little under the cap
+  return (
+    <div style={{ position: "absolute", left: 600, top: 1100, height: 820, width: 474 * 820 / 835, transformOrigin: "50% 100%", transform: `scale(${k}) rotate(${sad}deg)` }}>
+      <Img src={cel("tc-close")} style={{ position: "absolute", left: 0, top: 0, height: 820 }} />
+      {r >= at && (
+        <svg viewBox="0 0 100 150" style={{ position: "absolute", left: 95, top: -255 - fall * 600, width: 230, height: 345, overflow: "visible",
+          transform: `rotate(${12 + wob}deg)`, transformOrigin: "50% 95%" }}>
+          <path d="M50 4 L94 140 Q50 152 6 140 Z" fill="#F2ECDF" stroke="#1A1A1A" strokeWidth={4} strokeLinejoin="round" />
+          <text x="50" y="62" textAnchor="middle" fontFamily={poster} fontSize="26" fill="#E0322B">Â</text>
+          <text x="50" y="92" textAnchor="middle" fontFamily={poster} fontSize="26" fill="#E0322B">N</text>
+          <text x="50" y="122" textAnchor="middle" fontFamily={poster} fontSize="26" fill="#E0322B">E</text>
+        </svg>
+      )}
+    </div>
+  );
+};
 const Fin: React.FC<{ t: number }> = ({ t }) => {
   const r = t - FIN_AT, k = ease(t, FIN_END, END);
   const tw = 300, th = 300 * 0.66, gap = 24; // the three answers in a row
@@ -546,6 +541,7 @@ const Fin: React.FC<{ t: number }> = ({ t }) => {
           <div style={{ fontFamily: inter, fontSize: 44, fontWeight: 600, padding: "26px 52px", borderRadius: 999,
             background: tapped ? "transparent" : INK, color: tapped ? INK : BG, border: `3px solid ${INK}` }}>{tapped ? "Abonné ✓" : "+ Abonne-toi"}</div>
         </div>
+        <Dunce r={r} />
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -586,7 +582,6 @@ export const PubCulture: React.FC = () => {
       {i >= 0 ? (
         <>
           {t < S.push + 0.95 && <RoomView i={i} t={t} hook={i === 0 && t < S.qAt} />}
-          <Duo i={i} t={t} />
           {t >= S.push + 0.3 && <Reveal i={i} t={t} />}
           {i === 0 && <Hook t={t} />}
           {i === 0 && t < BANDS + 0.5 && <Skit t={t} />}

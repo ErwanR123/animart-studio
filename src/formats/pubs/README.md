@@ -177,5 +177,5 @@ Level 1 clues: histoire vraie × sur l'eau; level 2: plus de 9 m de large × Bib
 ### PubCulture, skit gags and quiz duo (2026-12-16)
 Props in `public/art/culture/props/` (Wikimedia Commons): beret « Black beret.jpg » (CC BY-SA 3.0), baguette « Bagietka.jpg » (CC BY-SA 3.0),
 sunglasses « Black sun glasses.jpg » (CC BY-SA 4.0), Joséphine Baker « photo Henri Manuel » (public domain), Vigée Le Brun « Marie-Antoinette à la rose »
-(public domain), Leonardo's presumed self-portrait (public domain), the pointing hand from « Marinus Willett » (Met, CC0). During each timer he taps a
-wrong work (WRONG in PubCulture.tsx) and she shakes her head; drawn mouths were tried and dropped (the user: they looked bad).
+(public domain), Leonardo's presumed self-portrait (public domain), the pointing hand from « Marinus Willett » (Met, CC0). The quiz duo (he tapped a
+wrong work during each timer) was dropped: it confused more than it helped; he comes back on the end screen in a dunce cap instead. Drawn mouths were tried and dropped (the user: they looked bad).
