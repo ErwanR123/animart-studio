@@ -3,8 +3,23 @@
   "style": "Spontaneous spoken French, a guy in his twenties telling a friend about a game he found, talking fast and easy like in a TikTok voice-over, not reading. The opening line calm and clear, every word easy to catch; after that a quick, lively natural pace, sentences flow into each other, uneven real-life intonation: some words rushed, a little laugh in the voice on the funny parts, sentence ends drop casually. Never the regular up-down melody of a narrator reading text aloud, never an announcer.",
   "segments": [
     {
+      "id": "s1",
+      "text": "Premier date entre Timothée Chalamet et Kylie Jenner : il l'emmène au Louvre.",
+      "take": 1
+    },
+    {
+      "id": "s2",
+      "text": "Et pour l'impressionner, il lui sort : « Mon peintre préféré, c'est Léonard de Caprio. »",
+      "take": 1
+    },
+    {
+      "id": "s3",
+      "text": "Gênant.",
+      "take": 1
+    },
+    {
       "id": "hook",
-      "text": "Trois questions pour tester ta culture de l'art. À chaque fois, y a un seul tableau qui colle aux deux indices.",
+      "text": "Et toi, t'as le niveau ? Trois questions : à chaque fois, un seul tableau colle aux deux indices.",
       "take": 1
     },
     {
@@ -28,12 +43,6 @@
       "take": 1
     },
     {
-      "id": "cta",
-      "text": "Au musée, tu scannes un tableau, et l'appli Animart te raconte son histoire. Inscris-toi à la waitlist, lien en bio.",
-      "take": 1,
-      "say": "Au musée, tu scannes un tableau, et l'appli Animarte te raconte son histoire. Inscris-toi à la waitlist, lien en bio."
-    },
-    {
       "id": "q3",
       "text": "Niveau trois. Lequel a été peint par un mec qui a tué quelqu'un… et montre quelqu'un qui se fait voler ?",
       "take": 1
@@ -44,8 +53,14 @@
       "take": 1
     },
     {
+      "id": "cta",
+      "text": "Au musée, tu scannes un tableau, et l'appli Animart te raconte son histoire. Inscris-toi à la waitlist, lien en bio.",
+      "take": 1,
+      "say": "Au musée, tu scannes un tableau, et l'appli Animarte te raconte son histoire. Inscris-toi à la waitlist, lien en bio."
+    },
+    {
       "id": "end",
-      "text": "Abonne-toi : chaque jour, un nouveau test pour développer ta culture de l'art.",
+      "text": "Abonne-toi : chaque jour, un nouveau test pour développer ta culture de l'art. Et envoie-la à ton pote qui fait le malin au musée.",
       "take": 1
     }
   ]

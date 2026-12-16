@@ -1,13 +1,15 @@
 // « Pubs » format, culture-test version (README.md, same folder), episode 2 of the quiz series, 2026-12-14.
 // Same gallery, gold lettering and app as PubQuiz; the clues are culture, not sight: painter, century, story.
-// Three levels from easy to hard; the app (the Détails reels' scan) comes between levels 2 and 3, the end asks to follow.
-// Hook: « Trois questions pour tester ta culture de l'art. » then the rule. The answers are captioned for muted viewers.
+// Opens on a paper cut-out skit (the user's pick, 2026-12-16): « Premier date entre Timothée Chalamet et Kylie Jenner »,
+// cut-outs from one red-carpet video so they always look the same; he says something silly, « Gênant. », then
+// « Et toi, t'as le niveau ? » and the three levels. The app's ad (the Détails reels' scan) and the follow come at the end.
 // Voice src/episodes/PubCulture.script.json (Gemini « Achird », one take for the whole script); bed Chopin, a riser on each timer.
 import React from "react";
 import { Audio } from "@remotion/media";
 import { AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { loadFont } from "@remotion/google-fonts/Inter";
 import { loadFont as loadBodoni } from "@remotion/google-fonts/BodoniModa";
+import { display, sans } from "../../fonts";
 import voice from "../../../public/voice/PubCulture.json";
 import { spring } from "remotion";
 import { Phone as ScanPhone } from "../details/app";
@@ -36,25 +38,25 @@ const word = (id: string, w: string, loose = false) => {
 };
 const TIMER = 3;
 const lines: { id: string; at: number }[] = [];
-const hookAt = 0.15;
-lines.push({ id: "hook", at: hookAt });
+// The skit: three narrated lines, an awkward pause before « Gênant. », then the hook over the first level's works.
+const SK1 = 0.1, SK2 = SK1 + dur("s1") + 0.15, SK3 = SK2 + dur("s2") + 0.75; // the pause is the joke
+const hookAt = SK3 + dur("s3") + 0.35, BANDS = hookAt - 0.1;
+lines.push({ id: "s1", at: SK1 }, { id: "s2", at: SK2 }, { id: "s3", at: SK3 }, { id: "hook", at: hookAt });
 let t0 = hookAt + dur("hook") + 0.25;
 type Slot = { start: number; qAt: number; clue2: number; timer: number; reveal: number; check2: number; dim: number; push: number; aAt: number; aDur: number; end: number };
 let CTA_AT = 0, CTA_END = 0;
 const SLOTS: Slot[] = [1, 2, 3].map((n) => {
-  if (n === 3) {
-    CTA_AT = t0;
-    lines.push({ id: "cta", at: CTA_AT });
-    CTA_END = CTA_AT + dur("cta") + 1.4; // time to read the waitlist line
-    t0 = CTA_END;
-  }
-  const start = n === 1 ? -100 : t0, qAt = t0, q = `q${n}`, a = `a${n}`; // the first room is already there at frame 0
+  const start = n === 1 ? BANDS : t0, qAt = t0, q = `q${n}`, a = `a${n}`; // the first room is already there at frame 0
   const timer = qAt + dur(q) + 0.15, reveal = timer + TIMER, check2 = reveal, dim = reveal + 0.25, aAt = reveal + 0.05, push = reveal + 1.5;
   // At the reveal, at once: both clues checked on every work (✓/✗), the wrong ones dim and the voice names the answer; then it opens.
   lines.push({ id: q, at: qAt }, { id: a, at: aAt });
   t0 = aAt + dur(a) + 0.6;
   return { start, qAt, clue2: qAt + word(q, "et"), timer, reveal, check2, dim, push, aAt, aDur: dur(a), end: t0 };
 });
+CTA_AT = t0; // the app, after the last answer
+lines.push({ id: "cta", at: CTA_AT });
+CTA_END = CTA_AT + dur("cta") + 1.2; // time to read the waitlist line
+t0 = CTA_END;
 const FIN_AT = t0, ASK_AT = FIN_AT + 0.15; // « T'es allé jusqu'à quel niveau ? Dis-moi en commentaire. »
 lines.push({ id: "end", at: ASK_AT });
 const FIN_END = ASK_AT + dur("end") + 0.8; // the button's tap, then the loop
@@ -62,8 +64,10 @@ const LOOP = 0.9; // back to the first frame
 // Captions for the answers only (the questions, the ad and the end already have their words on screen): clauses cut at
 // punctuation, short neighbours joined, long ones halved; each stays until the next one starts.
 const CAPS: { at: number; end: number; text: string }[] = [];
-for (const id of ["a1", "a2", "a3"]) {
-  const at = lines.find((l) => l.id === id)!.at - seg(id).start, ws = voice.words.filter((w) => w.segment === id);
+for (const id of ["s1", "s2", "s3", "a1", "a2", "a3"]) {
+  const at = lines.find((l) => l.id === id)!.at - seg(id).start;
+  let ws = voice.words.filter((w) => w.segment === id);
+  if (id === "s2") ws = ws.slice(0, ws.findIndex((w) => w.text.endsWith(":")) + 1); // his line goes on the yellow tape
   type Wd = (typeof ws)[number];
   const txt = (g: Wd[]) => g.map((x) => x.text).join(" ");
   const clauses: Wd[][] = [[]];
@@ -207,10 +211,74 @@ const Hook: React.FC<{ t: number }> = ({ t }) => {
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: HEAD - 10, background: BG }}>
       <Tracker done={0} on={0} />
-      <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 262, fontSize: 76, lineHeight: 1.02, opacity: o }}>3 questions pour<br />tester ta culture</div>
+      <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 262, fontSize: 76, lineHeight: 1.02, opacity: o }}>Et toi, t'as<br />le niveau ?</div>
       <div style={{ ...label, color: INK, position: "absolute", left: 70, right: 70, top: 430, fontSize: 44, lineHeight: 1.1, opacity: o * fade(t, hookAt + word("hook", "chaque", true) - 0.3, 0.35) }}>
         Un seul tableau colle aux deux indices.</div>
     </div>
+  );
+};
+
+// --- The skit, in paper cut-outs (bible/vox.md): photos cut from one red-carpet video, held poses on a 12 fps clock,
+// pieces that pop and settle, his line typed on yellow tape word by word, a red stamp on « Gênant. ».
+const cel = (n: string) => staticFile(`art/culture/celeb/${n}.png`);
+const sk = (id: string, w: string) => lines.find((l) => l.id === id)!.at + word(id, w, true);
+const pop = (t: number, at: number) => { // 12 drawings a second: 0 → 1.18 → 0.97 → 1
+  const q = Math.floor((t - at) * 12);
+  return q < 0 ? 0 : ([0.35, 0.8, 1.18, 1.06, 0.97][q] ?? 1);
+};
+const SKIT_SFX = [
+  { at: SK2, file: "sfx/sticker/pop.wav", v: 0.35 },
+  { at: SK2 + word("s2", "caprio", true) + 0.25, file: "sfx/accents/swish-2.wav", v: 0.3 },
+  { at: SK3 - 0.04, file: "sfx/app/stamp.wav", v: 0.5 },
+];
+const Cover: React.FC<{ src: string; r: number; z: number }> = ({ src, r, z }) => { // a photo filling the frame (r = w / h)
+  const h = Math.max(H, W / r), w = h * r;
+  return <Img src={src} style={{ position: "absolute", left: (W - w) / 2, top: (H - h) / 2, width: w, height: h, transform: `scale(${z})` }} />;
+};
+const Skit: React.FC<{ t: number }> = ({ t }) => {
+  const out = 1 - ease(t, BANDS, BANDS + 0.45);
+  const piece = (at: number, extra = "") => { const p = pop(t, at); return { opacity: p > 0 ? 1 : 0, transform: `scale(${p}) ${extra}` }; };
+  if (t < SK2 - 0.04) { // the couple at the Louvre
+    const tagK = sk("s1", "kylie"), tagT = sk("s1", "timothée");
+    const tag = (txt: string, at: number, left: number, top: number, rot: number): React.ReactNode => (
+      <div style={{ position: "absolute", left, top, ...piece(at, `rotate(${rot}deg)`), transformOrigin: "left center", fontFamily: sans, fontWeight: 900, fontSize: 40,
+        color: "#141414", background: "#fff", padding: "6px 14px", boxShadow: "0 4px 12px rgba(0,0,0,0.4)" }}>{txt}</div>
+    );
+    return (
+      <AbsoluteFill style={{ background: BG, opacity: out }}>
+        <Cover src={staticFile("art/culture/bg-pyramide.jpg")} r={1600 / 2000} z={1.04 + 0.03 * t / 3} />
+        <Img src={cel("couple")} style={{ position: "absolute", left: 70, top: 1920 - 980, width: 940, transformOrigin: "50% 100%", transform: `scale(${1 + 0.02 * t / 3})` }} />
+        {tag("Kylie Jenner", tagK, 90, 820, -4)}
+        {tag("Timothée Chalamet", tagT, 470, 760, 3)}
+      </AbsoluteFill>
+    );
+  }
+  // In the gallery: he shows off on the tape, she turns to him, a pause, the stamp.
+  const ws = voice.words.filter((w) => w.segment === "s2"), from = ws.findIndex((w) => w.text.startsWith("«"));
+  const done = t >= SK2 + dur("s2") - 0.1;
+  const said = ws.slice(from).filter((w) => t >= lines.find((l) => l.id === "s2")!.at + w.start - seg("s2").start).map((w) => w.text.replace(/[«»]/g, "").trim()).join(" ");
+  const herAt = SK2 + word("s2", "caprio", true) + 0.25, stamp = pop(t, SK3 - 0.04);
+  const push = t >= SK3 - 0.04 ? 1.06 : 1 + 0.03 * (t - SK2) / 3;
+  return (
+    <AbsoluteFill style={{ background: BG, opacity: out }}>
+      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: "62% 45%" }}>
+        <Cover src={staticFile("art/culture/bg-galerie.jpg")} r={1} z={1.02} />
+        <Img src={cel("kj-side")} style={{ position: "absolute", left: -70, top: 1920 - 1330, height: 1330,
+          transform: `translateY(${(1 - Math.min(1, pop(t, herAt))) * 1500}px)` }} />
+        <Img src={cel("tc-proud")} style={{ position: "absolute", left: 400, top: 1920 - 1260, height: 1260, transformOrigin: "50% 100%", ...piece(SK2) }} />
+        {stamp > 0 && (
+          <svg viewBox="0 0 100 100" style={{ position: "absolute", left: 470, top: 760, width: 560, height: 560, transform: `scale(${stamp}) rotate(-8deg)`, opacity: 0.92 }}>
+            <path d="M14 14 L86 86 M86 14 L14 86" stroke="#E0322B" strokeWidth={15} strokeLinecap="round" />
+          </svg>
+        )}
+      </AbsoluteFill>
+      {said && (
+        <div style={{ position: "absolute", left: 300, right: 50, top: 400, transform: "rotate(-2deg)" }}>
+          <span style={{ fontFamily: display, fontWeight: 900, fontSize: 64, lineHeight: 1.35, color: "#141414", background: "#F5D63D", padding: "4px 18px",
+            boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone", boxShadow: "0 4px 12px rgba(0,0,0,0.35)" }}>« {said}{done ? " »" : ""}</span>
+        </div>
+      )}
+    </AbsoluteFill>
   );
 };
 
@@ -263,12 +331,6 @@ const Cta: React.FC<{ t: number }> = ({ t }) => {
       <div style={{ position: "absolute", left: 0, right: 0, top: 1480, display: "flex", justifyContent: "center", opacity: cta, transform: `translateY(${(1 - cta) * 60}px)` }}>
         <div style={{ background: "#fff", color: "#111", fontFamily: inter, fontSize: 38, fontWeight: 600, padding: "26px 52px", borderRadius: 999, letterSpacing: "-0.015em" }}>Rejoins la waitlist · lien en bio</div>
       </div>
-      <Tracker done={2} on={2} o={fade(r, 0.2, 0.4)} top={150} />
-      <div style={{ ...label, color: INK, position: "absolute", left: 70, top: 222, fontSize: 40, opacity: fade(r, 0.4, 0.4) }}>Le plus dur arrive juste après</div>
-      {/* Level 3's works peek at the bottom, blurred, rising a little: the video is not over. */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1660 - 60 * ease(r, CTA_END - CTA_AT - 2, CTA_END - CTA_AT), height: 400, display: "flex", gap: 6, filter: "blur(14px)", opacity: 0.9 }}>
-        {ROUNDS[2].cards.map((cd) => <Img key={cd.k} src={art(cd.k)} style={{ flex: 1, minWidth: 0, height: "100%", objectFit: "cover" }} />)}
-      </div>
     </AbsoluteFill>
   );
 };
@@ -288,7 +350,7 @@ const Fin: React.FC<{ t: number }> = ({ t }) => {
   const press = 1 - 0.08 * interpolate(t, [tapAt - 0.12, tapAt, tapAt + 0.12], [0, 1, 0], clamp);
   return (
     <AbsoluteFill>
-      {k > 0 && <><RoomView i={0} t={0} hook /><Hook t={0} /></>}
+      {k > 0 && <Skit t={0} />}
       <AbsoluteFill style={{ opacity: ease(r, 0, 0.35) * (1 - k), background: BG }}>
         <Tracker done={3} on={-1} />
         {ROUNDS.map((rd, n) => {
@@ -301,6 +363,8 @@ const Fin: React.FC<{ t: number }> = ({ t }) => {
           <div style={{ fontFamily: inter, fontSize: 44, fontWeight: 600, padding: "26px 52px", borderRadius: 999,
             background: tapped ? "transparent" : INK, color: tapped ? INK : BG, border: `3px solid ${INK}` }}>{tapped ? "Abonné ✓" : "+ Abonne-toi"}</div>
         </div>
+        <div style={{ ...label, color: INK, position: "absolute", left: 70, right: 70, top: 1230, fontSize: 46, lineHeight: 1.15,
+          opacity: fade(t, ASK_AT + word("end", "envoie", true) - 0.1, 0.3) }}>Envoie-la à ton pote qui fait le malin au musée.</div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -312,8 +376,8 @@ const Caption: React.FC<{ t: number }> = ({ t }) => {
   if (!c) return null;
   return (
     <div style={{ position: "absolute", left: 60, right: 60, bottom: 380, textAlign: "center" }}>
-      <span style={{ ...gilt, fontSize: 60, lineHeight: 1.3, background: "rgba(15,15,15,0.82)", padding: "4px 20px", borderRadius: 14,
-        boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}>{c.text}</span>
+      <span style={{ fontFamily: sans, fontWeight: 800, fontSize: 50, lineHeight: 1.45, color: "#141414", background: "#F2ECDF", padding: "4px 16px",
+        boxShadow: "0 3px 10px rgba(0,0,0,0.35)", boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}>{c.text}</span>
     </div>
   );
 };
@@ -327,7 +391,7 @@ const Sfx: React.FC<{ at: number; file: string; volume: number; len?: number }> 
 const music = (t: number) => {
   let v = 0.12;
   for (const S of SLOTS) v *= 1 - 0.7 * ease(t, S.timer - 0.3, S.timer) * (1 - ease(t, S.reveal, S.reveal + 0.4)); // the riser takes over
-  return v * ease(t, 0, 0.3) * (1 - ease(t, END - 0.8, END));
+  return v * ease(t, BANDS - 0.2, BANDS + 0.3) * (1 - ease(t, END - 0.8, END)); // silence under the skit
 };
 
 export const PubCulture: React.FC = () => {
@@ -342,6 +406,7 @@ export const PubCulture: React.FC = () => {
           {t < S.push + 0.95 && <RoomView i={i} t={t} hook={i === 0 && t < S.qAt} />}
           {t >= S.push + 0.3 && <Reveal i={i} t={t} />}
           {i === 0 && <Hook t={t} />}
+          {i === 0 && t < BANDS + 0.5 && <Skit t={t} />}
         </>
       ) : inCta ? <Cta t={t} /> : <Fin t={t} />}
       <Caption t={t} />
@@ -351,6 +416,7 @@ export const PubCulture: React.FC = () => {
           <Audio src={staticFile("voice/PubCulture.mp3")} trimBefore={s2f(seg(l.id).start)} />
         </Sequence>
       ))}
+      {SKIT_SFX.map((x, k) => <Sfx key={`s${k}`} at={x.at} file={x.file} volume={x.v} len={0.8} />)}
       {CTA_SFX().map((x, k) => <Sfx key={`c${k}`} at={x.at} file={x.file} volume={x.v} len={1} />)}
       <Audio src={staticFile("music/chopin-minute-waltz.mp3")} volume={(f) => music(f / FPS)} />
       {SLOTS.map((S, n) => (
