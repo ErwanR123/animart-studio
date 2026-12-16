@@ -281,6 +281,48 @@ const walkIn = (t: number, from: number, at: number, d: number, x: number) => {
   const q = Math.floor((t - at) * 12) / 12, k = Math.min(1, Math.max(0, q / d));
   return { left: from + (x - from) * k, top: k < 1 ? -Math.abs(Math.sin(q * 12 * Math.PI / 3)) * 14 : 0 };
 };
+/** The cut-outs: image size and where the mouth is, in the image's pixels (w = the mouth's width; side = a profile). */
+const CUT = {
+  "kj-look": { iw: 721, ih: 1342, mx: 415, my: 235, w: 62, side: false, who: "elle" },
+  "kj-side": { iw: 621, ih: 1747, mx: 538, my: 336, w: 64, side: true, who: "elle" },
+  "tc-walk": { iw: 659, ih: 1233, mx: 304, my: 160, w: 46, side: true, who: "lui" },
+  "tc-close": { iw: 474, ih: 835, mx: 214, my: 221, w: 52, side: false, who: "lui" },
+  "tc-proud": { iw: 652, ih: 1180, mx: 228, my: 229, w: 44, side: false, who: "lui" },
+} as const;
+/** Which drawn mouth shows at t: 0 = none (the photo's own mouth), else 1 « e », 2 « a », 3 « o »; it flaps on a 12 fps clock while a word is said. */
+const mouthAt = (t: number, who: "lui" | "elle") => {
+  for (const x of TALK) {
+    if (x.who !== who) continue;
+    const s0 = x.at - vseg(x.v, x.id).start;
+    for (const w of x.v.words) if (w.segment === x.id && t >= s0 + w.start - 0.02 && t < s0 + Math.max(w.end, w.start + 0.12)) {
+      const q = Math.floor(t * 12); return [2, 3, 1, 2, 1, 3, 2][(q * 5 + w.text.length) % 7];
+    }
+  }
+  return 0;
+};
+const Mouth: React.FC<{ k: number; size: number; side: boolean }> = ({ k, size, side }) => {
+  if (!k) return null;
+  const [rx, ry] = [[0, 0], [46, 16], [44, 30], [28, 34]][k];
+  return (
+    <svg viewBox="-60 -60 120 120" style={{ position: "absolute", left: -size * 0.6, top: -size * 0.6, width: size * 1.2, height: size * 1.2, overflow: "visible",
+      transform: side ? "scaleX(0.8) rotate(-6deg)" : undefined }}>
+      <ellipse rx={rx + 7} ry={ry + 7} fill="#F2ECDF" />
+      <ellipse rx={rx} ry={ry} fill="#5A1418" stroke="#1E0A0A" strokeWidth={4} />
+      {ry > 20 && <ellipse cy={ry * 0.55} rx={rx * 0.6} ry={ry * 0.35} fill="#C9474F" />}
+      <path d={`M ${-rx * 0.8} ${-ry * 0.62} Q 0 ${-ry * 1.05} ${rx * 0.8} ${-ry * 0.62} L ${rx * 0.7} ${-ry * 0.35} Q 0 ${-ry * 0.6} ${-rx * 0.7} ${-ry * 0.35} Z`} fill="#FFFFFF" />
+    </svg>
+  );
+};
+/** A cut-out with its drawn mouth; transforms move both together. */
+const Cut: React.FC<{ n: keyof typeof CUT; t: number; left: number; top: number; height: number; style?: React.CSSProperties }> = ({ n, t, left, top, height, style }) => {
+  const c = CUT[n], s = height / c.ih;
+  return (
+    <div style={{ position: "absolute", left, top, height, width: c.iw * s, ...style }}>
+      <Img src={cel(n)} style={{ position: "absolute", left: 0, top: 0, height }} />
+      <div style={{ position: "absolute", left: c.mx * s, top: c.my * s }}><Mouth k={mouthAt(t, c.who)} size={c.w * s * 1.45} side={c.side} /></div>
+    </div>
+  );
+};
 const Skit: React.FC<{ t: number }> = ({ t }) => {
   const out = 1 - ease(t, BANDS, BANDS + 0.45);
   const bot = (h: number) => 1920 - h;
@@ -296,9 +338,9 @@ const Skit: React.FC<{ t: number }> = ({ t }) => {
         {d > 0 && <svg style={{ position: "absolute", left: 0, top: 0, width: W, height: H }}>
           <ellipse cx={535} cy={262} rx={112} ry={92} fill="none" stroke="#E0322B" strokeWidth={10} strokeLinecap="round"
             strokeDasharray={L} strokeDashoffset={L * (1 - d)} transform="rotate(-10 535 262)" /></svg>}
-        <Img src={cel("kj-look")} style={{ position: "absolute", left: -60, top: bot(1250), height: 1250,
+        <Cut n="kj-look" t={t} left={-60} top={bot(1250)} height={1250} style={{
           transform: `translateY(${hop}px) rotate(${sway}deg)`, transformOrigin: "50% 100%" }} />
-        <Img src={cel("tc-walk")} style={{ position: "absolute", left: w.left, top: bot(1300) + w.top, height: 1300,
+        <Cut n="tc-walk" t={t} left={w.left} top={bot(1300) + w.top} height={1300} style={{
           transform: `rotate(${tilt}deg)`, transformOrigin: "50% 100%" }} />
         <Heart t={t} at={E1} x={95} y={830} s={115} r={-14} />
         <Heart t={t} at={E1 + 0.17} x={450} y={790} s={90} r={12} />
@@ -315,8 +357,8 @@ const Skit: React.FC<{ t: number }> = ({ t }) => {
         <div style={{ position: "absolute", left: 30, right: 30, top: 70, height: WH, overflow: "hidden", border: "12px solid #8C7650", boxSizing: "border-box" }}>
           <Img src={art("sacre")} style={{ position: "absolute", width: pw, height: ph, left: (W - 60) / 2 - 0.53 * pw, top: WH / 2 - 0.64 * ph }} />
         </div>
-        <Img src={cel("kj-side")} style={{ position: "absolute", left: -90, top: bot(960), height: 960 }} />
-        <Img src={cel("tc-close")} style={{ position: "absolute", left: 470, top: bot(820), height: 820, transformOrigin: "50% 100%", transform: `scale(${pop(t, L2 - 0.12) || 0})` }} />
+        <Cut n="kj-side" t={t} left={-90} top={bot(960)} height={960} />
+        <Cut n="tc-close" t={t} left={470} top={bot(820)} height={820} style={{ transformOrigin: "50% 100%", transform: `scale(${pop(t, L2 - 0.12) || 0})` }} />
         <Tape t={t} n={2} style={{ left: 300, right: 40, top: 905 }} />
         <Tape t={t} n={3} style={{ left: 40, right: 420, top: 1500 }} />
       </AbsoluteFill>
@@ -328,8 +370,8 @@ const Skit: React.FC<{ t: number }> = ({ t }) => {
     <AbsoluteFill style={{ background: BG, opacity: out }}>
       <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: "62% 45%" }}>
         <Cover src={staticFile("art/culture/bg-galerie.jpg")} r={1} z={1.02} />
-        <Img src={cel("kj-side")} style={{ position: "absolute", left: -70, top: bot(1330), height: 1330 }} />
-        <Img src={cel("tc-proud")} style={{ position: "absolute", left: 400, top: bot(1260), height: 1260, transformOrigin: "50% 100%", transform: `scale(${pop(t, L3 - 0.12) || 0})` }} />
+        <Cut n="kj-side" t={t} left={-70} top={bot(1330)} height={1330} />
+        <Cut n="tc-proud" t={t} left={400} top={bot(1260)} height={1260} style={{ transformOrigin: "50% 100%", transform: `scale(${pop(t, L3 - 0.12) || 0})` }} />
         {stamp > 0 && (
           <svg viewBox="0 0 100 100" style={{ position: "absolute", left: 470, top: 760, width: 560, height: 560, transform: `scale(${stamp}) rotate(-8deg)`, opacity: 0.92 }}>
             <path d="M14 14 L86 86 M86 14 L14 86" stroke="#E0322B" strokeWidth={15} strokeLinecap="round" />
