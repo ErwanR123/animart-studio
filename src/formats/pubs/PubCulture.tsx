@@ -52,7 +52,7 @@ const say = (who: "lui" | "elle", id: string, after: number) => {
   const at = sk; sk += vdur(v, id) + after; return at;
 };
 say("lui", "l1", 0.15);
-const E1 = say("elle", "e1", 0.3), L2 = say("lui", "l2", 0.25);
+say("elle", "e1", 0.3); const L2 = say("lui", "l2", 0.25);
 say("elle", "e2", 0.3);
 const L3 = say("lui", "l3", 0.55); // the pause before « Oh my god. » is the joke
 say("elle", "e3", 0.15);
@@ -271,14 +271,14 @@ const walkIn = (t: number, from: number, at: number, d: number, x: number) => {
   return { left: from + (x - from) * k, top: k < 1 ? -Math.abs(Math.sin(q * 12 * Math.PI / 3)) * 14 : 0 };
 };
 const Skit: React.FC<{ t: number }> = ({ t }) => {
-  const out = 1 - ease(t, BANDS, BANDS + 0.45), herIn = (at: number) => (1 - Math.min(1, pop(t, at))) * 1500;
+  const out = 1 - ease(t, BANDS, BANDS + 0.45);
   const bot = (h: number) => 1920 - h;
   if (t < L2 - 0.12) { // the Victoire de Samothrace: he walks in and explains it
     const w = walkIn(t, 250, -0.2, 1.1, 470);
     return (
       <AbsoluteFill style={{ background: BG, opacity: out }}>
         <Cover src={staticFile("art/culture/bg-victoire.jpg")} r={1920 / 2549} z={1.03 + 0.03 * t / 4} />
-        <Img src={cel("kj-look")} style={{ position: "absolute", left: -60, top: bot(1250), height: 1250, transform: `translateY(${herIn(E1 - 0.3)}px)` }} />
+        <Img src={cel("kj-look")} style={{ position: "absolute", left: -60, top: bot(1250), height: 1250 }} />
         <Img src={cel("tc-walk")} style={{ position: "absolute", left: w.left, top: bot(1300) + w.top, height: 1300 }} />
         <Tape t={t} n={0} style={{ left: 60, right: 60, top: 300 }} />
         <Tape t={t} n={1} style={{ left: 60, right: 300, top: 1380 }} />
