@@ -52,7 +52,7 @@ const say = (who: "lui" | "elle", id: string, after: number) => {
   const at = sk; sk += vdur(v, id) + after; return at;
 };
 say("lui", "l1", 0.15);
-say("elle", "e1", 0.3); const L2 = say("lui", "l2", 0.25);
+const E1 = say("elle", "e1", 0.3), L2 = say("lui", "l2", 0.25);
 say("elle", "e2", 0.3);
 const L3 = say("lui", "l3", 0.55); // the pause before « Oh my god. » is the joke
 say("elle", "e3", 0.15);
@@ -242,7 +242,18 @@ const pop = (t: number, at: number) => { // 12 drawings a second: 0 → 1.18 →
   const q = Math.floor((t - at) * 12);
   return q < 0 ? 0 : ([0.35, 0.8, 1.18, 1.06, 0.97][q] ?? 1);
 };
+/** When a word of his first line starts, from the line's start. */
+const lw = (w: string) => luiV.words.find((x) => x.segment === "l1" && norm(x.text).startsWith(norm(w)))!.start;
+const Heart: React.FC<{ x: number; y: number; s: number; t: number; at: number; r: number }> = ({ x, y, s, t, at, r }) => {
+  const k = pop(t, at), up = Math.floor(Math.max(0, t - at) * 12) / 12 * 18; // floats up in held steps
+  return k ? <svg viewBox="-12 -12 124 112" style={{ position: "absolute", left: x - s / 2, top: y - s / 2 - up, width: s, height: s,
+    transform: `scale(${k}) rotate(${r}deg)`, overflow: "visible" }}>
+    <path d="M50 88 C10 60 0 40 0 24 C0 8 14 0 26 0 C38 0 46 8 50 16 C54 8 62 0 74 0 C86 0 100 8 100 24 C100 40 90 60 50 88 Z"
+      fill="#E0322B" stroke="#FFFFFF" strokeWidth={9} strokeLinejoin="round" /></svg> : null;
+};
 const SKIT_SFX = [
+  { at: 0.1 + lw("tête") - 0.05, file: "sfx/accents/pencil-2.wav", v: 0.35 }, // the circle drawn round the missing head
+  { at: E1, file: "sfx/sticker/pop.wav", v: 0.3 }, // her hearts
   { at: L2 - 0.12, file: "sfx/accents/swish-1.wav", v: 0.3 },
   { at: L3 - 0.12, file: "sfx/accents/swish-3.wav", v: 0.3 },
   { at: STAMP - 0.03, file: "sfx/accents/thud.wav", v: 0.55 }, // a real paper thud (the user: the old stamp sound read as AI)
@@ -274,13 +285,25 @@ const Skit: React.FC<{ t: number }> = ({ t }) => {
   const out = 1 - ease(t, BANDS, BANDS + 0.45);
   const bot = (h: number) => 1920 - h;
   if (t < L2 - 0.12) { // the Victoire de Samothrace: he walks in and explains it
-    const w = walkIn(t, 250, -0.2, 1.1, 470);
+    const w = walkIn(t, 250, -0.2, 1.1, 470), q = Math.floor(t * 12) / 12;
+    const sway = Math.floor(q * 2) % 2 ? 1.2 : -1.2; // she sways on her feet, two drawings a second
+    const hop = [-22, -36, -12, 0][Math.floor((t - E1) * 12)] ?? 0; // a little hop on « Wow… »
+    const ma = 0.1 + lw("comme"), tilt = t >= ma ? -4 : 0; // he lifts his chin on « Marie-Antoinette »
+    const c0 = 0.1 + lw("tête") - 0.05, d = Math.min(1, Math.max(0, Math.floor((t - c0) * 12) / 12 / 0.33)), L = 640;
     return (
       <AbsoluteFill style={{ background: BG, opacity: out }}>
         <Cover src={staticFile("art/culture/bg-victoire.jpg")} r={1920 / 2549} z={1.03 + 0.03 * t / 4} />
-        <Img src={cel("kj-look")} style={{ position: "absolute", left: -60, top: bot(1250), height: 1250 }} />
-        <Img src={cel("tc-walk")} style={{ position: "absolute", left: w.left, top: bot(1300) + w.top, height: 1300 }} />
-        <Tape t={t} n={0} style={{ left: 60, right: 60, top: 300 }} />
+        {d > 0 && <svg style={{ position: "absolute", left: 0, top: 0, width: W, height: H }}>
+          <ellipse cx={535} cy={262} rx={112} ry={92} fill="none" stroke="#E0322B" strokeWidth={10} strokeLinecap="round"
+            strokeDasharray={L} strokeDashoffset={L * (1 - d)} transform="rotate(-10 535 262)" /></svg>}
+        <Img src={cel("kj-look")} style={{ position: "absolute", left: -60, top: bot(1250), height: 1250,
+          transform: `translateY(${hop}px) rotate(${sway}deg)`, transformOrigin: "50% 100%" }} />
+        <Img src={cel("tc-walk")} style={{ position: "absolute", left: w.left, top: bot(1300) + w.top, height: 1300,
+          transform: `rotate(${tilt}deg)`, transformOrigin: "50% 100%" }} />
+        <Heart t={t} at={E1} x={95} y={830} s={115} r={-14} />
+        <Heart t={t} at={E1 + 0.17} x={450} y={790} s={90} r={12} />
+        <Heart t={t} at={E1 + 0.33} x={130} y={705} s={72} r={-4} />
+        <Tape t={t} n={0} style={{ left: 60, right: 60, top: 380 }} />
         <Tape t={t} n={1} style={{ left: 60, right: 300, top: 1380 }} />
       </AbsoluteFill>
     );
