@@ -129,7 +129,8 @@ const ROUNDS: Round[] = [
 const HEAD = 560, BH = (H - HEAD) / 3; // the clues' band, then one band per candidate
 const bandTop = (j: number) => HEAD + j * BH;
 // Where the answer sits, whole, on its screen: fitted in W × 1180 around y 800. Its band grows straight into this box.
-const fit = (r: number) => { const w = Math.min(W, 1180 / r), h = w * r; return { w, h, left: (W - w) / 2, top: 800 - h / 2 }; };
+// The answer's frame, between the title block (above y 360) and the captions (below y 1440): nothing overlaps.
+const fit = (r: number) => { const w = Math.min(1000, 980 / r), h = w * r; return { w, h, left: (W - w) / 2, top: 880 - h / 2 }; };
 
 // --- Lettering: the app's type, Inter on black. Things fade in; only the bands and the phone move.
 const fade = (t: number, at: number, d = 0.25) => interpolate(t, [at, at + d], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
@@ -322,22 +323,22 @@ const Skit: React.FC<{ t: number }> = ({ t }) => {
 
 // --- The answer, full screen: the whole painting with its title, then a zoom on the detail the anecdote talks about.
 const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
-  const S = SLOTS[i], r = ROUNDS[i], cd = r.cards[r.answer], f = r.focus;
-  const CY = 800, fw = fit(cd.r).w, drift = 1 + 0.06 * interpolate(t, [S.push + 0.9, S.end], [0, 1], clamp);
+  const S = SLOTS[i], r = ROUNDS[i], cd = r.cards[r.answer], f = r.focus, box = fit(cd.r);
+  const drift = 1 + 0.05 * interpolate(t, [S.push + 0.9, S.end], [0, 1], clamp);
   const at = f ? S.aAt + word(`a${i + 1}`, f.word, true) - 0.2 : 1e6;
-  const k = ease(t, at, at + 1.2); // stays on the detail; the screen fades to the next level
-  const z = drift * (1 + ((f?.z ?? 1) - 1) * k);
-  const pw = fw * z, ph = fw * cd.r * z;
-  // Without zoom the painting is centred; zoomed, the detail comes to the centre.
+  const k = ease(t, at, at + 1.2); // the detail, zoomed inside the frame; the title stays
+  const z = drift * (1 + ((f?.z ?? 1) - 1) * k), pw = box.w * z, ph = box.h * z;
   const fx = f ? f.x : 0.5, fy = f ? f.y : 0.5;
-  const left = 540 - pw / 2 - (fx - 0.5) * pw * k, top = CY - ph / 2 - (fy - 0.5) * ph * k;
-  const titles = fade(t, S.aAt, 0.4) * (1 - k);
+  const left = Math.min(0, Math.max(box.w - pw, (box.w - pw) / 2 - (fx - 0.5) * pw * k));
+  const top = Math.min(0, Math.max(box.h - ph, (box.h - ph) / 2 - (fy - 0.5) * ph * k));
   return (
     <AbsoluteFill style={{ opacity: ease(t, S.push + 0.55, S.push + 0.9) * (1 - ease(t, S.end - 0.45, S.end)), background: BG }}>
-      <Img src={art(cd.k)} style={{ position: "absolute", left, top, width: pw, height: ph }} />
-      <div style={{ opacity: titles }}>
-        <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 200, fontSize: 64, lineHeight: 1.05 }}>{r.title}</div>
-        <div style={{ position: "absolute", left: 70, right: 70, top: 280, ...label, fontSize: 44 }}>{r.artist}</div>
+      <div style={{ position: "absolute", left: box.left, top: box.top, width: box.w, height: box.h, overflow: "hidden" }}>
+        <Img src={art(cd.k)} style={{ position: "absolute", left, top, width: pw, height: ph }} />
+      </div>
+      <div style={{ position: "absolute", left: 70, right: 70, bottom: H - box.top + 26, display: "flex", flexDirection: "column", gap: 6, opacity: fade(t, S.push + 0.4, 0.3) }}>
+        <div style={{ ...gilt, fontSize: 56, lineHeight: 1.05, textWrap: "balance" }}>{r.title}</div>
+        <div style={{ ...label, fontSize: 42, lineHeight: 1.1 }}>{r.artist}</div>
       </div>
     </AbsoluteFill>
   );
