@@ -71,11 +71,11 @@ const SLOTS: Slot[] = [1, 2, 3].map((n) => {
 });
 CTA_AT = t0; // the app, after the last answer
 lines.push({ id: "cta", at: CTA_AT });
-CTA_END = CTA_AT + dur("cta") + 1.2; // time to read the waitlist line
+CTA_END = CTA_AT + dur("cta") + 0.1; // the follow line comes straight after, no gap (the user)
 t0 = CTA_END;
-const FIN_AT = t0, ASK_AT = FIN_AT + 0.15; // « T'es allé jusqu'à quel niveau ? Dis-moi en commentaire. »
+const FIN_AT = t0, ASK_AT = FIN_AT; // « Et pour d'autres quiz comme ça, abonne-toi ! »
 lines.push({ id: "end", at: ASK_AT });
-const FIN_END = ASK_AT + dur("end") + 0.8; // the button's tap, then the loop
+const FIN_END = ASK_AT + dur("end") + 0.6; // the button's tap, then the loop
 const LOOP = 0.9; // back to the first frame
 // Captions for the answers only (the questions, the ad and the end already have their words on screen): clauses cut at
 // punctuation, short neighbours joined, long ones halved; each stays until the next one starts.
@@ -356,7 +356,7 @@ const Cta: React.FC<{ t: number }> = ({ t }) => {
   const txt: React.CSSProperties = { ...gilt, position: "absolute", left: 70, right: 70, top: 330, fontSize: 64, lineHeight: 1.05 };
   const iw = H * (CANA.imageSize[0] / CANA.imageSize[1]); // the painting full height, behind
   return (
-    <AbsoluteFill style={{ background: BG, opacity: ease(r, 0, 0.3) * (1 - ease(t, CTA_END - 0.4, CTA_END)) }}>
+    <AbsoluteFill style={{ background: BG, opacity: ease(r, 0, 0.3) * (1 - ease(t, CTA_END - 0.12, CTA_END + 0.05)) }}>
       <Img src={staticFile(CANA.image)} style={{ position: "absolute", top: 0, height: H, width: iw, left: (W - iw) / 2, transform: `scale(${1.05 + 0.03 * r / 6})` }} />
       <AbsoluteFill style={{ background: "linear-gradient(rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.3) 40%, rgba(0,0,0,0.3) 70%, rgba(0,0,0,0.75) 100%)" }} />
       <div style={{ ...txt, opacity: line1 }}>Au musée, scanne un tableau…</div>
@@ -383,25 +383,23 @@ const Fin: React.FC<{ t: number }> = ({ t }) => {
   const r = t - FIN_AT, k = ease(t, FIN_END, END);
   const tw = 300, th = 300 * 0.66, gap = 24; // the three answers in a row
   const btn = spring({ frame: Math.round((t - ASK_AT) * FPS), fps: FPS, config: { damping: 13, stiffness: 150 } });
-  const tapAt = ASK_AT + word("end", "chaque", true), tapped = t >= tapAt;
+  const tapAt = ASK_AT + word("end", "abonne", true), tapped = t >= tapAt;
   const press = 1 - 0.08 * interpolate(t, [tapAt - 0.12, tapAt, tapAt + 0.12], [0, 1, 0], clamp);
   return (
     <AbsoluteFill>
       {k > 0 && <Skit t={0} />}
-      <AbsoluteFill style={{ opacity: ease(r, 0, 0.35) * (1 - k), background: BG }}>
+      <AbsoluteFill style={{ opacity: ease(r, -0.12, 0.05) * (1 - k), background: BG }}>
         <Tracker done={3} on={-1} />
         {ROUNDS.map((rd, n) => {
           const cd = rd.cards[rd.answer], x = 540 - 1.5 * tw - gap + n * (tw + gap);
           return <Img key={n} src={art(cd.k)} style={{ position: "absolute", left: x, top: 420, width: tw, height: th, objectFit: "cover", opacity: fade(r, 0.05 + n * 0.1, 0.3) }} />;
         })}
-        <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 730, fontSize: 92, lineHeight: 1.02, opacity: fade(t, ASK_AT + word("end", "chaque", true) - 0.1, 0.35) }}>
-          Chaque jour, développe ta culture de l'art.</div>
+        <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 730, fontSize: 92, lineHeight: 1.02, opacity: fade(r, 0.05, 0.3) }}>
+          D'autres quiz comme ça ?</div>
         <div style={{ position: "absolute", left: 70, top: 1070, opacity: btn, transform: `translateY(${(1 - btn) * 50}px) scale(${press})`, transformOrigin: "left center" }}>
           <div style={{ fontFamily: inter, fontSize: 44, fontWeight: 600, padding: "26px 52px", borderRadius: 999,
             background: tapped ? "transparent" : INK, color: tapped ? INK : BG, border: `3px solid ${INK}` }}>{tapped ? "Abonné ✓" : "+ Abonne-toi"}</div>
         </div>
-        <div style={{ ...label, color: INK, position: "absolute", left: 70, right: 70, top: 1230, fontSize: 46, lineHeight: 1.15,
-          opacity: fade(t, ASK_AT + word("end", "envoie", true) - 0.1, 0.3) }}>Envoie-la à ton pote qui fait le malin au musée.</div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
@@ -426,9 +424,10 @@ const Sfx: React.FC<{ at: number; file: string; volume: number; len?: number }> 
 );
 
 const music = (t: number) => {
-  let v = 0.12;
+  let v = 0.12 * (1 - 0.55 * (1 - ease(t, BANDS - 0.2, BANDS + 0.3))); // softer under the skit's voices
+  v *= 1 - ease(t, L3 + vdur(luiV as VJ, "l3"), L3 + vdur(luiV as VJ, "l3") + 0.08) * (1 - ease(t, STAMP, STAMP + 0.3)); // cut for the awkward pause
   for (const S of SLOTS) v *= 1 - 0.7 * ease(t, S.timer - 0.3, S.timer) * (1 - ease(t, S.reveal, S.reveal + 0.4)); // the riser takes over
-  return v * ease(t, BANDS - 0.2, BANDS + 0.3) * (1 - ease(t, END - 0.8, END)); // silence under the skit
+  return v * ease(t, 0, 0.2) * (1 - ease(t, END - 0.8, END));
 };
 
 export const PubCulture: React.FC = () => {

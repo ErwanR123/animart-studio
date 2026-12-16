@@ -39,13 +39,13 @@
     },
     {
       "id": "cta",
-      "text": "Au musée, tu scannes un tableau, et l'appli Animart te raconte son histoire. Inscris-toi à la waitlist, lien en bio.",
+      "text": "Au musée, tu scannes un tableau, et l'appli Animart te raconte son histoire. Inscris-toi, lien en bio.",
       "take": 1,
-      "say": "Au musée, tu scannes un tableau, et l'appli Animarte te raconte son histoire. Inscris-toi à la waitlist, lien en bio."
+      "say": "Au musée, tu scannes un tableau, et l'appli Animarte te raconte son histoire. Inscris-toi, lien en bio."
     },
     {
       "id": "end",
-      "text": "Abonne-toi : chaque jour, un nouveau test pour développer ta culture de l'art. Et envoie-la à ton pote qui fait le malin au musée.",
+      "text": "Et pour d'autres quiz comme ça, abonne-toi !",
       "take": 1
     }
   ]
