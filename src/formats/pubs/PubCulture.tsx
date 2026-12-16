@@ -63,7 +63,7 @@ type Slot = { start: number; qAt: number; clue2: number; timer: number; reveal: 
 let CTA_AT = 0, CTA_END = 0;
 const SLOTS: Slot[] = [1, 2, 3].map((n) => {
   const start = n === 1 ? BANDS : t0, qAt = t0, q = `q${n}`, a = `a${n}`; // the first room is already there at frame 0
-  const timer = qAt + dur(q) + 0.15, reveal = timer + TIMER, check2 = reveal, dim = reveal + 0.25, aAt = reveal + 0.05, push = reveal + 1.5;
+  const timer = qAt + dur(q) + 0.15, reveal = timer + TIMER, check2 = reveal, dim = reveal + 0.25, aAt = reveal + 0.05, push = reveal + 0.45; // the answer fills the screen right away (the user: no dead time)
   // At the reveal, at once: both clues checked on every work (✓/✗), the wrong ones dim and the voice names the answer; then it opens.
   lines.push({ id: q, at: qAt }, { id: a, at: aAt });
   t0 = aAt + dur(a) + 0.6;
@@ -244,7 +244,7 @@ const pop = (t: number, at: number) => { // 12 drawings a second: 0 → 1.18 →
 const SKIT_SFX = [
   { at: L2 - 0.12, file: "sfx/accents/swish-1.wav", v: 0.3 },
   { at: L3 - 0.12, file: "sfx/accents/swish-3.wav", v: 0.3 },
-  { at: STAMP - 0.04, file: "sfx/app/stamp.wav", v: 0.5 },
+  { at: STAMP - 0.03, file: "sfx/accents/thud.wav", v: 0.55 }, // a real paper thud (the user: the old stamp sound read as AI)
 ];
 const Cover: React.FC<{ src: string; r: number; z: number }> = ({ src, r, z }) => { // a photo filling the frame (r = w / h)
   const h = Math.max(H, W / r), w = h * r;
@@ -284,16 +284,17 @@ const Skit: React.FC<{ t: number }> = ({ t }) => {
       </AbsoluteFill>
     );
   }
-  if (t < L3 - 0.12) { // the Sacre: « le mariage de Napoléon avec Joséphine Baker »
-    const pw = 1500, ph = pw * P.sacre;
+  if (t < L3 - 0.12) { // the Sacre, framed on Napoléon holding the crown over Joséphine so the joke reads; lines below it
+    const z = 1 + 0.04 * (t - L2) / 4, pw = 3600 * z, ph = pw * (870 / 1400), WH = 820;
     return (
       <AbsoluteFill style={{ background: "#2A2622", opacity: out }}>
-        <Img src={art("sacre")} style={{ position: "absolute", left: (W - pw) / 2 - 60, top: 120, width: pw, height: ph, border: "14px solid #8C7650",
-          transform: `scale(${1 + 0.03 * (t - L2) / 4})` }} />
-        <Img src={cel("kj-side")} style={{ position: "absolute", left: -90, top: bot(1150), height: 1150 }} />
-        <Img src={cel("tc-close")} style={{ position: "absolute", left: 470, top: bot(1060), height: 1060, transformOrigin: "50% 100%", transform: `scale(${pop(t, L2 - 0.12) || 0})` }} />
-        <Tape t={t} n={2} style={{ left: 300, right: 40, top: 520 }} />
-        <Tape t={t} n={3} style={{ left: 40, right: 420, top: 1480 }} />
+        <div style={{ position: "absolute", left: 30, right: 30, top: 70, height: WH, overflow: "hidden", border: "12px solid #8C7650", boxSizing: "border-box" }}>
+          <Img src={art("sacre")} style={{ position: "absolute", width: pw, height: ph, left: (W - 60) / 2 - 0.53 * pw, top: WH / 2 - 0.64 * ph }} />
+        </div>
+        <Img src={cel("kj-side")} style={{ position: "absolute", left: -90, top: bot(960), height: 960 }} />
+        <Img src={cel("tc-close")} style={{ position: "absolute", left: 470, top: bot(820), height: 820, transformOrigin: "50% 100%", transform: `scale(${pop(t, L2 - 0.12) || 0})` }} />
+        <Tape t={t} n={2} style={{ left: 300, right: 40, top: 905 }} />
+        <Tape t={t} n={3} style={{ left: 40, right: 420, top: 1500 }} />
       </AbsoluteFill>
     );
   }
