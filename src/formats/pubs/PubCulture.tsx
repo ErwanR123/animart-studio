@@ -107,21 +107,22 @@ export const SECONDS = Math.ceil(END * FPS) / FPS;
 type Card = { k: string; r: number; fits: [boolean, boolean]; why?: string; pos?: string }; // pos: the crop on the wall (object-position)
 type Round = { level: string; clues: [string, string]; cards: Card[]; answer: number; title: string; artist: string;
   focus?: { x: number; y: number; z: number; word: string } }; // the anecdote's detail, zoomed on when it is said
-const P = { joconde: 1.493, radeau: 0.679, sacre: 0.622, diseuse: 0.756, tricheur: 0.726, dentelliere: 1.253, cana: 0.67,
-  arcadie: 0.713, preteur: 1.053, alger: 0.777, eylau: 0.663, jaffa: 0.724, barque: 0.748, croises: 0.811, mortvierge: 1.51, greco: 1.533 };
-const POS: Partial<Record<keyof typeof P, string>> = { joconde: "50% 22%", dentelliere: "50% 35%", preteur: "50% 40%", mortvierge: "50% 68%", greco: "50% 12%" };
+const P = { radeau: 0.679, sacre: 0.622, diseuse: 0.756, tricheur: 0.726, preteur: 1.053, cana: 0.67,
+  "vg-auto": 1.264, rembrandt: 1.282, chambre: 0.793, titien: 1.241, vigee: 1.242, marie: 1.214, benedicite: 1.3 };
+const POS: Partial<Record<keyof typeof P, string>> = { preteur: "50% 80%", "vg-auto": "50% 38%", rembrandt: "50% 40%", chambre: "50% 55%",
+  titien: "50% 28%", vigee: "50% 33%", marie: "50% 22%", benedicite: "50% 55%" };
 const c = (k: keyof typeof P, fits: [boolean, boolean], why?: string): Card => ({ k, r: P[k], fits, why, pos: POS[k] });
-// Knowledge clues, no dates. Each wrong one fits (or seems to fit) one clue only, so the viewer doubts; harder each level.
+// Episode 3's questions (2026-12-16; episode 2's Radeau / Cana / Diseuse are posted). Each wrong one fits one clue only.
 const ROUNDS: Round[] = [
-  { level: "Niveau 1 : facile", clues: ["Une histoire vraie", "Ça se passe sur l'eau"], answer: 1,
-    cards: [c("jaffa", [true, false], "pas sur l'eau"), c("radeau", [true, true]), c("barque", [false, true], "l'Enfer de Dante : inventé")],
-    title: "Le Radeau de la Méduse", artist: "Théodore Géricault", focus: { x: 0.45, y: 0.8, z: 2.6, word: "allongé" } },
-  { level: "Niveau 2 : moyen", clues: ["Plus de 9 mètres de large", "Une scène de la Bible"], answer: 0,
-    cards: [c("cana", [true, true]), c("sacre", [true, false], "pas dans la Bible"), c("greco", [false, true], "1,71 m de large")],
-    title: "Les Noces de Cana", artist: "Véronèse" },
-  { level: "Niveau 3 : difficile", clues: ["Le peintre a tué un homme", "Quelqu'un se fait voler"], answer: 2,
-    cards: [c("mortvierge", [true, false], "Caravage, mais personne ne vole"), c("tricheur", [false, true], "La Tour n'a tué personne"), c("diseuse", [true, true])],
-    title: "La Diseuse de bonne aventure", artist: "Caravage", focus: { x: 0.44, y: 0.73, z: 2.6, word: "regarde" } },
+  { level: "Niveau 1 : facile", clues: ["Un autoportrait", "Le peintre s'est coupé l'oreille"], answer: 0,
+    cards: [c("vg-auto", [true, true]), c("rembrandt", [true, false], "Rembrandt"), c("chambre", [false, true], "Van Gogh, mais sa chambre")],
+    title: "Autoportrait", artist: "Vincent van Gogh" },
+  { level: "Niveau 2 : moyen", clues: ["Il y a un miroir", "Il y a de l'argent"], answer: 2,
+    cards: [c("titien", [true, false], "pas d'argent"), c("tricheur", [false, true], "pas de miroir"), c("preteur", [true, true])],
+    title: "Le Prêteur et sa femme", artist: "Quentin Metsys", focus: { x: 0.565, y: 0.835, z: 5, word: "miroir" } },
+  { level: "Niveau 3 : difficile", clues: ["Peint par une femme", "Une mère et son enfant"], answer: 1,
+    cards: [c("benedicite", [false, true], "Chardin"), c("vigee", [true, true]), c("marie", [true, false], "Vigée Le Brun, mais pas d'enfant")],
+    title: "Madame Vigée Le Brun et sa fille", artist: "Élisabeth Vigée Le Brun", focus: { x: 0.43, y: 0.33, z: 5, word: "sourire" } },
 ];
 
 // --- The hang: three full-width bands under the clues, as in the app (Inter on black, the works edge to edge).
