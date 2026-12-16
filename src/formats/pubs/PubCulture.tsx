@@ -1,7 +1,7 @@
 // « Pubs » format, culture-test version (README.md, same folder), episode 2 of the quiz series, 2026-12-14.
 // Same gallery, gold lettering and app as PubQuiz; the clues are culture, not sight: painter, century, story.
-// Opens on a paper cut-out skit (the user's pick, 2026-12-16): « Premier date entre Timothée Chalamet et Kylie Jenner »,
-// cut-outs from one red-carpet video so they always look the same; he says something silly, « Gênant. », then
+// Opens on a paper cut-out skit (the user's pick, 2026-12-16): « Premier date : il l'emmène au Louvre. », a guy and a girl
+// (never named: the famous faces only stand for them), cut-outs from one red-carpet video so they always look the same; he says something silly, « Gênant. », then
 // « Et toi, t'as le niveau ? » and the three levels. The app's ad (the Détails reels' scan) and the follow come at the end.
 // Voice src/episodes/PubCulture.script.json (Gemini « Achird », one take for the whole script); bed Chopin, a riser on each timer.
 import React from "react";
@@ -221,7 +221,6 @@ const Hook: React.FC<{ t: number }> = ({ t }) => {
 // --- The skit, in paper cut-outs (bible/vox.md): photos cut from one red-carpet video, held poses on a 12 fps clock,
 // pieces that pop and settle, his line typed on yellow tape word by word, a red stamp on « Gênant. ».
 const cel = (n: string) => staticFile(`art/culture/celeb/${n}.png`);
-const sk = (id: string, w: string) => lines.find((l) => l.id === id)!.at + word(id, w, true);
 const pop = (t: number, at: number) => { // 12 drawings a second: 0 → 1.18 → 0.97 → 1
   const q = Math.floor((t - at) * 12);
   return q < 0 ? 0 : ([0.35, 0.8, 1.18, 1.06, 0.97][q] ?? 1);
@@ -239,17 +238,10 @@ const Skit: React.FC<{ t: number }> = ({ t }) => {
   const out = 1 - ease(t, BANDS, BANDS + 0.45);
   const piece = (at: number, extra = "") => { const p = pop(t, at); return { opacity: p > 0 ? 1 : 0, transform: `scale(${p}) ${extra}` }; };
   if (t < SK2 - 0.04) { // the couple at the Louvre
-    const tagK = sk("s1", "kylie"), tagT = sk("s1", "timothée");
-    const tag = (txt: string, at: number, left: number, top: number, rot: number): React.ReactNode => (
-      <div style={{ position: "absolute", left, top, ...piece(at, `rotate(${rot}deg)`), transformOrigin: "left center", fontFamily: sans, fontWeight: 900, fontSize: 40,
-        color: "#141414", background: "#fff", padding: "6px 14px", boxShadow: "0 4px 12px rgba(0,0,0,0.4)" }}>{txt}</div>
-    );
     return (
       <AbsoluteFill style={{ background: BG, opacity: out }}>
         <Cover src={staticFile("art/culture/bg-pyramide.jpg")} r={1600 / 2000} z={1.04 + 0.03 * t / 3} />
         <Img src={cel("couple")} style={{ position: "absolute", left: 70, top: 1920 - 980, width: 940, transformOrigin: "50% 100%", transform: `scale(${1 + 0.02 * t / 3})` }} />
-        {tag("Kylie Jenner", tagK, 90, 820, -4)}
-        {tag("Timothée Chalamet", tagT, 470, 760, 3)}
       </AbsoluteFill>
     );
   }

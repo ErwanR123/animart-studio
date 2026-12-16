@@ -167,7 +167,7 @@ its story slides up, then « Rejoins la waitlist · lien en bio »; the user cal
 Level 1 clues: histoire vraie × sur l'eau; level 2: plus de 9 m de large × Bible (decoys Sacre 979 cm, El Greco's Christ en croix 171 cm).
 
 ### PubCulture try 7 (2026-12-16): the skit opening
-- The user chose the « premier date » hook with Timothée Chalamet and Kylie Jenner (their call, told the image-rights risk), in paper cut-outs like the reference reel they sent (instagram.com/share/FcYk9o4Bq).
+- The user chose the « premier date » hook; the guy and the girl are cut from Timothée Chalamet and Kylie Jenner but never named (the user: they only stand for « le mec et la meuf ») (their call, told the image-rights risk), in paper cut-outs like the reference reel they sent (instagram.com/share/FcYk9o4Bq).
 - Cut-outs: frames of their David di Donatello red carpet (YouTube HmoTFL_ty3I, The Hollywood Fix), public/art/culture/celeb/.
 - Backgrounds: « Louvre 2023-09.jpg » and « Intérieur de la Grande Galerie du Louvre.jpg », Wikimedia Commons, CC BY-SA 4.0: credit them in the post.
 - The ad moved after level 3 (stats: −10 points at the mid ad); the end asks to share (« envoie-la à ton pote qui fait le malin au musée »).
