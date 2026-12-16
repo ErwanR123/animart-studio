@@ -251,10 +251,17 @@ const Heart: React.FC<{ x: number; y: number; s: number; t: number; at: number; 
     <path d="M50 88 C10 60 0 40 0 24 C0 8 14 0 26 0 C38 0 46 8 50 16 C54 8 62 0 74 0 C86 0 100 8 100 24 C100 40 90 60 50 88 Z"
       fill="#E0322B" stroke="#FFFFFF" strokeWidth={9} strokeLinejoin="round" /></svg> : null;
 };
-const SKIT_SFX = [
+const skitSfx = () => [ // a function: vw is defined further down
   { at: 0.1 + lw("tête") - 0.05, file: "sfx/accents/pencil-2.wav", v: 0.35 }, // the circle drawn round the missing head
+  { at: 0.1 + lw("Marie"), file: "sfx/sticker/pop-low.wav", v: 0.35 }, // Marie-Antoinette's portrait
+  { at: 0.1 + lw("très") + 0.2, file: "sfx/sticker/pop.wav", v: 0.3 }, // the beret lands
   { at: E1, file: "sfx/sticker/pop.wav", v: 0.3 }, // her hearts
   { at: L2 - 0.12, file: "sfx/accents/swish-1.wav", v: 0.3 },
+  { at: vw(2, "Baker"), file: "sfx/sticker/slap.wav", v: 0.4 }, // Joséphine Baker pasted into the Sacre
+  { at: vw(3, "couronne") - 0.05, file: "sfx/accents/pencil-3.wav", v: 0.35 }, // the circle round the crown
+  { at: vw(4, "Léonard"), file: "sfx/sticker/pop-low.wav", v: 0.35 }, // Léonard's portrait
+  { at: vw(4, "Caprio") + 0.2, file: "sfx/sticker/ding.wav", v: 0.3 }, // the sunglasses land
+  { at: PAUSE, file: "sfx/accents/swish-2.wav", v: 0.35 }, // the crash zoom on her face
   { at: L3 - 0.12, file: "sfx/accents/swish-3.wav", v: 0.3 },
   { at: STAMP - 0.03, file: "sfx/accents/thud.wav", v: 0.55 }, // a real paper thud (the user: the old stamp sound read as AI)
 ];
@@ -301,74 +308,159 @@ const mouthAt = (t: number, who: "lui" | "elle") => {
   return 0;
 };
 /** A cut-out that bobs in held steps on each word it says (the user found drawn mouths ugly). */
-const Cut: React.FC<{ n: keyof typeof CUT; t: number; left: number; top: number; height: number; style?: React.CSSProperties }> = ({ n, t, left, top, height, style }) => {
+const Cut: React.FC<{ n: keyof typeof CUT; t: number; left: number; top: number; height: number; style?: React.CSSProperties; children?: React.ReactNode }> = ({ n, t, left, top, height, style, children }) => {
   const c = CUT[n], s = height / c.ih;
   return (
     <div style={{ position: "absolute", left, top, height, width: c.iw * s, ...style }}>
-      <Img src={cel(n)} style={{ position: "absolute", left: 0, top: 0, height, transformOrigin: "50% 100%",
-        transform: ["none", "none", "translateY(-9px) rotate(-1.2deg)", "translateY(-4px) rotate(0.8deg)"][mouthAt(t, c.who)] }} />
+      <div style={{ position: "absolute", inset: 0, transformOrigin: "50% 100%",
+        transform: ["none", "none", "translateY(-9px) rotate(-1.2deg)", "translateY(-4px) rotate(0.8deg)"][mouthAt(t, c.who)] }}>
+        <Img src={cel(n)} style={{ position: "absolute", left: 0, top: 0, height }} />
+        {children}
+      </div>
     </div>
   );
 };
-const Skit: React.FC<{ t: number }> = ({ t }) => {
-  const out = 1 - ease(t, BANDS, BANDS + 0.45);
-  const bot = (h: number) => 1920 - h;
-  if (t < L2 - 0.12) { // the Victoire de Samothrace: he walks in and explains it
-    const w = walkIn(t, 250, -0.2, 1.1, 470), q = Math.floor(t * 12) / 12;
-    const sway = Math.floor(q * 2) % 2 ? 1.2 : -1.2; // she sways on her feet, two drawings a second
-    const hop = [-22, -36, -12, 0][Math.floor((t - E1) * 12)] ?? 0; // a little hop on « Wow… »
-    const ma = 0.1 + lw("comme"), tilt = t >= ma ? -4 : 0; // he lifts his chin on « Marie-Antoinette »
-    const c0 = 0.1 + lw("tête") - 0.05, d = Math.min(1, Math.max(0, Math.floor((t - c0) * 12) / 12 / 0.33)), L = 640;
-    return (
-      <AbsoluteFill style={{ background: BG, opacity: out }}>
-        <Cover src={staticFile("art/culture/bg-victoire.jpg")} r={1920 / 2549} z={1.03 + 0.03 * t / 4} />
-        {d > 0 && <svg style={{ position: "absolute", left: 0, top: 0, width: W, height: H }}>
-          <ellipse cx={535} cy={262} rx={112} ry={92} fill="none" stroke="#E0322B" strokeWidth={10} strokeLinecap="round"
-            strokeDasharray={L} strokeDashoffset={L * (1 - d)} transform="rotate(-10 535 262)" /></svg>}
-        <Cut n="kj-look" t={t} left={-60} top={bot(1250)} height={1250} style={{
-          transform: `translateY(${hop}px) rotate(${sway}deg)`, transformOrigin: "50% 100%" }} />
-        <Cut n="tc-walk" t={t} left={w.left} top={bot(1300) + w.top} height={1300} style={{
-          transform: `rotate(${tilt}deg)`, transformOrigin: "50% 100%" }} />
-        <Heart t={t} at={E1} x={95} y={830} s={115} r={-14} />
-        <Heart t={t} at={E1 + 0.17} x={450} y={790} s={90} r={12} />
-        <Heart t={t} at={E1 + 0.33} x={130} y={705} s={72} r={-4} />
-        <Tape t={t} n={0} style={{ left: 60, right: 60, top: 380 }} />
-        <Tape t={t} n={1} style={{ left: 60, right: 300, top: 1380 }} />
-      </AbsoluteFill>
-    );
-  }
-  if (t < L3 - 0.12) { // the Sacre, framed on Napoléon holding the crown over Joséphine so the joke reads; lines below it
-    const z = 1 + 0.04 * (t - L2) / 4, pw = 3600 * z, ph = pw * (870 / 1400), WH = 820;
-    return (
-      <AbsoluteFill style={{ background: "#2A2622", opacity: out }}>
-        <div style={{ position: "absolute", left: 30, right: 30, top: 70, height: WH, overflow: "hidden", border: "12px solid #8C7650", boxSizing: "border-box" }}>
-          <Img src={art("sacre")} style={{ position: "absolute", width: pw, height: ph, left: (W - 60) / 2 - 0.53 * pw, top: WH / 2 - 0.64 * ph }} />
-        </div>
-        <Cut n="kj-side" t={t} left={-90} top={bot(960)} height={960} />
-        <Cut n="tc-close" t={t} left={470} top={bot(820)} height={820} style={{ transformOrigin: "50% 100%", transform: `scale(${pop(t, L2 - 0.12) || 0})` }} />
-        <Tape t={t} n={2} style={{ left: 300, right: 40, top: 905 }} />
-        <Tape t={t} n={3} style={{ left: 40, right: 420, top: 1500 }} />
-      </AbsoluteFill>
-    );
-  }
-  // The Grande Galerie: Léonard de Caprio, the pause, « Oh my god. », the stamp.
-  const stamp = pop(t, STAMP - 0.04), push = t >= STAMP - 0.04 ? 1.06 : 1 + 0.03 * (t - L3) / 3;
+/** When word w of skit line n is said, in seconds from the start of the video. */
+const vw = (n: number, w: string) => {
+  const x = TALK[n], ww = x.v.words.find((v) => v.segment === x.id && norm(v.text).startsWith(norm(w)))!;
+  return x.at + ww.start - vseg(x.v, x.id).start;
+};
+const prop = (n: string) => staticFile(`art/culture/props/${n}.png`);
+/** A paper prop that pops in at `at` (or drops from above with `drop`), on the 12 fps clock. */
+const Prop: React.FC<{ n: string; t: number; at: number; x: number; y: number; w: number; r?: number; drop?: boolean }> = ({ n, t, at, x, y, w, r = 0, drop }) => {
+  if (t < at) return null;
+  const q = Math.floor((t - at) * 12) / 12, fall = drop ? Math.max(0, 1 - q / 0.25) * 320 : 0;
+  const k = drop ? (fall > 0 ? 1 : [1, 1.08, 0.96, 1][Math.floor((q - 0.25) * 12)] ?? 1) : pop(t, at);
+  return <Img src={prop(n)} style={{ position: "absolute", left: x, top: y - fall, width: w, transform: `scale(${k}) rotate(${r}deg)` }} />;
+};
+/** A sweat drop, sliding down in held steps. */
+const Drop: React.FC<{ t: number; at: number; x: number; y: number; s: number }> = ({ t, at, x, y, s }) => {
+  if (t < at) return null;
+  const q = Math.floor((t - at) * 12) / 12;
   return (
-    <AbsoluteFill style={{ background: BG, opacity: out }}>
-      <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: "62% 45%" }}>
+    <svg viewBox="0 0 100 140" style={{ position: "absolute", left: x, top: y + q * 26, width: s, height: s * 1.4, transform: `scale(${pop(t, at)})`, overflow: "visible" }}>
+      <path d="M50 4 C58 30 92 68 92 96 A42 42 0 0 1 8 96 C8 68 42 30 50 4 Z" fill="#8ED3F2" stroke="#F2ECDF" strokeWidth={8} strokeLinejoin="round" />
+      <path d="M30 92 C30 80 36 72 42 66" stroke="#FFFFFF" strokeWidth={9} strokeLinecap="round" fill="none" />
+    </svg>
+  );
+};
+/** A red circle drawn by hand round (x, y), in held steps. */
+const Ring: React.FC<{ t: number; at: number; x: number; y: number; rx: number; ry: number }> = ({ t, at, x, y, rx, ry }) => {
+  const d = Math.min(1, Math.max(0, Math.floor((t - at) * 12) / 12 / 0.33)), L = 2 * Math.PI * Math.max(rx, ry) * 1.05;
+  return d > 0 ? (
+    <svg style={{ position: "absolute", left: 0, top: 0, width: W, height: H, overflow: "visible" }}>
+      <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="none" stroke="#E0322B" strokeWidth={10} strokeLinecap="round"
+        strokeDasharray={L} strokeDashoffset={L * (1 - d)} transform={`rotate(-10 ${x} ${y})`} /></svg>) : null;
+};
+const T2 = L2 - 0.12, T3 = L3 - 0.12, SLIDE = 0.25; // the next photo slides in over the last, like paper pushed by hand
+const PAUSE = L3 + vdur(luiV as VJ, "l3") + 0.08; // his last word: the crash zoom on her face
+const ZOOM = 2.3, FACE = { x: 295, y: 780 }, AIM = { x: 540, y: 860 }; // her face in the gallery shot, and where the zoom puts it
+const Shot1: React.FC<{ t: number }> = ({ t }) => { // the Victoire de Samothrace: he walks in and explains it
+  const w = walkIn(t, 250, -0.2, 1.1, 470), q = Math.floor(t * 12) / 12;
+  const sway = Math.floor(q * 2) % 2 ? 1.2 : -1.2; // she sways on her feet, two drawings a second
+  const hop = [-22, -36, -12, 0][Math.floor((t - E1) * 12)] ?? 0; // a little hop on « Wow… »
+  const tilt = t >= vw(0, "comme") ? -4 : 0; // he lifts his chin on « Marie-Antoinette »
+  return (
+    <AbsoluteFill style={{ background: BG }}>
+      <Cover src={staticFile("art/culture/bg-victoire.jpg")} r={1920 / 2549} z={1.03 + 0.03 * t / 4} />
+      <Ring t={t} at={vw(0, "tête") - 0.05} x={535} y={262} rx={112} ry={92} />
+      <Prop n="marie-ant" t={t} at={vw(0, "Marie")} x={770} y={60} w={260} r={6} />
+      <Cut n="kj-look" t={t} left={-60} top={bot(1250)} height={1250} style={{
+        transform: `translateY(${hop}px) rotate(${sway}deg)`, transformOrigin: "50% 100%" }} />
+      <Cut n="tc-walk" t={t} left={w.left} top={bot(1300) + w.top} height={1300} style={{ transform: `rotate(${tilt}deg)`, transformOrigin: "50% 100%" }}>
+        <Prop n="baguette" t={t} at={vw(0, "français")} x={40} y={470} w={460} r={-24} />
+        <Prop n="beret" t={t} at={vw(0, "très")} x={250} y={-22} w={210} r={12} drop />
+      </Cut>
+      <Heart t={t} at={E1} x={95} y={830} s={115} r={-14} />
+      <Heart t={t} at={E1 + 0.17} x={450} y={790} s={90} r={12} />
+      <Heart t={t} at={E1 + 0.33} x={130} y={705} s={72} r={-4} />
+      <Tape t={t} n={0} style={{ left: 60, right: 60, top: 380 }} />
+      <Tape t={t} n={1} style={{ left: 60, right: 300, top: 1380 }} />
+    </AbsoluteFill>
+  );
+};
+const Shot2: React.FC<{ t: number }> = ({ t }) => { // the Sacre, framed on Napoléon holding the crown over Joséphine so the joke reads
+  const z = 1 + 0.04 * (t - L2) / 4, pw = 3600 * z, ph = pw * (870 / 1400), WH = 820;
+  return (
+    <AbsoluteFill style={{ background: "#2A2622" }}>
+      <div style={{ position: "absolute", left: 30, right: 30, top: 70, height: WH, overflow: "hidden", border: "12px solid #8C7650", boxSizing: "border-box" }}>
+        <Img src={art("sacre")} style={{ position: "absolute", width: pw, height: ph, left: (W - 60) / 2 - 0.53 * pw, top: WH / 2 - 0.64 * ph }} />
+        <Prop n="baker" t={t} at={vw(2, "Baker")} x={BAKER.x} y={BAKER.y} w={BAKER.w} r={-4} />
+      </div>
+      <Ring t={t} at={vw(3, "couronne") - 0.05} x={CROWN.x} y={CROWN.y} rx={95} ry={72} />
+      <Cut n="kj-side" t={t} left={-90} top={bot(960)} height={960} />
+      <Cut n="tc-close" t={t} left={470} top={bot(820)} height={820} style={{ transformOrigin: "50% 100%", transform: `scale(${pop(t, T2) || 0})` }} />
+      <Tape t={t} n={2} style={{ left: 300, right: 40, top: 905 }} />
+      <Tape t={t} n={3} style={{ left: 40, right: 420, top: 1500 }} />
+    </AbsoluteFill>
+  );
+};
+const BAKER = { x: 250, y: 560, w: 250 }, CROWN = { x: 717, y: 343 };
+const Shot3: React.FC<{ t: number }> = ({ t }) => { // the Grande Galerie: Léonard de Caprio, the pause, a crash zoom on her face, « Oh my god. », the stamp
+  const zoom = t >= PAUSE ? ZOOM : 1 + 0.03 * (t - L3) / 3;
+  const ox = t >= PAUSE ? (ZOOM * FACE.x - AIM.x) / (ZOOM - 1) : 0.62 * W, oy = t >= PAUSE ? (ZOOM * FACE.y - AIM.y) / (ZOOM - 1) : 0.45 * H;
+  const stamp = pop(t, STAMP - 0.04);
+  return (
+    <AbsoluteFill style={{ background: BG }}>
+      <AbsoluteFill style={{ transform: `scale(${zoom})`, transformOrigin: `${ox}px ${oy}px` }}>
         <Cover src={staticFile("art/culture/bg-galerie.jpg")} r={1} z={1.02} />
-        <Cut n="kj-side" t={t} left={-70} top={bot(1330)} height={1330} />
-        <Cut n="tc-proud" t={t} left={400} top={bot(1260)} height={1260} style={{ transformOrigin: "50% 100%", transform: `scale(${pop(t, L3 - 0.12) || 0})` }} />
-        {stamp > 0 && (
-          <svg viewBox="0 0 100 100" style={{ position: "absolute", left: 470, top: 760, width: 560, height: 560, transform: `scale(${stamp}) rotate(-8deg)`, opacity: 0.92 }}>
-            <path d="M14 14 L86 86 M86 14 L14 86" stroke="#E0322B" strokeWidth={15} strokeLinecap="round" />
-          </svg>
-        )}
+        <Cut n="kj-side" t={t} left={-70} top={bot(1330)} height={1330}>
+          <Drop t={t} at={STAMP - 0.04} x={SWEAT.x} y={SWEAT.y} s={52} />
+        </Cut>
+        <Cut n="tc-proud" t={t} left={400} top={bot(1260)} height={1260} style={{ transformOrigin: "50% 100%", transform: `scale(${pop(t, T3) || 0})` }} />
       </AbsoluteFill>
-      <Tape t={t} n={4} style={{ left: 300, right: 50, top: 380 }} />
+      {t < PAUSE && <>
+        <Prop n="leonard" t={t} at={vw(4, "Léonard")} x={50} y={40} w={300} r={-5} />
+        <Prop n="lunettes" t={t} at={vw(4, "Caprio")} x={LEO.x} y={LEO.y} w={180} r={-5} drop />
+        <Tape t={t} n={4} style={{ left: 330, right: 50, top: 380 }} />
+      </>}
       <Tape t={t} n={5} style={{ left: 60, right: 500, top: 1230 }} />
       {stamp > 0 && <div style={{ position: "absolute", left: 0, right: 0, bottom: 380, textAlign: "center", transform: `scale(${stamp}) rotate(-3deg)` }}>
         <span style={{ fontFamily: poster, fontSize: 130, color: "#fff", background: "#E0322B", padding: "0 30px" }}>GÊNANT.</span></div>}
+    </AbsoluteFill>
+  );
+};
+const SWEAT = { x: 345, y: 92 }, LEO = { x: 150, y: 168 };
+const bot = (h: number) => 1920 - h;
+const Skit: React.FC<{ t: number }> = ({ t }) => {
+  const out = 1 - ease(t, BANDS, BANDS + 0.45);
+  const slid = (at: number) => { const q = Math.floor((t - at) * 12) / 12; return Math.max(0, 1 - q / SLIDE); };
+  const over = (k: number, el: React.ReactNode) => (
+    <AbsoluteFill style={{ transform: `translateX(${k * W}px) rotate(${k * 3}deg)`, transformOrigin: "0% 100%", boxShadow: k ? "-16px 0 30px rgba(0,0,0,0.45)" : undefined,
+      borderLeft: k ? "8px solid #F2ECDF" : undefined }}>{el}</AbsoluteFill>
+  );
+  return (
+    <AbsoluteFill style={{ opacity: out }}>
+      {t < T2 + SLIDE && <Shot1 t={t} />}
+      {t >= T2 && t < T3 + SLIDE && over(slid(T2), <Shot2 t={t} />)}
+      {t >= T3 && over(slid(T3), <Shot3 t={t} />)}
+    </AbsoluteFill>
+  );
+};
+
+
+// --- During each timer, the couple peeks in at the bottom: he taps a wrong work with a long paper arm (« c'est ça ! »), she shakes her head.
+const WRONG = [2, 0, 2]; // the work he is sure of, a wrong one each time
+const SHOULDER = { x: 850, y: 1790 }, HW = 250, HH = HW * 470 / 729; // the hand: a pointing hand with a lace cuff (Met, CC0)
+const Duo: React.FC<{ i: number; t: number }> = ({ i, t }) => {
+  const S = SLOTS[i], a = S.timer - 0.15, b = S.reveal;
+  if (t < a || t > b + 0.4) return null;
+  const q = (x: number) => Math.floor(x * 12) / 12;
+  const up = Math.min(1, q(t - a) / 0.25) * (1 - Math.min(1, Math.max(0, q(t - b) / 0.25))); // up from below, down at the reveal
+  const ty = bandTop(WRONG[i]) + BH * 0.45, tx = 520;
+  const dx = tx - SHOULDER.x, dy = ty - SHOULDER.y, dist = Math.hypot(dx, dy), rot = Math.atan2(dy, dx) * 180 / Math.PI - 180;
+  const reach = Math.min(1, Math.max(0, q(t - a - 0.3) / 0.25)), tap = [0, 18, 18, 0][Math.floor((t - a) * 12) % 4];
+  const L = Math.max(HW, (dist - 20) * reach + (reach === 1 ? tap : 0));
+  const shake = t > a + 0.6 ? [-7, 7][Math.floor((t - a) * 6) % 2] : 0;
+  return (
+    <AbsoluteFill style={{ transform: `translateY(${(1 - up) * 520}px)`, zIndex: 3 }}>
+      <div style={{ position: "absolute", left: SHOULDER.x, top: SHOULDER.y, transform: `rotate(${rot}deg)`, transformOrigin: "0 0" }}>
+        <div style={{ position: "absolute", left: -(L - HW * 0.88), top: -34, width: L - HW * 0.88, height: 68, background: "#161316",
+          border: "6px solid #F2ECDF", borderRadius: 12, boxSizing: "border-box" }} />
+        <Img src={prop("main")} style={{ position: "absolute", left: -L, top: -HH * 0.45, width: HW }} />
+      </div>
+      <Img src={cel("tc-close")} style={{ position: "absolute", left: 770, top: 1440, height: 700 }} />
+      <Img src={cel("kj-look")} style={{ position: "absolute", left: -170, top: 1650, height: 900, transformOrigin: "300px 120px", transform: `rotate(${shake}deg)` }} />
     </AbsoluteFill>
   );
 };
@@ -494,6 +586,7 @@ export const PubCulture: React.FC = () => {
       {i >= 0 ? (
         <>
           {t < S.push + 0.95 && <RoomView i={i} t={t} hook={i === 0 && t < S.qAt} />}
+          <Duo i={i} t={t} />
           {t >= S.push + 0.3 && <Reveal i={i} t={t} />}
           {i === 0 && <Hook t={t} />}
           {i === 0 && t < BANDS + 0.5 && <Skit t={t} />}
@@ -511,7 +604,7 @@ export const PubCulture: React.FC = () => {
           <Audio src={staticFile(x.file)} trimBefore={s2f(vseg(x.v, x.id).start)} />
         </Sequence>
       ))}
-      {SKIT_SFX.map((x, k) => <Sfx key={`s${k}`} at={x.at} file={x.file} volume={x.v} len={0.8} />)}
+      {skitSfx().map((x, k) => <Sfx key={`s${k}`} at={x.at} file={x.file} volume={x.v} len={0.8} />)}
       {CTA_SFX().map((x, k) => <Sfx key={`c${k}`} at={x.at} file={x.file} volume={x.v} len={1} />)}
       <Audio src={staticFile("music/chopin-minute-waltz.mp3")} volume={(f) => music(f / FPS)} />
       {SLOTS.map((S, n) => (

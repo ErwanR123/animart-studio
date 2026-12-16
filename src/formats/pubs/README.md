@@ -173,3 +173,9 @@ Level 1 clues: histoire vraie × sur l'eau; level 2: plus de 9 m de large × Bib
 - The ad moved after level 3 (stats: −10 points at the mid ad); the end asks to share (« envoie-la à ton pote qui fait le malin au musée »).
 - Episode 3's questions (episode 2's are posted): L1 « Un autoportrait » + « Le peintre s'est coupé l'oreille » (Van Gogh self-portrait 1887; Rembrandt Louvre 1639; Van Gogh's Bedroom), L2 « Il y a un miroir » + « Il y a de l'argent » (Metsys, Le Prêteur et sa femme; Titian, La Femme au miroir; La Tour, Le Tricheur), L3 « Peint par une femme » + « Une mère et son enfant » (Vigée Le Brun et sa fille 1786; Chardin, Le Bénédicité; Vigée Le Brun, Marie-Antoinette à la rose).
 - Sources: en.wikipedia Vincent van Gogh (« more than 43 self-portraits… when he lacked models »); fr.wikipedia Le Prêteur et sa femme (« les regards des trois personnages », the third in the convex mirror); fr.wikipedia Élisabeth Vigée Le Brun (Colin Jones: the 1786 portrait with her daughter, first smile showing teeth, judged scandalous).
+
+### PubCulture, skit gags and quiz duo (2026-12-16)
+Props in `public/art/culture/props/` (Wikimedia Commons): beret « Black beret.jpg » (CC BY-SA 3.0), baguette « Bagietka.jpg » (CC BY-SA 3.0),
+sunglasses « Black sun glasses.jpg » (CC BY-SA 4.0), Joséphine Baker « photo Henri Manuel » (public domain), Vigée Le Brun « Marie-Antoinette à la rose »
+(public domain), Leonardo's presumed self-portrait (public domain), the pointing hand from « Marinus Willett » (Met, CC0). During each timer he taps a
+wrong work (WRONG in PubCulture.tsx) and she shakes her head; drawn mouths were tried and dropped (the user: they looked bad).
