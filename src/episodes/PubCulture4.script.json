@@ -1,0 +1,46 @@
+{
+  "voice": "Achird",
+  "style": "Spontaneous spoken French, a guy in his twenties telling a friend about a game he found, talking fast and easy like in a TikTok voice-over, not reading. The opening line calm and clear, every word easy to catch; after that a quick, lively natural pace, sentences flow into each other, uneven real-life intonation: some words rushed, a little laugh in the voice on the funny parts, sentence ends drop casually. Never the regular up-down melody of a narrator reading text aloud, never an announcer.",
+  "segments": [
+    {
+      "id": "hook",
+      "text": "Teste ta culture G en art. Trois niveaux… et si t'as la dernière, t'es un vrai pro."
+    },
+    {
+      "id": "rules",
+      "text": "Deux indices. Un seul tableau colle aux deux. T'as trois secondes."
+    },
+    {
+      "id": "q1",
+      "text": "Niveau un. Lequel est à New York… et a été peint par Van Gogh ?"
+    },
+    {
+      "id": "a1",
+      "text": "La Nuit étoilée, au MoMA ! Il l'a peinte depuis sa fenêtre, à l'asile de Saint-Rémy."
+    },
+    {
+      "id": "q2",
+      "text": "Niveau deux. Lequel est fait que de petits points… et se passe un dimanche ?"
+    },
+    {
+      "id": "a2",
+      "text": "Un dimanche à la Grande Jatte, de Seurat. Que des petits points… deux ans de travail."
+    },
+    {
+      "id": "q3",
+      "text": "Dernière question, réservée aux pros. Lequel est couvert de vraie feuille d'or… et a été volé par les nazis ?"
+    },
+    {
+      "id": "a3",
+      "text": "Le portrait d'Adele Bloch-Bauer, de Klimt. Sa nièce l'a récupéré après des années de procès… puis il s'est vendu cent trente-cinq millions de dollars."
+    },
+    {
+      "id": "cta",
+      "text": "Au musée, tu scannes un tableau, et l'appli Animart te raconte son histoire. Inscris-toi, lien en bio."
+    },
+    {
+      "id": "end",
+      "text": "T'as eu combien ? Dis-le en commentaire… et abonne-toi pour d'autres quiz !"
+    }
+  ]
+}

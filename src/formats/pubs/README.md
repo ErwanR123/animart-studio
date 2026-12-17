@@ -179,3 +179,19 @@ Props in `public/art/culture/props/` (Wikimedia Commons): beret « Black beret.j
 sunglasses « Black sun glasses.jpg » (CC BY-SA 4.0), Joséphine Baker « photo Henri Manuel » (public domain), Vigée Le Brun « Marie-Antoinette à la rose »
 (public domain), Leonardo's presumed self-portrait (public domain), the pointing hand from « Marinus Willett » (Met, CC0). The quiz duo (he tapped a
 wrong work during each timer) was dropped: it confused more than it helped; he comes back on the end screen in a dunce cap instead. Drawn mouths were tried and dropped (the user: they looked bad).
+
+### PubCulture4 (2026-12-17): the animated opening
+- No skit: the user wants the quiz itself to hook (the skit drew 2 follows for 1,127 viewers, the plain quiz 21 for 1,078).
+- Opening on Vivaldi's Spring (a quaver = 0.3125 s): famous works flip in a paper frame on each quaver, « Teste ta culture G en art. »
+  all there at frame 0, each word knocks when said; the three levels drop as a staircase, « la dernière » turns Pro red, a crown
+  lands on « vrai pro »; the pills fly to the quiz's tracker; the rule on a demo level (Joconde / Radeau / Sacre) with the reveal's
+  ✓/✗ chips; « T'as trois secondes » starts the clock; level 1's works push the demo out.
+- Works from several museums, clues of several kinds. Sources checked 2026-12-17:
+  1. New York × Van Gogh → La Nuit étoilée (MoMA); Tournesols (National Gallery, London); Washington Crossing the Delaware (Met).
+     The « another failure » letter (to Bernard, Nov. 1889) doesn't name the painting: not used.
+  2. Petits points × un dimanche → Seurat, Grande Jatte (Art Institute of Chicago, 1884–86, about two years); Signac, Femmes au
+     puits (Orsay, pointillist); Renoir, Bal du moulin de la Galette (Orsay, a Sunday afternoon in Montmartre).
+  3. Feuille d'or × volé par les nazis → Klimt, Adele Bloch-Bauer I (gold and silver leaf; seized 1938; Maria Altmann, her niece,
+     won it back in 2006; bought by Lauder for a reported $135M, Neue Galerie); Le Baiser (gold, Belvedere since 1908); Vermeer,
+     L'Astronome (seized from the Rothschilds by the ERR in 1940, returned after the war, Louvre).
+- Images: Wikimedia Commons (public domain), 1400 px; the Grande Jatte at 3840 px so the zoom on « points » shows the dots.

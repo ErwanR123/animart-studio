@@ -1,0 +1,1041 @@
+{
+ "voice": "gemini:gemini-3.8-flash-tts",
+ "segments": [
+  {
+   "id": "hook",
+   "start": 0.0,
+   "end": 3.04356
+  },
+  {
+   "id": "rules",
+   "start": 3.39356,
+   "end": 6.310159
+  },
+  {
+   "id": "q1",
+   "start": 6.660159,
+   "end": 10.242291
+  },
+  {
+   "id": "a1",
+   "start": 10.592291,
+   "end": 14.221632999999999
+  },
+  {
+   "id": "q2",
+   "start": 14.571632999999999,
+   "end": 18.069886999999998
+  },
+  {
+   "id": "a2",
+   "start": 18.419887,
+   "end": 21.762721
+  },
+  {
+   "id": "q3",
+   "start": 22.112721,
+   "end": 27.263311
+  },
+  {
+   "id": "a3",
+   "start": 27.613311,
+   "end": 33.622948
+  },
+  {
+   "id": "cta",
+   "start": 33.972948,
+   "end": 38.283243
+  },
+  {
+   "id": "end",
+   "start": 38.633243,
+   "end": 41.077302
+  }
+ ],
+ "words": [
+  {
+   "text": "Teste",
+   "start": 0.0,
+   "end": 0.22,
+   "segment": "hook"
+  },
+  {
+   "text": "ta",
+   "start": 0.12,
+   "end": 0.22,
+   "segment": "hook"
+  },
+  {
+   "text": "culture",
+   "start": 0.22,
+   "end": 0.62,
+   "segment": "hook"
+  },
+  {
+   "text": "G",
+   "start": 0.22,
+   "end": 0.62,
+   "segment": "hook"
+  },
+  {
+   "text": "en",
+   "start": 0.62,
+   "end": 0.72,
+   "segment": "hook"
+  },
+  {
+   "text": "art.",
+   "start": 0.72,
+   "end": 0.86,
+   "segment": "hook"
+  },
+  {
+   "text": "Trois",
+   "start": 0.86,
+   "end": 1.1099999999999999,
+   "segment": "hook"
+  },
+  {
+   "text": "niveaux…",
+   "start": 1.3,
+   "end": 1.62,
+   "segment": "hook"
+  },
+  {
+   "text": "et",
+   "start": 1.62,
+   "end": 1.72,
+   "segment": "hook"
+  },
+  {
+   "text": "si",
+   "start": 1.72,
+   "end": 1.78,
+   "segment": "hook"
+  },
+  {
+   "text": "t'as",
+   "start": 1.78,
+   "end": 1.92,
+   "segment": "hook"
+  },
+  {
+   "text": "la",
+   "start": 1.92,
+   "end": 1.98,
+   "segment": "hook"
+  },
+  {
+   "text": "dernière,",
+   "start": 1.98,
+   "end": 2.26,
+   "segment": "hook"
+  },
+  {
+   "text": "t'es",
+   "start": 2.46,
+   "end": 2.56,
+   "segment": "hook"
+  },
+  {
+   "text": "un",
+   "start": 2.56,
+   "end": 2.62,
+   "segment": "hook"
+  },
+  {
+   "text": "vrai",
+   "start": 2.62,
+   "end": 2.72,
+   "segment": "hook"
+  },
+  {
+   "text": "pro.",
+   "start": 2.72,
+   "end": 2.86,
+   "segment": "hook"
+  },
+  {
+   "text": "Deux",
+   "start": 3.39356,
+   "end": 3.64356,
+   "segment": "rules"
+  },
+  {
+   "text": "indices.",
+   "start": 3.81356,
+   "end": 3.99356,
+   "segment": "rules"
+  },
+  {
+   "text": "Un",
+   "start": 4.35356,
+   "end": 4.49356,
+   "segment": "rules"
+  },
+  {
+   "text": "seul",
+   "start": 4.49356,
+   "end": 4.67356,
+   "segment": "rules"
+  },
+  {
+   "text": "tableau",
+   "start": 4.67356,
+   "end": 4.99356,
+   "segment": "rules"
+  },
+  {
+   "text": "colle",
+   "start": 4.99356,
+   "end": 5.27356,
+   "segment": "rules"
+  },
+  {
+   "text": "aux",
+   "start": 5.27356,
+   "end": 5.51356,
+   "segment": "rules"
+  },
+  {
+   "text": "deux.",
+   "start": 5.51356,
+   "end": 5.51356,
+   "segment": "rules"
+  },
+  {
+   "text": "T'as",
+   "start": 5.51356,
+   "end": 5.73356,
+   "segment": "rules"
+  },
+  {
+   "text": "trois",
+   "start": 5.73356,
+   "end": 5.8735599999999994,
+   "segment": "rules"
+  },
+  {
+   "text": "secondes.",
+   "start": 5.8735599999999994,
+   "end": 6.213559999999999,
+   "segment": "rules"
+  },
+  {
+   "text": "Niveau",
+   "start": 6.660159,
+   "end": 6.940159,
+   "segment": "q1"
+  },
+  {
+   "text": "un.",
+   "start": 6.940159,
+   "end": 7.190159,
+   "segment": "q1"
+  },
+  {
+   "text": "Lequel",
+   "start": 7.580159,
+   "end": 7.740159,
+   "segment": "q1"
+  },
+  {
+   "text": "est",
+   "start": 7.740159,
+   "end": 7.920159,
+   "segment": "q1"
+  },
+  {
+   "text": "à",
+   "start": 7.920159,
+   "end": 8.040159,
+   "segment": "q1"
+  },
+  {
+   "text": "New",
+   "start": 8.040159,
+   "end": 8.300159,
+   "segment": "q1"
+  },
+  {
+   "text": "York…",
+   "start": 8.300159,
+   "end": 8.580159,
+   "segment": "q1"
+  },
+  {
+   "text": "et",
+   "start": 8.580159,
+   "end": 8.980159,
+   "segment": "q1"
+  },
+  {
+   "text": "a",
+   "start": 8.980159,
+   "end": 9.080159,
+   "segment": "q1"
+  },
+  {
+   "text": "été",
+   "start": 9.080159,
+   "end": 9.220159,
+   "segment": "q1"
+  },
+  {
+   "text": "peint",
+   "start": 9.220159,
+   "end": 9.420159,
+   "segment": "q1"
+  },
+  {
+   "text": "par",
+   "start": 9.420159,
+   "end": 9.580159,
+   "segment": "q1"
+  },
+  {
+   "text": "Van",
+   "start": 9.580159,
+   "end": 9.840159,
+   "segment": "q1"
+  },
+  {
+   "text": "Gogh",
+   "start": 9.840159,
+   "end": 10.120159000000001,
+   "segment": "q1"
+  },
+  {
+   "text": "?",
+   "start": 10.120159000000001,
+   "end": 10.242291,
+   "segment": "q1"
+  },
+  {
+   "text": "La",
+   "start": 10.592291,
+   "end": 10.732291,
+   "segment": "a1"
+  },
+  {
+   "text": "Nuit",
+   "start": 10.732291,
+   "end": 10.852291,
+   "segment": "a1"
+  },
+  {
+   "text": "étoilée,",
+   "start": 10.852291,
+   "end": 11.212290999999999,
+   "segment": "a1"
+  },
+  {
+   "text": "au",
+   "start": 11.412291,
+   "end": 11.572291,
+   "segment": "a1"
+  },
+  {
+   "text": "MoMA",
+   "start": 11.572291,
+   "end": 11.812291,
+   "segment": "a1"
+  },
+  {
+   "text": "!",
+   "start": 11.812291,
+   "end": 12.062291,
+   "segment": "a1"
+  },
+  {
+   "text": "Il",
+   "start": 12.272291,
+   "end": 12.512291,
+   "segment": "a1"
+  },
+  {
+   "text": "l'a",
+   "start": 12.512291,
+   "end": 12.652291,
+   "segment": "a1"
+  },
+  {
+   "text": "peinte",
+   "start": 12.652291,
+   "end": 12.772291,
+   "segment": "a1"
+  },
+  {
+   "text": "depuis",
+   "start": 12.772291,
+   "end": 12.932291,
+   "segment": "a1"
+  },
+  {
+   "text": "sa",
+   "start": 12.932291,
+   "end": 13.092291,
+   "segment": "a1"
+  },
+  {
+   "text": "fenêtre,",
+   "start": 13.092291,
+   "end": 13.352291,
+   "segment": "a1"
+  },
+  {
+   "text": "à",
+   "start": 13.352291,
+   "end": 13.492291,
+   "segment": "a1"
+  },
+  {
+   "text": "l'asile",
+   "start": 13.492291,
+   "end": 13.692290999999999,
+   "segment": "a1"
+  },
+  {
+   "text": "de",
+   "start": 13.692290999999999,
+   "end": 13.792290999999999,
+   "segment": "a1"
+  },
+  {
+   "text": "Saint-Rémy.",
+   "start": 13.792290999999999,
+   "end": 14.092291,
+   "segment": "a1"
+  },
+  {
+   "text": "Niveau",
+   "start": 14.571632999999999,
+   "end": 14.811632999999999,
+   "segment": "q2"
+  },
+  {
+   "text": "deux.",
+   "start": 14.811632999999999,
+   "end": 15.061632999999999,
+   "segment": "q2"
+  },
+  {
+   "text": "Lequel",
+   "start": 15.291633,
+   "end": 15.671632999999998,
+   "segment": "q2"
+  },
+  {
+   "text": "est",
+   "start": 15.671632999999998,
+   "end": 15.831632999999998,
+   "segment": "q2"
+  },
+  {
+   "text": "fait",
+   "start": 15.831632999999998,
+   "end": 15.951632999999998,
+   "segment": "q2"
+  },
+  {
+   "text": "que",
+   "start": 15.951632999999998,
+   "end": 16.171633,
+   "segment": "q2"
+  },
+  {
+   "text": "de",
+   "start": 16.171633,
+   "end": 16.271632999999998,
+   "segment": "q2"
+  },
+  {
+   "text": "petits",
+   "start": 16.271632999999998,
+   "end": 16.431632999999998,
+   "segment": "q2"
+  },
+  {
+   "text": "points…",
+   "start": 16.431632999999998,
+   "end": 16.691633,
+   "segment": "q2"
+  },
+  {
+   "text": "et",
+   "start": 16.691633,
+   "end": 16.991633,
+   "segment": "q2"
+  },
+  {
+   "text": "se",
+   "start": 16.991633,
+   "end": 17.111632999999998,
+   "segment": "q2"
+  },
+  {
+   "text": "passe",
+   "start": 17.111632999999998,
+   "end": 17.291632999999997,
+   "segment": "q2"
+  },
+  {
+   "text": "un",
+   "start": 17.291632999999997,
+   "end": 17.591632999999998,
+   "segment": "q2"
+  },
+  {
+   "text": "dimanche",
+   "start": 17.591632999999998,
+   "end": 17.951632999999998,
+   "segment": "q2"
+  },
+  {
+   "text": "?",
+   "start": 17.951632999999998,
+   "end": 18.069886999999998,
+   "segment": "q2"
+  },
+  {
+   "text": "Un",
+   "start": 18.419887,
+   "end": 18.559887,
+   "segment": "a2"
+  },
+  {
+   "text": "dimanche",
+   "start": 18.559887,
+   "end": 18.819886999999998,
+   "segment": "a2"
+  },
+  {
+   "text": "à",
+   "start": 18.819886999999998,
+   "end": 18.899887,
+   "segment": "a2"
+  },
+  {
+   "text": "la",
+   "start": 18.899887,
+   "end": 18.979886999999998,
+   "segment": "a2"
+  },
+  {
+   "text": "Grande",
+   "start": 18.979886999999998,
+   "end": 19.079887,
+   "segment": "a2"
+  },
+  {
+   "text": "Jatte,",
+   "start": 19.079887,
+   "end": 19.359887,
+   "segment": "a2"
+  },
+  {
+   "text": "de",
+   "start": 19.359887,
+   "end": 19.659886999999998,
+   "segment": "a2"
+  },
+  {
+   "text": "Seurat.",
+   "start": 19.659886999999998,
+   "end": 19.879887,
+   "segment": "a2"
+  },
+  {
+   "text": "Que",
+   "start": 19.879887,
+   "end": 20.239887,
+   "segment": "a2"
+  },
+  {
+   "text": "des",
+   "start": 20.239887,
+   "end": 20.339886999999997,
+   "segment": "a2"
+  },
+  {
+   "text": "petits",
+   "start": 20.339886999999997,
+   "end": 20.459887,
+   "segment": "a2"
+  },
+  {
+   "text": "points…",
+   "start": 20.459887,
+   "end": 20.659886999999998,
+   "segment": "a2"
+  },
+  {
+   "text": "deux",
+   "start": 20.659886999999998,
+   "end": 21.099887,
+   "segment": "a2"
+  },
+  {
+   "text": "ans",
+   "start": 21.099887,
+   "end": 21.299887,
+   "segment": "a2"
+  },
+  {
+   "text": "de",
+   "start": 21.299887,
+   "end": 21.339886999999997,
+   "segment": "a2"
+  },
+  {
+   "text": "travail.",
+   "start": 21.339886999999997,
+   "end": 21.599887,
+   "segment": "a2"
+  },
+  {
+   "text": "Dernière",
+   "start": 22.112721,
+   "end": 22.552721000000002,
+   "segment": "q3"
+  },
+  {
+   "text": "question,",
+   "start": 22.552721000000002,
+   "end": 22.772721,
+   "segment": "q3"
+  },
+  {
+   "text": "réservée",
+   "start": 23.072721,
+   "end": 23.372721000000002,
+   "segment": "q3"
+  },
+  {
+   "text": "aux",
+   "start": 23.372721000000002,
+   "end": 23.432721,
+   "segment": "q3"
+  },
+  {
+   "text": "pros.",
+   "start": 23.432721,
+   "end": 23.552721000000002,
+   "segment": "q3"
+  },
+  {
+   "text": "Lequel",
+   "start": 24.252721,
+   "end": 24.532721000000002,
+   "segment": "q3"
+  },
+  {
+   "text": "est",
+   "start": 24.532721000000002,
+   "end": 24.652721,
+   "segment": "q3"
+  },
+  {
+   "text": "couvert",
+   "start": 24.652721,
+   "end": 25.012721,
+   "segment": "q3"
+  },
+  {
+   "text": "de",
+   "start": 25.012721,
+   "end": 25.272721,
+   "segment": "q3"
+  },
+  {
+   "text": "vraie",
+   "start": 25.272721,
+   "end": 25.512721,
+   "segment": "q3"
+  },
+  {
+   "text": "feuille",
+   "start": 25.512721,
+   "end": 25.652721,
+   "segment": "q3"
+  },
+  {
+   "text": "d'or…",
+   "start": 25.652721,
+   "end": 25.892721,
+   "segment": "q3"
+  },
+  {
+   "text": "et",
+   "start": 25.892721,
+   "end": 26.212721000000002,
+   "segment": "q3"
+  },
+  {
+   "text": "a",
+   "start": 26.212721000000002,
+   "end": 26.292721,
+   "segment": "q3"
+  },
+  {
+   "text": "été",
+   "start": 26.292721,
+   "end": 26.412721,
+   "segment": "q3"
+  },
+  {
+   "text": "volé",
+   "start": 26.412721,
+   "end": 26.672721,
+   "segment": "q3"
+  },
+  {
+   "text": "par",
+   "start": 26.672721,
+   "end": 26.792721,
+   "segment": "q3"
+  },
+  {
+   "text": "les",
+   "start": 26.792721,
+   "end": 26.892721,
+   "segment": "q3"
+  },
+  {
+   "text": "nazis",
+   "start": 26.892721,
+   "end": 27.152721,
+   "segment": "q3"
+  },
+  {
+   "text": "?",
+   "start": 27.152721,
+   "end": 27.263311,
+   "segment": "q3"
+  },
+  {
+   "text": "Le",
+   "start": 27.613311,
+   "end": 27.713311,
+   "segment": "a3"
+  },
+  {
+   "text": "portrait",
+   "start": 27.713311,
+   "end": 27.933311,
+   "segment": "a3"
+  },
+  {
+   "text": "d'Adele",
+   "start": 27.933311,
+   "end": 28.373311,
+   "segment": "a3"
+  },
+  {
+   "text": "Bloch-Bauer,",
+   "start": 28.373311,
+   "end": 28.813311,
+   "segment": "a3"
+  },
+  {
+   "text": "de",
+   "start": 28.813311,
+   "end": 28.953311,
+   "segment": "a3"
+  },
+  {
+   "text": "Klimt.",
+   "start": 28.953311,
+   "end": 29.293311,
+   "segment": "a3"
+  },
+  {
+   "text": "Sa",
+   "start": 29.473311,
+   "end": 29.673310999999998,
+   "segment": "a3"
+  },
+  {
+   "text": "nièce",
+   "start": 29.673310999999998,
+   "end": 29.853310999999998,
+   "segment": "a3"
+  },
+  {
+   "text": "l'a",
+   "start": 29.853310999999998,
+   "end": 29.933311,
+   "segment": "a3"
+  },
+  {
+   "text": "récupéré",
+   "start": 29.933311,
+   "end": 30.373311,
+   "segment": "a3"
+  },
+  {
+   "text": "après",
+   "start": 30.373311,
+   "end": 30.513310999999998,
+   "segment": "a3"
+  },
+  {
+   "text": "des",
+   "start": 30.513310999999998,
+   "end": 30.673310999999998,
+   "segment": "a3"
+  },
+  {
+   "text": "années",
+   "start": 30.673310999999998,
+   "end": 30.993311,
+   "segment": "a3"
+  },
+  {
+   "text": "de",
+   "start": 30.993311,
+   "end": 31.093311,
+   "segment": "a3"
+  },
+  {
+   "text": "procès…",
+   "start": 31.093311,
+   "end": 31.753311,
+   "segment": "a3"
+  },
+  {
+   "text": "puis",
+   "start": 31.753311,
+   "end": 31.913311,
+   "segment": "a3"
+  },
+  {
+   "text": "il",
+   "start": 31.913311,
+   "end": 31.913311,
+   "segment": "a3"
+  },
+  {
+   "text": "s'est",
+   "start": 31.913311,
+   "end": 32.113310999999996,
+   "segment": "a3"
+  },
+  {
+   "text": "vendu",
+   "start": 32.113310999999996,
+   "end": 32.333311,
+   "segment": "a3"
+  },
+  {
+   "text": "cent",
+   "start": 32.333311,
+   "end": 32.583311,
+   "segment": "a3"
+  },
+  {
+   "text": "trente-cinq",
+   "start": 32.583311,
+   "end": 32.793311,
+   "segment": "a3"
+  },
+  {
+   "text": "millions",
+   "start": 32.793311,
+   "end": 33.193311,
+   "segment": "a3"
+  },
+  {
+   "text": "de",
+   "start": 33.193311,
+   "end": 33.293311,
+   "segment": "a3"
+  },
+  {
+   "text": "dollars.",
+   "start": 33.293311,
+   "end": 33.473311,
+   "segment": "a3"
+  },
+  {
+   "text": "Au",
+   "start": 33.972948,
+   "end": 34.092948,
+   "segment": "cta"
+  },
+  {
+   "text": "musée,",
+   "start": 34.092948,
+   "end": 34.352948000000005,
+   "segment": "cta"
+  },
+  {
+   "text": "tu",
+   "start": 34.352948000000005,
+   "end": 34.652948,
+   "segment": "cta"
+  },
+  {
+   "text": "scannes",
+   "start": 34.352948000000005,
+   "end": 34.652948,
+   "segment": "cta"
+  },
+  {
+   "text": "un",
+   "start": 34.832948,
+   "end": 34.892948000000004,
+   "segment": "cta"
+  },
+  {
+   "text": "tableau,",
+   "start": 34.892948000000004,
+   "end": 35.212948000000004,
+   "segment": "cta"
+  },
+  {
+   "text": "et",
+   "start": 35.352948000000005,
+   "end": 35.552948,
+   "segment": "cta"
+  },
+  {
+   "text": "l'appli",
+   "start": 35.552948,
+   "end": 35.812948000000006,
+   "segment": "cta"
+  },
+  {
+   "text": "Animart",
+   "start": 35.812948000000006,
+   "end": 36.292948,
+   "segment": "cta"
+  },
+  {
+   "text": "te",
+   "start": 36.292948,
+   "end": 36.392948000000004,
+   "segment": "cta"
+  },
+  {
+   "text": "raconte",
+   "start": 36.392948000000004,
+   "end": 36.672948000000005,
+   "segment": "cta"
+  },
+  {
+   "text": "son",
+   "start": 36.672948000000005,
+   "end": 36.752948,
+   "segment": "cta"
+  },
+  {
+   "text": "histoire.",
+   "start": 36.752948,
+   "end": 36.972948,
+   "segment": "cta"
+  },
+  {
+   "text": "Inscris-toi,",
+   "start": 37.252948,
+   "end": 37.652948,
+   "segment": "cta"
+  },
+  {
+   "text": "lien",
+   "start": 37.912948,
+   "end": 37.972948,
+   "segment": "cta"
+  },
+  {
+   "text": "en",
+   "start": 37.972948,
+   "end": 38.072948000000004,
+   "segment": "cta"
+  },
+  {
+   "text": "bio.",
+   "start": 38.072948000000004,
+   "end": 38.152948,
+   "segment": "cta"
+  },
+  {
+   "text": "T'as",
+   "start": 38.633243,
+   "end": 38.733243,
+   "segment": "end"
+  },
+  {
+   "text": "eu",
+   "start": 38.733243,
+   "end": 38.773243,
+   "segment": "end"
+  },
+  {
+   "text": "combien",
+   "start": 38.773243,
+   "end": 39.013243,
+   "segment": "end"
+  },
+  {
+   "text": "?",
+   "start": 39.013243,
+   "end": 39.263243,
+   "segment": "end"
+  },
+  {
+   "text": "Dis-le",
+   "start": 39.293243,
+   "end": 39.453243,
+   "segment": "end"
+  },
+  {
+   "text": "en",
+   "start": 39.453243,
+   "end": 39.493243,
+   "segment": "end"
+  },
+  {
+   "text": "commentaire…",
+   "start": 39.493243,
+   "end": 39.913243,
+   "segment": "end"
+  },
+  {
+   "text": "et",
+   "start": 39.913243,
+   "end": 40.293243,
+   "segment": "end"
+  },
+  {
+   "text": "abonne-toi",
+   "start": 40.293243,
+   "end": 40.573243,
+   "segment": "end"
+  },
+  {
+   "text": "pour",
+   "start": 40.573243,
+   "end": 40.673243,
+   "segment": "end"
+  },
+  {
+   "text": "d'autres",
+   "start": 40.673243,
+   "end": 40.793243000000004,
+   "segment": "end"
+  },
+  {
+   "text": "quiz",
+   "start": 40.793243000000004,
+   "end": 40.973243,
+   "segment": "end"
+  },
+  {
+   "text": "!",
+   "start": 40.973243,
+   "end": 41.077302,
+   "segment": "end"
+  }
+ ]
+}
