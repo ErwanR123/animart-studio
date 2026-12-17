@@ -10,7 +10,7 @@ import { loadFont as loadBodoni } from "@remotion/google-fonts/BodoniModa";
 import { sans } from "../../fonts";
 import voice from "../../../public/voice/PubCulture4.json";
 import { Phone as ScanPhone } from "../details/app";
-import CANA_REEL from "../details/reels/cana.json";
+import CTA_REEL from "../details/reels/joconde.json";
 import type { DetailsReel } from "../details/types";
 
 const inter = loadFont("normal", { weights: ["400", "500", "600", "700"], subsets: ["latin"] }).fontFamily;
@@ -55,7 +55,7 @@ const SLOTS: Slot[] = [1, 2, 3].map((n) => {
 const CTA_AT = t0;
 lines.push({ id: "cta", at: CTA_AT });
 const CTA_END = CTA_AT + dur("cta") + 0.1;
-const FIN_AT = CTA_END; // « T'as eu combien ? Dis-le en commentaire… et abonne-toi pour d'autres quiz ! »
+const FIN_AT = CTA_END; // « Envoie cette vidéo à quelqu'un qui passerait pas les trois niveaux… et abonne-toi pour d'autres quiz ! »
 lines.push({ id: "end", at: FIN_AT });
 const FIN_END = FIN_AT + dur("end") + 0.6;
 const END = FIN_END + 0.9; // back to the first frame
@@ -89,8 +89,8 @@ type Card = { k: string; r: number; fits: [boolean, boolean]; pos?: string };
 type Round = { clues: [string, string]; cards: Card[]; answer: number; title: string; artist: string; place: string;
   focus?: { x: number; y: number; z: number; word: string } };
 const P = { nuit: 0.791, tournesols: 1.262, delaware: 0.641, jatte: 0.666, puits: 1.506, galette: 0.744, adele: 1.001, baiser: 1.004, astronome: 1.136 };
-const POS: Partial<Record<keyof typeof P, string>> = { nuit: "50% 35%", tournesols: "50% 30%", delaware: "50% 40%", jatte: "50% 62%",
-  puits: "50% 42%", galette: "50% 45%", adele: "50% 18%", baiser: "50% 20%", astronome: "50% 48%" };
+const POS: Partial<Record<keyof typeof P, string>> = { nuit: "50% 45%", tournesols: "50% 30%", delaware: "50% 62%", jatte: "50% 62%",
+  puits: "50% 42%", galette: "50% 45%", adele: "50% 2%", baiser: "50% 2%", astronome: "50% 52%" };
 const c = (k: keyof typeof P, fits: [boolean, boolean]): Card => ({ k, r: P[k], fits, pos: POS[k] });
 const ROUNDS: Round[] = [
   { clues: ["Il est à New York", "Peint par Van Gogh"], answer: 1,
@@ -103,7 +103,7 @@ const ROUNDS: Round[] = [
   { clues: ["Couvert de vraie feuille d'or", "Volé par les nazis"], answer: 0,
     cards: [c("adele", [true, true]), c("baiser", [true, false]), c("astronome", [false, true])],
     title: "Portrait d'Adele Bloch-Bauer I", artist: "Gustav Klimt", place: "Neue Galerie, New York",
-    focus: { x: 0.5, y: 0.2, z: 2.6, word: "nièce" } },
+    focus: { x: 0.6, y: 0.16, z: 2.6, word: "nièce" } },
 ];
 
 const HEAD = 560, BH = (H - HEAD) / 3;
@@ -186,8 +186,8 @@ const Opening: React.FC<{ t: number }> = ({ t }) => {
   const dim = 1 - 0.45 * ease(t, hw("dernière") - 0.1, hw("dernière") + 0.15);
   const deckOut = ease(t, OUT, OUT + 0.3);
   const titleOut = ease(t, hw("trois") - 0.05, hw("trois") + 0.2);
-  const tw = (at: number) => ({ display: "inline-block", marginRight: 30, transformOrigin: "0% 85%", // all there at frame 0; each word knocks when said
-    transform: `scale(${t < at ? 1 : [1.09, 1.04][Math.floor((t - at) * 12)] ?? 1})` }) as React.CSSProperties;
+  const tw = (at: number) => ({ display: "inline-block", marginRight: 34, transformOrigin: "0% 85%", // all there at frame 0; each word knocks when said
+    transform: `scale(${t < at || at === 0 ? 1 : [1.09, 1.04][Math.floor((t - at) * 12)] ?? 1})` }) as React.CSSProperties;
   const red = ease(t, hw("dernière") - 0.05, hw("dernière") + 0.12);
   const crownAt = hw("vrai"), shake = t >= crownAt + 0.08 && t < crownAt + 0.25 ? [8, -6, 4, -2][Math.floor((t - crownAt - 0.08) * 24)] ?? 0 : 0;
   const fly = ease(t, OUT, OUT + 0.4);
@@ -343,7 +343,7 @@ const Reveal: React.FC<{ i: number; t: number }> = ({ i, t }) => {
 };
 
 // --- The app, after the last answer, as in the Détails reels: a phone rises over the Noces de Cana, recognises it.
-const CANA = CANA_REEL as unknown as DetailsReel;
+const CANA = CTA_REEL as unknown as DetailsReel; // the Joconde: the earlier episodes used the Noces de Cana
 const CTA = { scan: word("cta", "scannes", true), tell: word("cta", "raconte", true), join: word("cta", "inscris", true) };
 const Cta: React.FC<{ t: number }> = ({ t }) => {
   const r = t - CTA_AT, f = Math.round(r * FPS);
@@ -371,13 +371,14 @@ const Cta: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-// --- The end: « T'as eu combien ? » over the three answers, the follow button, then back to the first frame.
+// --- The end: « Envoie-la à quelqu'un qui passerait pas les 3 niveaux » over the three answers, the follow button, then back to the first frame.
 const Fin: React.FC<{ t: number }> = ({ t }) => {
   const r = t - FIN_AT, k = ease(t, FIN_END, END);
   const tw = 300, th = 300 * 0.8, gap = 24;
   const btn = spring({ frame: Math.round(r * FPS), fps: FPS, config: { damping: 13, stiffness: 150 } });
   const tapAt = FIN_AT + word("end", "abonne", true), tapped = t >= tapAt;
   const press = 1 - 0.08 * interpolate(t, [tapAt - 0.12, tapAt, tapAt + 0.12], [0, 1, 0], clamp);
+  const send = 1 - 0.12 * interpolate(t, [FIN_AT + 0.35, FIN_AT + 0.45, FIN_AT + 0.6], [0, 1, 0], clamp);
   return (
     <AbsoluteFill>
       {k > 0 && <Opening t={0} />}
@@ -387,8 +388,13 @@ const Fin: React.FC<{ t: number }> = ({ t }) => {
           const cd = rd.cards[rd.answer], x = 540 - 1.5 * tw - gap + n * (tw + gap);
           return <Img key={n} src={art(cd.k)} style={{ position: "absolute", left: x, top: 420, width: tw, height: th, objectFit: "cover", opacity: fade(r, 0.05 + n * 0.1, 0.3) }} />;
         })}
-        <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 760, fontSize: 104, lineHeight: 1.0, opacity: fade(r, 0.05, 0.3) }}>T'as eu<br />combien ?</div>
-        <div style={{ ...label, color: INK, position: "absolute", left: 70, top: 1000, fontSize: 48, opacity: fade(r, word("end", "dis", true), 0.3) }}>Dis-le en commentaire.</div>
+        <div style={{ ...gilt, position: "absolute", left: 70, right: 70, top: 730, fontSize: 84, lineHeight: 1.04, textWrap: "balance", opacity: fade(r, 0.05, 0.3) }}>
+          Envoie-la à quelqu'un qui passerait pas les 3 niveaux.</div>
+        {/* Instagram's send icon, pressed on « Envoie » */}
+        <svg width={110} height={110} viewBox="0 0 24 24" fill="none" stroke={INK} strokeWidth={1.6} strokeLinejoin="round"
+          style={{ position: "absolute", right: 90, top: 1100, transform: `scale(${pop(t, FIN_AT + 0.1) * send}) rotate(-8deg)` }}>
+          <path d="M22 3 9.2 10.1M22 3l-7 18-3.4-8.6L3 9.1z" />
+        </svg>
         <div style={{ position: "absolute", left: 70, top: 1120, opacity: btn, transform: `translateY(${(1 - btn) * 50}px) scale(${press})`, transformOrigin: "left center" }}>
           <div style={{ fontFamily: inter, fontSize: 44, fontWeight: 600, padding: "26px 52px", borderRadius: 999,
             background: tapped ? "transparent" : INK, color: tapped ? INK : BG, border: `3px solid ${INK}` }}>{tapped ? "Abonné ✓" : "+ Abonne-toi"}</div>

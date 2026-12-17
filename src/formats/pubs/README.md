@@ -195,3 +195,7 @@ wrong work during each timer) was dropped: it confused more than it helped; he c
      won it back in 2006; bought by Lauder for a reported $135M, Neue Galerie); Le Baiser (gold, Belvedere since 1908); Vermeer,
      L'Astronome (seized from the Rothschilds by the ERR in 1940, returned after the war, Louvre).
 - Images: Wikimedia Commons (public domain), 1400 px; the Grande Jatte at 3840 px so the zoom on « points » shows the dots.
+- 2026-12-17, after the user's review: band crops reframed on each work's subject (Adele's and the Kiss's faces, Washington's boat);
+  the app ad scans the Joconde (earlier episodes used the Noces de Cana); the end asks to send the video to someone who
+  wouldn't pass the three levels (Instagram's send icon pressed), then follow. The end line re-voiced alone (`--splice end`,
+  median pitch 154 Hz vs ~150 Hz for the rest).
